@@ -1,4 +1,30 @@
-import { $RULES } from "../watch.js";
+import { $ID, $ROOM, $RULES, $SHOWPLAYER } from "../watch.js";
+
+/**
+ * Тайтл уже открывали в этой вкладке или между тайтлами переходят чаще раза в 5 секунд —
+ * заставку повторно не разыгрываем
+ * @returns {boolean}
+ */
+function revisit() {
+    try {
+        const key = 'watch-loading', now = Date.now();
+        const { ids = [], at = 0 } = JSON.parse(sessionStorage.getItem(key)) ?? {};
+        const seen = ids.includes($ID) || now - at < 5000;
+        sessionStorage.setItem(key, JSON.stringify({ ids: seen ? ids : [...ids, $ID], at: now }));
+        return seen;
+    } catch {
+        return false;
+    }
+}
+
+// Скрипт заставки не загрузился — страница открывается без неё
+const Loading = typeof $LOADING !== 'undefined' ? $LOADING : {
+    step() { },
+    async finish() {
+        document.body.classList.remove('loading');
+        document.querySelector('.page-loading').style.display = 'none';
+    },
+};
 
 class progress {
     #steps = 1
@@ -22,7 +48,7 @@ class progress {
             return;
         }
         this.progress += this.prcnt;
-        $(`.page-loading > .load-content > .wrapper > .progress > .bar`).css("width", `${this.progress}%`);
+        Loading.step(this.progress / 100);
     }
 }
 
@@ -46,7 +72,7 @@ class lTransition {
             keys: {
                 "point-events": { key: "--s-events", value: `all` },
                 "image": { key: "--image", value: undefined },
-                "image-gradient": { key: "--i-gradient", value: `linear-gradient(rgba(0, 0, 0, 0.5), rgb(0, 0, 0))` },
+                "image-gradient": { key: "--i-gradient", value: `linear-gradient(rgba(16, 19, 24, 0.5), rgba(16, 19, 24, 0.9))` },
                 "image-postion": { key: "--i-position", value: `center center` },
                 "image-size": { key: "--i-size", value: `cover` },
                 "image-repeat": { key: "--i-repeat", value: `no-repeat` },
@@ -88,29 +114,19 @@ class lTransition {
         }
     }
 
+    /**
+     * Загрузка закончена: заставка открывает страницу, после чего вызывается e и событие "loaded".
+     * При прямом переходе к плееру и повторном заходе заставка просто растворяется.
+     * @param {Function} e - вызывается, когда страница открыта
+     */
     async Loaded(e = () => { }) {
-        if ($RULES?.animation) {
-            await new Promise(resolve => $RULES.animation(resolve));
-            $("body").removeClass("loading");
-            $(`.page-loading`).css("display", "none");
-            e();
-        } else {
-            return new Promise((resolve) => {
-                anime({
-                    targets: '.page-loading',
-                    opacity: 0,
-                    easing: 'linear',
-                    duration: 500,
-                    complete: () => {
-                        $("body").removeClass("loading");
-                        $(`.page-loading`).css("display", "none");
-                        e();
-                        this.#Dispatch("loaded", {});
-                        return resolve(true);
-                    }
-                });
-            });
-        }
+        await Loading.finish({
+            quick: Boolean($SHOWPLAYER || $ROOM) || revisit(),
+            animation: $RULES?.animation,
+        });
+        e();
+        this.#Dispatch("loaded", {});
+        return true;
     }
 
     #callbacks = {

@@ -18,24 +18,20 @@
 
 <body class="loading unselectable">
     <!-- #region Loading Screen-->
-    <span class="page-loading">
+    <span class="page-loading" role="progressbar" aria-label="Загрузка страницы" aria-valuemin="0"
+        aria-valuemax="100">
         <span class="load-content">
-            <div class="loader">
-                <div class="inner one"></div>
-                <div class="inner two"></div>
-                <div class="inner three"></div>
-            </div>
-            <div class="wrapper">
-                <div class="progress">
-                    <div class="bar"></div>
-                </div>
-            </div>
+            <div class="loader"></div>
+            <div class="skip-hint"></div>
         </span>
         <span class="background">
             <span class="image"></span>
+            <span class="veil"></span>
+            <span class="plate"></span>
         </span>
         <span class="animation"></span>
     </span>
+    <script src="/javascript/pages/watch/io.loading.js"></script>
     <!-- #endregion -->
 
     <div class="screen-wrapper">
