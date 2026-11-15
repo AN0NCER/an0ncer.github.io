@@ -20,7 +20,10 @@ const message_callabcks = {
     fullscreen: [],
     switch: [],
     seek: [],
-    skip_button: []
+    skip_button: [],
+    tick: [],
+    screen: [],
+    ended: []
 }
 
 const translation_callbacks = {
@@ -421,6 +424,7 @@ class Message {
             //Текущее время видео
             kodik_player_time_update: () => {
                 this.Player.VData.time = message.data.value;
+                this.#Dispatch('tick', this.Player.VData);
             },
             //Статус плеера изменен на паузу
             kodik_player_pause: () => {
@@ -441,6 +445,14 @@ class Message {
             // Альтернативный полный экран
             tunime_fullscreen: () => {
                 this.#Dispatch('fullscreen', { value: message.data.value });
+            },
+            // Видео доиграло до конца
+            kodik_player_video_ended: () => {
+                this.#Dispatch('ended', this.Player.VData);
+            },
+            // Видео на весь экран или свёрнуто
+            tunime_screen: () => {
+                this.#Dispatch('screen', { value: message.data.value });
             },
             // Переключение плеера
             tunime_switch: () => {

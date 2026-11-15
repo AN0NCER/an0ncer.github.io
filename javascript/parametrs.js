@@ -22,6 +22,7 @@ const $PARAMETERS = {
         typefrc: ["TV Сериал", "Фильм", "ONA", "OVA"],
         saveinfo: false,
         previewbs: true,
+        listnotice: true,
     },
     rooms: {
         roomsenable: true,

@@ -13,7 +13,11 @@ import { Private } from "./watch/mod_private.js";
 import { Rooms, Tunime } from "../modules/api.tunime.js";
 import { ASynch } from "./watch/mod.synch.js";
 import { URate } from "./watch/mod.urate.js";
+import { Tracker } from "./watch/mod.track.js";
+import { InitNotices } from "./watch/mod.notice.js";
+import { WatchLog } from "./watch/mod.watchlog.js";
 import { Popup } from "../modules/tun.popup.js";
+import { Island } from "../modules/tun.island.js";
 
 //ID ресурса из Shikimori
 export const $ID = new URLSearchParams(window.location.search).get("id");
@@ -137,15 +141,17 @@ Main(async (e) => {
         History().add(true, time)
     });
 
-    //Подписываемся на обрботчик событий
-    Player.CMessage.on('play', ({ time, duration }) => {
-        const uRate = URate.uRate;
-        if (uRate === null) return;
-
-        if (uRate.episodes >= Player.CEpisodes.selected || uRate.status == "completed" || Private.INCOGNITO) return;
-
-        URate.setEpisode(Player.CEpisodes.selected);
+    //Считаем просмотр серии по времени плеера
+    Player.CMessage.on('tick', ({ time, duration }) => {
+        if (Private.INCOGNITO) return;
+        Tracker.tick(Player.CEpisodes.selected, time, duration);
     });
+
+    //Журнал просмотра: события начала и конца серии
+    WatchLog.init();
+
+    //Отметка досмотренных серий в списке и плашки
+    InitNotices();
 
     Player.CMessage.on('play', () => {
         if ($CONTINUE != null && $CONTINUE != false) {
@@ -177,7 +183,27 @@ Main(async (e) => {
     });
 
     //Альтернативный полный экран видеоплеера
+    //Видео на весь экран: плашки ждут выхода
+    Player.CMessage.on('screen', ({ value }) => {
+        Island.block('screen', !!value?.full);
+    });
+
+    //Полный экран плеера Kodik на iPhone странице не виден: пока идёт видео, плашки ждут паузы
+    const unseen = () => Player.name === 'kodik' && !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+
+    Player.CMessage.on('play', () => Island.block('playing', unseen()));
+    Player.CMessage.on('pause', () => Island.block('playing', false));
+    Player.CMessage.on('ended', () => Island.block('playing', false));
+
+    //Плеер перезагрузился: он не на весь экран и не играет
+    Player.on('loaded', () => {
+        Island.block('screen', false);
+        Island.block('playing', false);
+    });
+
     Player.CMessage.on("fullscreen", ({ value }) => {
+        Island.block('player', !!value.full);
+
         if (value.full) {
             $('.player').addClass('fullscreen');
         } else {

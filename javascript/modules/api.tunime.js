@@ -121,6 +121,16 @@ export const Tunime = new class {
         }
     }
 
+    watch = {
+        /**
+         * Событие просмотра серии. Запрос переживает закрытие страницы
+         * @param {{type:'start'|'done'|'pos'|'reopen', aid:number, ep:number}} body
+         */
+        event: (body) => {
+            return this.fetch('/watch/event', { method: 'POST', body, keepalive: true });
+        }
+    }
+
     mark = {
         anime: (aid) => {
             return this.fetch(`/anime/${aid}`, { method: 'PUT' });
