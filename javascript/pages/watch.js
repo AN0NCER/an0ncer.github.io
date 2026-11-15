@@ -57,7 +57,7 @@ export { $MOD };
 //Авторизируем пользователя
 Main(async (e) => {
     //Место остановки запрашиваем сразу: к запуску плеера ответ уже будет
-    if (e) WatchLog.preload();
+    if (e && !$PARAMETERS.anime.syncnote) WatchLog.preload();
 
     if ($PARAMETERS.anime.customstyle) {
         try {

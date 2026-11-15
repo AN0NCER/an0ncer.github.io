@@ -1,4 +1,5 @@
 import { DBAnime } from "./mod.db.js";
+import { URate } from "./mod.urate.js";
 import { WatchLog } from "./mod.watchlog.js";
 import { Private } from "./mod_private.js";
 import { TEvents } from "./utils/util.event.js";
@@ -19,7 +20,7 @@ import { TEvents } from "./utils/util.event.js";
  * @property {string | Date} date_update
  */
 
-/** Метка в заметке списка — прежний способ синхронизации, только чтение */
+/** Метка синхронизации в заметке списка */
 const NOTE_TAG = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
 
 /** Сколько ждать место остановки перед запуском плеера, мс */
@@ -37,6 +38,11 @@ export const ASynch = new class extends TEvents {
      * @type {{episode:number, position:number} | null}
      */
     #resume = null;
+
+    /** Синхронизация идёт через заметку списка */
+    get #byNote() {
+        return $PARAMETERS.anime.syncnote;
+    }
 
     /**
      * Выбирает, с какой серии и озвучки начать: локальная запись
@@ -57,7 +63,7 @@ export const ASynch = new class extends TEvents {
             return this.trigger("loaded", ldata, { replay: true });
         }
 
-        const last = await WatchLog.last(WAIT);
+        const last = this.#byNote ? null : await WatchLog.last(WAIT);
 
         const data = last
             ? this.#fromLast(last, ldata)
@@ -126,6 +132,22 @@ export const ASynch = new class extends TEvents {
     }
 
     /**
+     * Дописывает метку в конец заметки, прежнюю метку убирает
+     * @param {LocalData} data
+     */
+    #toNote(data) {
+        const rate = URate.uRate;
+        const synch = DBAnime.get('anime', 'synch') ?? $PARAMETERS.anime.syncdata;
+
+        if (!synch || !rate) return;
+
+        const text = (rate.text ?? '').replace(NOTE_TAG, '').trim();
+        const tag = `[tunime-sync:${data.kodik_episode}:${data.kodik_dub}:${JSON.stringify(data.date_update)}]`;
+
+        URate.setNote(`${text}\r\n${tag}`);
+    }
+
+    /**
      * Секунда, с которой продолжить серию. Отдаётся один раз
      * @param {number} episode - серия, которая сейчас запускается
      * @returns {number | null}
@@ -156,6 +178,7 @@ export const ASynch = new class extends TEvents {
         DBAnime.set('anime', 'ldata', data);
 
         WatchLog.position({ select: true });
+        if (this.#byNote) this.#toNote(data);
         this.trigger('update', data);
     }
 
