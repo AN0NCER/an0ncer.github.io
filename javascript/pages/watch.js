@@ -56,6 +56,9 @@ export { $MOD };
 
 //Авторизируем пользователя
 Main(async (e) => {
+    //Место остановки запрашиваем сразу: к запуску плеера ответ уже будет
+    if (e) WatchLog.preload();
+
     if ($PARAMETERS.anime.customstyle) {
         try {
             const start = Date.now();
@@ -139,6 +142,7 @@ Main(async (e) => {
     //Подписываемся на обработчик событий пауза плеера
     Player.CMessage.on('pause', ({ time }) => {
         History().add(true, time)
+        WatchLog.position();
     });
 
     //Считаем просмотр серии по времени плеера
@@ -154,6 +158,19 @@ Main(async (e) => {
     InitNotices();
 
     Player.CMessage.on('play', () => {
+        const episode = Player.CEpisodes.selected;
+
+        //Продолжаем с места, где остановились: оно свежее истории устройства
+        const resume = ASynch.resume(episode);
+
+        //В комнате позицию задаёт владелец
+        if (resume !== null && Player.isOwner) {
+            Player.PControl.Exec("seek", { seconds: resume });
+            Tracker.resume(episode, resume);
+            $CONTINUE = false;
+            return;
+        }
+
         if ($CONTINUE != null && $CONTINUE != false) {
             //Получаем историю спика продолжение просмотра
             let history = History().get();
@@ -161,9 +178,10 @@ Main(async (e) => {
             let id = history.findIndex((x) => { return x.id == $ID });
 
             //Если найдено и совпадают текущии эпизоды
-            if (id != -1 && Player.CEpisodes.selected == history[id].episode) {
+            if (id != -1 && episode == history[id].episode) {
                 //Воспроизводим с остановившегося момента
                 Player.PControl.Exec("seek", { seconds: history[id].duration })
+                Tracker.resume(episode, history[id].duration);
                 //Устанавливаем что продолжение было включено
                 $CONTINUE = false;
             }

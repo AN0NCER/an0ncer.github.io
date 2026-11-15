@@ -8,6 +8,7 @@ const $PARAMETERS = {
     },
     anime: {
         syncdata: true,
+        synctime: true,
         hidehero: false,
         customstyle: true,
         anicaching: true,

@@ -1,5 +1,5 @@
 import { DBAnime } from "./mod.db.js";
-import { URate } from "./mod.urate.js";
+import { WatchLog } from "./mod.watchlog.js";
 import { Private } from "./mod_private.js";
 import { TEvents } from "./utils/util.event.js";
 
@@ -7,70 +7,138 @@ import { TEvents } from "./utils/util.event.js";
  * @typedef {'loaded' | 'update'} ASynchEvent
  */
 
+/**
+ * @typedef {import("./mod.watchlog.js").WatchLast} WatchLast
+ */
+
+/**
+ * Что смотрели последним на этом устройстве
+ * @typedef {Object} LocalData
+ * @property {number} kodik_episode
+ * @property {number} [kodik_dub]
+ * @property {string | Date} date_update
+ */
+
+/** Метка в заметке списка — прежний способ синхронизации, только чтение */
+const NOTE_TAG = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
+
+/** Сколько ждать место остановки перед запуском плеера, мс */
+const WAIT = 1500;
+/** С первых секунд серию продолжать незачем */
+const RESUME_MIN = 15;
+/** И с последних тоже, секунд до конца */
+const RESUME_TAIL = 30;
+
 export const ASynch = new class extends TEvents {
     difference = undefined;
 
     /**
-     * Синхронизация между версией Shikimori и localStorage
-     * @param {undefined | {text:string}} userRate 
+     * Откуда продолжить серию
+     * @type {{episode:number, position:number} | null}
+     */
+    #resume = null;
+
+    /**
+     * Выбирает, с какой серии и озвучки начать: локальная запись
+     * или место остановки с другого устройства
+     * @param {undefined | {text:string}} userRate
      * @returns Вызов событий **"loaded"** c сохранением replay = true
      */
-    synch(userRate = undefined) {
-        let ldata = undefined;
+    async synch(userRate = undefined) {
+        const ldata = DBAnime.get('anime', 'ldata');
 
-        if ((ldata = DBAnime.get('anime', 'ldata'))) {
+        if (ldata) {
             this.difference = ldata;
         }
 
         const synch = DBAnime.get('anime', 'synch') ?? $PARAMETERS.anime.syncdata;
 
-        if (!synch || !userRate) {
+        if (!synch) {
             return this.trigger("loaded", ldata, { replay: true });
         }
 
-        const regex = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
-        let match = undefined;
+        const last = await WatchLog.last(WAIT);
 
-        if (userRate.text) {
-            match = userRate.text.match(regex);
-        }
+        const data = last
+            ? this.#fromLast(last, ldata)
+            : this.#fromNote(userRate, ldata);
 
-        if (!match) {
-            return this.trigger("loaded", ldata, { replay: true });
-        }
-
-        let serverData = { ep: parseInt(match[1], 10), id: parseInt(match[2], 10), time: match[3] };
-
-        const syncData = {
-            kodik_episode: serverData.ep,
-            kodik_dub: serverData.id,
-            date_update: serverData.time
-        }
-
-        let localUpdateTime = undefined;
-
-        if (ldata) {
-            if (ldata.date_update) {
-                localUpdateTime = new Date(ldata.date_update);
-            } else {
-                DBAnime.set('anime', 'ldata', syncData);
-                return this.trigger("loaded", syncData, { replay: true });
-            }
-
-            if (new Date(syncData.date_update) > localUpdateTime) {
-                DBAnime.set('anime', 'ldata', syncData);
-                return this.trigger("loaded", syncData, { replay: true });
-            } else {
-                return this.trigger("loaded", ldata, { replay: true });
-            }
-        } else {
-            DBAnime.set('anime', 'ldata', syncData);
-            return this.trigger("loaded", syncData, { replay: true });
-        }
+        return this.trigger("loaded", data, { replay: true });
     }
 
     /**
-     * Сохраняет данные в localStorage и в userRate
+     * @param {WatchLast} last
+     * @param {LocalData | undefined} ldata
+     * @returns {LocalData | undefined}
+     */
+    #fromLast(last, ldata) {
+        // Неотправленное здесь новее того, что знает сервер
+        if (WatchLog.pending()) return ldata;
+
+        // Метка — версия места остановки, которую это устройство уже видело.
+        // Пока её нет, сравнить можно только с локальной датой
+        const known = DBAnime.get('anime', 'hub')
+            ?? (ldata?.date_update ? new Date(ldata.date_update).getTime() : 0);
+
+        let data = ldata;
+
+        if (last.at > known) {
+            data = {
+                kodik_episode: last.done ? last.ep + 1 : last.ep,
+                kodik_dub: last.dub ?? ldata?.kodik_dub,
+                date_update: new Date(last.at)
+            };
+
+            DBAnime.set('anime', 'ldata', data);
+            DBAnime.set('anime', 'hub', last.at);
+        }
+
+        const tail = last.dur ? last.pos > last.dur - RESUME_TAIL : false;
+
+        if ($PARAMETERS.anime.synctime && !last.done && data?.kodik_episode === last.ep && last.pos >= RESUME_MIN && !tail) {
+            this.#resume = { episode: last.ep, position: last.pos };
+        }
+
+        return data;
+    }
+
+    /**
+     * @param {undefined | {text:string}} userRate
+     * @param {LocalData | undefined} ldata
+     * @returns {LocalData | undefined}
+     */
+    #fromNote(userRate, ldata) {
+        const match = userRate?.text?.match(NOTE_TAG);
+        if (!match) return ldata;
+
+        const noted = {
+            kodik_episode: parseInt(match[1], 10),
+            kodik_dub: parseInt(match[2], 10),
+            date_update: match[3]
+        };
+
+        if (ldata?.date_update && new Date(noted.date_update) <= new Date(ldata.date_update)) {
+            return ldata;
+        }
+
+        DBAnime.set('anime', 'ldata', noted);
+        return noted;
+    }
+
+    /**
+     * Секунда, с которой продолжить серию. Отдаётся один раз
+     * @param {number} episode - серия, которая сейчас запускается
+     * @returns {number | null}
+     */
+    resume(episode) {
+        const resume = this.#resume;
+        this.#resume = null;
+
+        return resume?.episode === episode ? resume.position : null;
+    }
+
+    /**
+     * Запоминает выбранные серию и озвучку
      * @param {number} episode - Номер эпизода
      * @param {number} dubId - ID озвучки
      */
@@ -87,31 +155,7 @@ export const ASynch = new class extends TEvents {
         this.difference = DBAnime.get('anime', 'ldata');
         DBAnime.set('anime', 'ldata', data);
 
-        let user_rate = URate.uRate;
-
-        if (!DBAnime.get('anime', 'synch') || !user_rate) {
-            return;
-        }
-
-        const regex = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
-        let match = "";
-
-        if (user_rate.text) {
-            match = user_rate.text.match(regex);
-        }
-
-        if (match) {
-            user_rate.text = user_rate.text.replace(match[0], '');
-        }
-
-        if (user_rate.text) {
-            user_rate.text = user_rate.text.trim();
-        } else {
-            user_rate.text = "";
-        }
-
-        user_rate.text += `\r\n[tunime-sync:${data.kodik_episode}:${data.kodik_dub}:${JSON.stringify(data.date_update)}]`;
-        URate.setNote(user_rate.text);
+        WatchLog.position({ select: true });
         this.trigger('update', data);
     }
 

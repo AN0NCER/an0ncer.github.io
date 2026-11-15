@@ -54,6 +54,16 @@ class Session {
         return Math.min(1, this.#buckets.size / Math.ceil(this.duration / BUCKET));
     }
 
+    /**
+     * Серия до этой секунды считается показанной
+     * @param {number} position
+     */
+    seed(position) {
+        for (let bucket = Math.floor(position / BUCKET); bucket >= 0; bucket--) {
+            this.#buckets.add(bucket);
+        }
+    }
+
     /** @returns {TrackState} */
     get state() {
         return {
@@ -148,6 +158,23 @@ export const Tracker = new class extends TEvents {
         if (started) this.trigger('started', session.state);
         if (done) this.trigger('watched', session.state);
         if (ended) this.trigger('ended', session.state);
+    }
+
+    /**
+     * Просмотр серии продолжается с сохранённого места.
+     * Без этого досмотренная в два захода серия не набрала бы покрытие
+     * @param {number} episode
+     * @param {number} position - секунда, с которой продолжают
+     */
+    resume(episode, position) {
+        position = Number(position);
+        if (!(position > 0)) return;
+
+        if (this.#session?.episode !== episode) {
+            this.#session = new Session(episode);
+        }
+
+        this.#session.seed(position);
     }
 
     /**

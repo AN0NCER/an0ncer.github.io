@@ -128,6 +128,14 @@ export const Tunime = new class {
          */
         event: (body) => {
             return this.fetch('/watch/event', { method: 'POST', body, keepalive: true });
+        },
+
+        /**
+         * Где пользователь остановился в аниме
+         * @param {number | string} aid
+         */
+        get: (aid) => {
+            return this.fetch(`/watch/${aid}`, { method: 'GET' });
         }
     }
 

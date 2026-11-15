@@ -611,28 +611,51 @@ export class IScreenshots {
      * @param {{type: "afterbegin" | "beforeend"}} data 
      */
     add({ type = "afterbegin", id = 0, url } = {}) {
-        $(".galery-slider").insertAdjacentHTML(type, `<div class="slide" data-id="${id}">${url ? `<img src="${url}" loading="lazy">` : ``}</div>`);
+        $(".galery-slider")?.insertAdjacentHTML(type, `<div class="slide" data-id="${id}">${url ? `<img src="${url}" loading="lazy">` : ``}</div>`);
+
+        // Слайд выбрали раньше, чем он появился
+        if (id === this.selected) this.#mark(id);
     }
 
     /**
      * Загружает из ресурсов слайд
-     * @param {{id:number}} data 
+     * @param {{id:number}} data
      */
     load({ id = 0 }) {
         if (this.list.length - 1 < id) return;
 
         const { x332Url } = this.list[id];
         if (!x332Url) return;
-        $(`.galery-slider > .slide[data-id="${id}"]`).insertAdjacentHTML("beforeend", `<img src="${x332Url}">`);
+        $(`.galery-slider > .slide[data-id="${id}"]`)?.insertAdjacentHTML("beforeend", `<img src="${x332Url}">`);
     }
 
     /**
-     * Выбрать слайд превью ("Продолжить просмотр")
-     * @param {{id: number}} data 
+     * Выбранный слайд превью
+     * @type {number | null}
+     */
+    selected = null;
+
+    /**
+     * Выбрать слайд превью ("Продолжить просмотр").
+     * Слайда может ещё не быть: галерея появляется после загрузки первой картинки,
+     * а у аниме без скриншотов её нет вовсе. Отметка встанет, когда слайд добавится
+     * @param {{id: number}} data
      */
     select({ id = 0 }) {
+        this.selected = id;
+        this.#mark(id);
+    }
+
+    /**
+     * Ставит отметку на слайд, если он есть на странице
+     * @param {number} id
+     */
+    #mark(id) {
+        const slide = $(`.galery-slider > .slide[data-id="${id}"]`);
+        if (!slide) return;
+
         $(`.galery-slider > .slide > .selected`)?.remove();
-        $(`.galery-slider > .slide[data-id="${id}"]`).insertAdjacentHTML("beforeend", `<div class="selected"><span class="sel-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M0 96C0 60.7 28.7 32 64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96zM323.8 202.5c-4.5-6.6-11.9-10.5-19.8-10.5s-15.4 3.9-19.8 10.5l-87 127.6L170.7 297c-4.6-5.7-11.5-9-18.7-9s-14.2 3.3-18.7 9l-64 80c-5.8 7.2-6.9 17.1-2.9 25.4s12.4 13.6 21.6 13.6h96 32H424c8.9 0 17.1-4.9 21.2-12.8s3.6-17.4-1.4-24.7l-120-176zM112 192a48 48 0 1 0 0-96 48 48 0 1 0 0 96z"/></svg></span></div>`);
+        slide.insertAdjacentHTML("beforeend", `<div class="selected"><span class="sel-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="M0 96C0 60.7 28.7 32 64 32H448c35.3 0 64 28.7 64 64V416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96zM323.8 202.5c-4.5-6.6-11.9-10.5-19.8-10.5s-15.4 3.9-19.8 10.5l-87 127.6L170.7 297c-4.6-5.7-11.5-9-18.7-9s-14.2 3.3-18.7 9l-64 80c-5.8 7.2-6.9 17.1-2.9 25.4s12.4 13.6 21.6 13.6h96 32H424c8.9 0 17.1-4.9 21.2-12.8s3.6-17.4-1.4-24.7l-120-176zM112 192a48 48 0 1 0 0-96 48 48 0 1 0 0 96z"/></svg></span></div>`);
     }
 
     on(event, callback) {

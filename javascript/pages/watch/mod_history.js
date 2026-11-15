@@ -4,7 +4,8 @@ import { IScreenshots } from "./mod.resource.js";
 
 function SetImage(id) {
     const screenshots = new IScreenshots();
-    if(screenshots.list.length == id){
+    // Пока галерея не загружена, список пуст — номер проверяем только после загрузки
+    if (screenshots.init && id >= screenshots.list.length) {
         id = 0;
     }
     screenshots.select({ id });
@@ -40,13 +41,10 @@ const _history = {
         const history = this.get();
         const { russian, screenshots } = this.shikiData;
         const episode = cnt ? e + i : e + i;
-        let image = "";
         this.screenData = new IScreenshots().list;
-        if (this.screenData?.length > 0) {
-            image = `${this.screenData[this.idImage].originalUrl}`;
-        } else {
-            image = `${screenshots[0].originalUrl}`;
-        }
+        // Скриншотов может не быть вовсе, а выбранный номер — не попадать в список
+        const shot = this.screenData?.[this.idImage] ?? this.screenData?.[0] ?? screenshots?.[0];
+        const image = shot?.originalUrl ?? this.shikiData.poster?.originalUrl ?? "";
         const dub = Player.CTranslation.name;
         const type = this.shikiData.kind == "movie" ? "Фильм" : this.shikiData.kind == "ova" ? "OVA" : this.shikiData.kind == "ona" ? "ONA" : "Аниме";
         const item = {
@@ -111,7 +109,8 @@ const _history = {
             SetImage(_history.idImage);
 
             //Записуемся на функционал клик по изображение изменение idImage
-            $('.galery-slider > .slide').click((e) => {
+            // Слайды могут появиться позже, поэтому слушаем сам слайдер
+            $('.galery-slider').on('click', '.slide', (e) => {
                 let idImage = $(e.currentTarget).data('id');
                 this.click(idImage);
             });
