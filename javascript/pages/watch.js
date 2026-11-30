@@ -153,6 +153,7 @@ Main(async (e) => {
 
     //Журнал просмотра: события начала и конца серии
     WatchLog.init();
+    WatchLog.onRemove(() => ASynch.forget());
 
     //Отметка досмотренных серий в списке и плашки
     InitNotices();

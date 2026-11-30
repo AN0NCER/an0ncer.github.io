@@ -5,6 +5,7 @@ import { tAnime } from "./mod.resource.js";
 import { Tracker } from "./mod.track.js";
 import { URate } from "./mod.urate.js";
 import { Private } from "./mod_private.js";
+import { TEvents } from "./utils/util.event.js";
 
 /**
  * @typedef {import("./mod.track.js").TrackState} TrackState
@@ -12,7 +13,7 @@ import { Private } from "./mod_private.js";
 
 /**
  * @typedef {Object} WatchEvent
- * @property {'start' | 'done' | 'pos' | 'reopen'} type
+ * @property {'start' | 'done' | 'pos' | 'reopen' | 'remove' | 'restore' | 'dismiss'} type
  * @property {number} aid
  * @property {number} ep
  * @property {number} t - когда событие произошло, по часам устройства
@@ -22,6 +23,7 @@ import { Private } from "./mod_private.js";
  * @property {boolean} [manual] - серия отмечена вручную, а не досмотрена
  * @property {boolean} [final] - последняя серия вышедшего аниме
  * @property {boolean} [fresh] - до этого серий в списке не было
+ * @property {number} [from] - какой прошлый просмотр вернуть или больше не предлагать
  */
 
 /**
@@ -35,6 +37,24 @@ import { Private } from "./mod_private.js";
  * @property {number} at - метка версии: когда место записано
  */
 
+/**
+ * Прошлый просмотр: что было в журнале, когда аниме убрали из списка
+ * @typedef {Object} WatchPast
+ * @property {number} [started_at]
+ * @property {number} [finished_at]
+ * @property {WatchLast} [last]
+ */
+
+/**
+ * Журнал просмотра аниме
+ * @typedef {Object} WatchJournal
+ * @property {number} [started_at] - когда начали смотреть
+ * @property {number} [finished_at] - когда досмотрели последнюю серию
+ * @property {WatchLast} [last]
+ * @property {Record<string, WatchPast>} [archive] - прошлые просмотры, ключ — когда аниме убрали из списка
+ * @property {number} [asked] - прошлые просмотры до этого времени больше не предлагать
+ */
+
 const OUTBOX_KEY = 'watch-outbox';
 const OUTBOX_MAX = 50;
 
@@ -45,6 +65,12 @@ const KEEP = new Set([0, 401, 429, 600]);
 const POS_GAP = 15 * 1000;
 /** Меньше этого просмотра — позицию ещё рано сохранять, секунд */
 const POS_MIN_WATCHED = 5;
+
+/** События: 'update' — журнал или очередь отправки изменились, 'remove' — аниме убрали из списка */
+const events = new TEvents();
+
+/** Журнал из ответа не применён: в очереди были ещё события */
+let stale = false;
 
 /** Id аниме числом */
 const aid = () => Number($ID);
@@ -112,10 +138,16 @@ const Outbox = {
                 const sent = JSON.stringify(event);
                 this.save(this.list().filter(x => JSON.stringify(x) !== sent));
 
-                if (response.complete) acknowledge(event, response.value?.last);
+                if (response.complete) {
+                    acknowledge(event, response.value?.last);
+                    remember(event, response.value);
+                }
             }
         } finally {
             this.busy = false;
+            events.trigger('update');
+
+            if (stale && !this.pending()) WatchLog.reload();
         }
     }
 };
@@ -133,6 +165,46 @@ function acknowledge(event, last) {
     const own = last.ep === event.ep && last.done === done && last.pos === (done ? 0 : event.pos ?? 0);
 
     if (own) DBAnime.set('anime', 'hub', last.at);
+}
+
+/**
+ * Повторяет в загруженном журнале то, что событие изменило на сервере
+ * @param {WatchEvent} event
+ * @param {{last?: WatchLast | null, journal?: WatchJournal | null} | undefined} value - ответ на событие
+ */
+function remember(event, value) {
+    if (event.aid !== aid()) return;
+
+    // Журнал пришёл целиком. Пока в очереди есть ещё события, он их не учитывает
+    if (value?.journal) {
+        stale = Outbox.pending();
+        if (!stale) WatchLog.journal = value.journal;
+        return;
+    }
+
+    if (!WatchLog.journal || PAST.has(event.type)) return;
+
+    const last = value?.last;
+    const journal = { ...WatchLog.journal };
+
+    if (event.type === 'reopen') delete journal.finished_at;
+    if (event.fresh) journal.started_at ??= event.t;
+    if (event.type === 'done' && event.final) journal.finished_at ??= event.t;
+    if (last) journal.last = last;
+
+    WatchLog.journal = journal;
+}
+
+/** События о прошлых просмотрах. Список меняется и в инкогнито, поэтому уходят всегда */
+const PAST = new Set(['remove', 'restore', 'dismiss']);
+
+/**
+ * @param {'remove' | 'restore' | 'dismiss'} type
+ * @param {number} [from]
+ */
+function sendPast(type, from) {
+    Outbox.push({ type, aid: aid(), ep: 0, t: Date.now(), from });
+    events.trigger('update');
 }
 
 /**
@@ -157,11 +229,20 @@ function send(type, ep, extra = {}) {
 const seconds = (value) => value > 0 ? Math.floor(value) : undefined;
 
 export const WatchLog = {
-    /** @type {Promise<WatchLast | null> | null} */
+    /** @type {Promise<WatchJournal | undefined> | null} */
     loading: null,
+
+    /**
+     * Загруженный журнал; undefined — не загружен, пустой объект — аниме ещё не смотрели
+     * @type {WatchJournal | undefined}
+     */
+    journal: undefined,
 
     /** Какая позиция ушла последней */
     sent: { ep: 0, at: 0 },
+
+    /** Серия шла, когда аниме убрали из списка: её позиция больше не нужна */
+    muted: 0,
 
     /**
      * Серий в списке ещё нет: с этого события аниме считается начатым.
@@ -189,6 +270,61 @@ export const WatchLog = {
         send('reopen', 0);
     },
 
+    /**
+     * Аниме убрали из списка: даты и место остановки уходят в прошлые просмотры,
+     * отсчёт начнётся заново
+     */
+    removed() {
+        // Запись прошлого просмотра придёт с ответом
+        if (this.journal) {
+            const { started_at, finished_at, last, ...rest } = this.journal;
+            this.journal = rest;
+        }
+
+        this.muted = Tracker.state?.episode ?? 0;
+
+        sendPast('remove');
+        events.trigger('remove');
+    },
+
+    /**
+     * Возвращает даты прошлого просмотра
+     * @param {number} from - ключ в archive
+     */
+    restore(from) {
+        const past = this.journal?.archive?.[from];
+        if (!past) return;
+
+        const { [from]: _, ...archive } = this.journal.archive;
+        const journal = { ...this.journal, archive, asked: from };
+
+        if (past.started_at) journal.started_at = past.started_at;
+        if (past.finished_at) journal.finished_at = past.finished_at;
+
+        // Заново ещё не начинали — возвращается и место остановки
+        if (past.last && !this.journal.started_at) {
+            journal.last = past.last;
+            DBAnime.set('anime', 'hub', 0);
+        }
+
+        this.journal = journal;
+        sendPast('restore', from);
+    },
+
+    /**
+     * Больше не предлагать прошлый просмотр
+     * @param {number} from - ключ в archive
+     */
+    dismiss(from) {
+        if (this.journal) this.journal = { ...this.journal, asked: from };
+        sendPast('dismiss', from);
+    },
+
+    /** Когда аниме последний раз убрали из списка, 0 — не убирали */
+    removedAt() {
+        return Math.max(0, ...Object.keys(this.journal?.archive ?? {}).map(Number));
+    },
+
     /** Идёт запрос к списку, о котором журналу сообщат отдельно */
     owned: 0,
 
@@ -208,14 +344,30 @@ export const WatchLog = {
     },
 
     /**
-     * Запрашивает место остановки. Вызывается заранее, чтобы ответ
-     * успел прийти к запуску плеера
+     * Запрашивает журнал. Вызывается заранее, чтобы место остановки
+     * успело прийти к запуску плеера. После неудачи запрос можно повторить
+     * @returns {Promise<WatchJournal | undefined>}
      */
     preload() {
         this.loading ??= Tunime.watch.get(aid()).then((response) => {
-            if (!response.complete || !response.parsed) return null;
-            return response.value?.data?.last ?? null;
-        }).catch(() => null);
+            if (!response.complete || !response.parsed) throw new Error(`watch: ${response.status}`);
+
+            this.journal = response.value?.data ?? {};
+            return this.journal;
+        }).catch(() => {
+            this.loading = null;
+            return undefined;
+        });
+
+        return this.loading;
+    },
+
+    async reload() {
+        stale = false;
+        this.loading = null;
+
+        await this.preload();
+        events.trigger('update');
     },
 
     /**
@@ -227,9 +379,25 @@ export const WatchLog = {
         if (!this.loading) return Promise.resolve(null);
 
         return Promise.race([
-            this.loading,
+            this.loading.then((journal) => journal?.last ?? null),
             new Promise((resolve) => setTimeout(resolve, wait, null))
         ]);
+    },
+
+    /**
+     * Журнал обновился или изменилась очередь отправки
+     * @param {() => void} callback
+     */
+    onUpdate(callback) {
+        events.on('update', callback);
+    },
+
+    /**
+     * Аниме убрали из списка
+     * @param {() => void} callback
+     */
+    onRemove(callback) {
+        events.on('remove', callback);
     },
 
     /** Есть неотправленные события по этому аниме */
@@ -252,6 +420,8 @@ export const WatchLog = {
 
         // Без просмотра позиции нет: ноль затёр бы сохранённое место
         if (!select && !(playing && state.watched >= POS_MIN_WATCHED)) return;
+
+        if (!select && this.muted === ep && !URate.uRate) return;
 
         const now = Date.now();
         if (!select && !force && this.sent.ep === ep && now - this.sent.at < POS_GAP) return;
@@ -286,11 +456,15 @@ export const WatchLog = {
             if (document.visibilityState === 'hidden') this.position({ force: true });
         });
 
-        // Статус «просмотрено» поставили кнопкой
         URate.on('update', (rate, { changed, user_handler }) => {
-            if (this.owned || !user_handler || !changed.includes('status') || rate?.status !== 'completed') return;
+            if (this.owned || !user_handler) return;
 
-            send('done', rate.episodes, { manual: true, final: true });
+            if (changed.includes('removed')) this.removed();
+
+            // Статус «просмотрено» поставили кнопкой
+            if (changed.includes('status') && rate?.status === 'completed') {
+                send('done', rate.episodes, { manual: true, final: true });
+            }
         });
     }
 };

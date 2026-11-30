@@ -2,8 +2,10 @@ let INCOGNITO = false;
 
 class _Private{
     set INCOGNITO(val) {
-        if(typeof val === 'boolean')
-            INCOGNITO = val;
+        if (typeof val !== 'boolean') return;
+
+        INCOGNITO = val;
+        document.body.classList.toggle('-privatemod', val);
     }
 
     get INCOGNITO(){

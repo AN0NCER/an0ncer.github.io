@@ -131,7 +131,7 @@ export function tLoad(e = () => { }, { logged = false } = {}) {
 
     async function load(id) {
         return new Promise((resolve, reason) => {
-            const body = ["id", "russian", "name", "season", "score", "status", "episodesAired", "episodes", "duration", "rating", "nextEpisodeAt", "descriptionHtml", "kind", { "characterRoles": ["rolesEn", { "character": ["id", "russian", { "poster": ["previewUrl"] }] }] }, { "chronology": ["id", "russian", "name", "kind", "status", "score", { "airedOn": ["year"] }, { userRate: ["status"] }] }, { "poster": ["originalUrl"] }, { "genres": ["id", "name", "russian", "kind"] }, { "studios": ["id", "name"] }, { "screenshots": ["x332Url", "originalUrl"] }, {"scoresStats": ["count"]}, { "airedOn": ["year", "month", "day"] }];
+            const body = ["id", "russian", "name", "season", "score", "status", "episodesAired", "episodes", "duration", "rating", "nextEpisodeAt", "descriptionHtml", "kind", { "characterRoles": ["rolesEn", { "character": ["id", "russian", "name", { "poster": ["previewUrl"] }] }] }, { "chronology": ["id", "russian", "name", "kind", "status", "score", { "airedOn": ["year"] }, { "poster": ["previewUrl"] }, { userRate: ["status"] }] }, { "poster": ["originalUrl"] }, { "genres": ["id", "name", "russian", "kind"] }, { "studios": ["id", "name"] }, { "screenshots": ["x332Url", "originalUrl"] }, {"scoresStats": ["count"]}, { "airedOn": ["year", "month", "day"] }];
 
             GraphQl.animes({ ids: `"${id}"`, limit: 1 }, async (response) => {
                 if (response.failed) {
@@ -158,7 +158,7 @@ export function tLoad(e = () => { }, { logged = false } = {}) {
     async function chronology() {
 
         return new Promise((resolve) => {
-            const body = [{ "chronology": ["id", "russian", "name", "kind", "status", "score", { "airedOn": ["year"] }, { userRate: ["status"] }] }];
+            const body = [{ "chronology": ["id", "russian", "name", "kind", "status", "score", { "airedOn": ["year"] }, { "poster": ["previewUrl"] }, { userRate: ["status"] }] }];
 
             GraphQl.animes({ ids: `"${$ID}"`, limit: 1 }, async (response) => {
                 if (response.failed) {

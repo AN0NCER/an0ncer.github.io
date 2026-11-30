@@ -163,7 +163,7 @@ function finish(ep, was, title, info) {
         rate: ShowScoreWindow,
         undo: async () => {
             if (was) await URate.setEpisode(was.episodes, was.status, true);
-            else await URate.remove(true);
+            else await WatchLog.own(() => URate.remove(true));
 
             if (URate.uRate?.status !== 'completed') WatchLog.reopen();
         }

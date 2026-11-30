@@ -44,7 +44,8 @@ const empty = (id) => ({ accepted: false, id, added: [], removed: [] });
  * существующий промис, с другим — будет отклонён с `ALREADY_OPEN`.
  *
  * @param {number} id - идентификатор аниме (Shikimori)
- * @param {Object} [opts] - зарезервировано под настройки окна
+ * @param {Object} [opts]
+ * @param {() => void} [opts.onopen] - окно показано на экране
  * @returns {Promise<TSelectorResult>}
  *
  * @example
@@ -58,7 +59,10 @@ export function WCollectionSelector(id, opts = {}) {
     }
 
     if (instance) {
-        if (instance.id === anime) return instance.promise;
+        if (instance.id === anime) {
+            if (instance.win) opts.onopen?.();
+            return instance.promise;
+        }
 
         return Promise.reject({
             code: 'ALREADY_OPEN',
@@ -119,6 +123,8 @@ async function open(anime, opts) {
 
     instance.win = win;
     instance.selection = selection;
+
+    opts.onopen?.();
 
     return win;
 }

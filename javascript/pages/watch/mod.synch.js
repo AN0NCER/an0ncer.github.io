@@ -21,7 +21,7 @@ import { TEvents } from "./utils/util.event.js";
  */
 
 /** Метка синхронизации в заметке списка */
-const NOTE_TAG = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
+export const NOTE_TAG = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
 
 /** Сколько ждать место остановки перед запуском плеера, мс */
 const WAIT = 1500;
@@ -51,7 +51,7 @@ export const ASynch = new class extends TEvents {
      * @returns Вызов событий **"loaded"** c сохранением replay = true
      */
     async synch(userRate = undefined) {
-        const ldata = DBAnime.get('anime', 'ldata');
+        let ldata = DBAnime.get('anime', 'ldata');
 
         if (ldata) {
             this.difference = ldata;
@@ -64,6 +64,12 @@ export const ASynch = new class extends TEvents {
         }
 
         const last = this.#byNote ? null : await WatchLog.last(WAIT);
+
+        // После этой записи аниме убрали из списка на другом устройстве
+        if (!this.#byNote && !last && ldata && WatchLog.removedAt() > new Date(ldata.date_update).getTime()) {
+            this.forget();
+            ldata = undefined;
+        }
 
         const data = last
             ? this.#fromLast(last, ldata)
@@ -180,6 +186,18 @@ export const ASynch = new class extends TEvents {
         WatchLog.position({ select: true });
         if (this.#byNote) this.#toNote(data);
         this.trigger('update', data);
+    }
+
+    /** Забывает, на чём остановились на этом устройстве */
+    forget() {
+        const synch = DBAnime.get('anime', 'synch') ?? $PARAMETERS.anime.syncdata;
+
+        // Без синхронизации с сервером место хранится только здесь
+        if (!synch || this.#byNote) return;
+
+        this.difference = undefined;
+        DBAnime.set('anime', 'ldata', undefined);
+        DBAnime.set('anime', 'hub', undefined);
     }
 
     getDiff() {

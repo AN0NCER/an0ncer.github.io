@@ -1,7 +1,7 @@
 import Collections from "../../modules/tun.collections.js";
 import { $ID } from "../watch.js";
 
-const NAME = '.collection-select > .collection-name';
+const NAME = '.collection-select .collection-name';
 
 /** Подпись кнопки: первая коллекция и сколько ещё */
 const render = () => {
