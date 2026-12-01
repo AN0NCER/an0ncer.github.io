@@ -14,8 +14,8 @@ const TIMING = {
     RETRY: 1000     // Повтор, пока показ запрещён
 };
 
-/** На сколько пикселей потянуть вверх, чтобы плашка ушла */
-const PULL = 3;
+/** На сколько пикселей провести пальцем вверх, чтобы плашка ушла */
+const SWIPE = 24;
 
 /** Запас за краем экрана, пикселей */
 const AWAY = 20;
@@ -33,7 +33,8 @@ const ICONS = {
     clock: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
     x: svg('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
     minus: svg('<path d="M6 12h12"/>'),
-    undo: svg('<path d="M9 6l-5 5 5 5M4 11h10a5 5 0 0 1 0 10h-3"/>')
+    undo: svg('<path d="M9 6l-5 5 5 5M4 11h10a5 5 0 0 1 0 10h-3"/>'),
+    add: svg('<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/>')
 };
 
 /**
@@ -49,7 +50,8 @@ const ICONS = {
 /**
  * @typedef {Object} IslandConfig
  * @property {'ask' | 'ok' | 'gold' | 'warn'} [tone] - Цвет обводки и иконки
- * @property {keyof typeof ICONS} icon
+ * @property {keyof typeof ICONS} [icon]
+ * @property {string} [image] - Картинка вместо иконки, например иконка приложения
  * @property {string} title - До 18 знаков
  * @property {string} info - До 24 знаков
  * @property {IslandAction[]} [actions] - Первое идёт на кнопку справа, от двух — все в раскрытый список
@@ -108,7 +110,6 @@ export const Island = new class {
     #busy = false;
     /** Плашку тянули: нажатие после этого не считается */
     #dragged = false;
-    #pull = 0;
     #raf = 0;
     #timers = { swap: 0, width: 0, retry: 0 };
 
@@ -235,7 +236,28 @@ export const Island = new class {
             root.addEventListener('pointerenter', () => { this.#hover = true; });
             root.addEventListener('pointerleave', () => { this.#hover = false; });
             root.addEventListener('pointerdown', () => { this.#dragged = false; }, true);
+            this.#swipe(root);
         })();
+    }
+
+    /**
+     * Свайп вверх считается по пальцу, а не по сдвигу плашки: она идёт за пальцем с сильным сопротивлением
+     * и стоит у края экрана. Касание, прерванное системой у края, тоже считается
+     * @param {HTMLElement} root
+     */
+    #swipe(root) {
+        let from = null;
+        let at = 0;
+        root.addEventListener('pointerdown', (e) => { from = at = e.clientY; }, true);
+        addEventListener('pointermove', (e) => { if (from !== null) at = e.clientY; }, { passive: true });
+        const end = () => {
+            if (from === null) return;
+            const up = from - at;
+            from = null;
+            if (up >= SWIPE && !root.hidden) this.hide();
+        };
+        addEventListener('pointerup', end);
+        addEventListener('pointercancel', end);
     }
 
     /** Плашку можно тянуть, вверх — уходит */
@@ -250,15 +272,8 @@ export const Island = new class {
                 damping: 15,
                 mass: 0.8,
             }),
-            onGrab: () => {
-                this.#pull = 0;
-            },
-            onDrag: (drag) => {
-                this.#pull = drag.y;
+            onDrag: () => {
                 this.#dragged = true;
-            },
-            onRelease: () => {
-                if (this.#pull <= -PULL) this.hide();
             }
         });
     }
@@ -303,12 +318,15 @@ export const Island = new class {
     #fill(cfg) {
         const root = this.#root;
         const q = (selector) => root.querySelector(selector);
-        const { tone = 'ask', icon, title, info, actions = [] } = cfg;
+        const { tone = 'ask', icon, image, title, info, actions = [] } = cfg;
         const many = actions.length > 1;
 
         root.dataset.tone = tone;
         root.dataset.more = String(many);
-        q('.island-icon').innerHTML = ICONS[icon] ?? '';
+        const slot = q('.island-icon');
+        slot.classList.toggle('-image', !!image);
+        slot.style.backgroundImage = image ? `url("${image}")` : '';
+        slot.innerHTML = image ? '' : ICONS[icon] ?? '';
         q('.island-text b').textContent = title;
         q('.island-text small').textContent = info;
         q('.island-quick').hidden = actions.length === 0;

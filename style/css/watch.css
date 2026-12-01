@@ -2440,7 +2440,8 @@ body.-noscrol {
 .windowed .window-content.content-score .as-bar.window-bar {
   touch-action: none;
   -webkit-user-select: none;
-  user-select: none;
+  -moz-user-select: none;
+       user-select: none;
 }
 .windowed .window-content.content-score .as-bar.-main {
   display: block;
@@ -2480,7 +2481,8 @@ body.-noscrol {
   height: 68px;
   flex: none;
   border-radius: 8px;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
   background: #252930;
   pointer-events: none;
 }
@@ -2688,7 +2690,8 @@ body.-noscrol {
   cursor: grab;
   touch-action: pan-y;
   -webkit-user-select: none;
-  user-select: none;
+  -moz-user-select: none;
+       user-select: none;
 }
 .windowed .window-content.content-score .score-track .scroll-area:active {
   cursor: grabbing;
@@ -2716,6 +2719,7 @@ body.-noscrol {
   position: relative;
   display: flex;
   align-items: center;
+  width: -moz-max-content;
   width: max-content;
   height: 100%;
   gap: 10px;
@@ -2847,7 +2851,8 @@ body.-noscrol {
   opacity: 0.5;
   pointer-events: none;
   -webkit-user-select: none;
-  user-select: none;
+  -moz-user-select: none;
+       user-select: none;
 }
 .windowed .window-content.content-score .sp-cover {
   position: absolute;
@@ -3533,7 +3538,8 @@ body.-noscrol {
   height: 64px;
   flex: none;
   border-radius: 8px;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
   background: #252930;
 }
 .windowed .window-content.content-score .as-anime div {
@@ -3588,7 +3594,8 @@ body.-noscrol {
   line-height: 1.9;
   caret-color: #4AA8F5;
   -webkit-user-select: text;
-  user-select: text;
+  -moz-user-select: text;
+       user-select: text;
 }
 .windowed .window-content.content-score .as-editor.-empty::before {
   content: attr(data-placeholder);
@@ -3853,8 +3860,10 @@ body.-noscrol {
   height: 28px;
   flex: none;
   border-radius: 50%;
-  object-fit: cover;
-  object-position: 50% 12%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  -o-object-position: 50% 12%;
+     object-position: 50% 12%;
   display: grid;
   place-items: center;
   background: #252930;
@@ -3870,7 +3879,8 @@ body.-noscrol {
   height: 56px;
   flex: none;
   border-radius: 8px;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
   display: grid;
   place-items: center;
   background: #252930;
@@ -4066,7 +4076,6 @@ body.-noscrol {
     transform: translateX(4px);
   }
 }
-
 .windowed .content-download {
   max-height: 100dvh;
 }

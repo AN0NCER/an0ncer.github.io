@@ -18,6 +18,12 @@ module.exports = {
         // страницы аниме и типы не кешируются
         'javascript/pages/anime',
         'javascript/types',
+
+        // окно установки на экран «Домой»: нужно только в браузере
+        'javascript/modules/tun.install.js',
+        'javascript/modules/install',
+        'style/css/pop.install.css',
+        'images/install',
     ],
 
     include: [

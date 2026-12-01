@@ -29,7 +29,8 @@ body {
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -webkit-user-select: none;
-  user-select: none;
+  -moz-user-select: none;
+       user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -155,7 +156,6 @@ body {
   padding: 22px 28px 24px;
   border-radius: 26px;
   background: rgba(9, 11, 15, 0.84);
-  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);

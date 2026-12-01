@@ -29,6 +29,9 @@
     --left: 100%;
     pointer-events: auto;
     touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     box-sizing: border-box;
     width: max-content;
     max-width: 100%;
@@ -158,6 +161,11 @@
     place-items: center;
     color: var(--k);
     background: color-mix(in srgb, var(--k) 16%, transparent);
+}
+
+.tun-island .island-icon.-image {
+    border-radius: 50%;
+    background: center / cover no-repeat;
 }
 
 .tun-island .island-text {
