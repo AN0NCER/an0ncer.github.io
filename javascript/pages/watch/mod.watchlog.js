@@ -1,6 +1,7 @@
 import { Tunime } from "../../modules/api.tunime.js";
 import { $ID, Player } from "../watch.js";
 import { DBAnime } from "./mod.db.js";
+import { Detour } from "./mod.detour.js";
 import { tAnime } from "./mod.resource.js";
 import { Tracker } from "./mod.track.js";
 import { URate } from "./mod.urate.js";
@@ -407,12 +408,19 @@ export const WatchLog = {
 
     /**
      * Сообщает, на какой серии и секунде остановились
-     * @param {{select?: boolean, force?: boolean}} [options]
+     * @param {{select?: boolean, force?: boolean, at?: {ep:number, pos:number, dur?:number}}} [options]
      *  select — серию или озвучку только что выбрали, позиция может быть нулевой;
-     *  force — отправить, даже если позиция недавно уходила
+     *  force — отправить, даже если позиция недавно уходила;
+     *  at — серия и секунда, известные без плеера: возврат к прежнему месту
      */
-    position({ select = false, force = false } = {}) {
-        if (!URate.isLogged || Private.INCOGNITO) return;
+    position({ select = false, force = false, at } = {}) {
+        if (!URate.isLogged || Private.INCOGNITO || Detour.active) return;
+
+        if (at) {
+            this.sent = { ep: at.ep, at: Date.now() };
+            send('pos', at.ep, { pos: Math.floor(at.pos) || 0, dur: seconds(at.dur) });
+            return;
+        }
 
         const ep = Player.CEpisodes.selected;
         const state = Tracker.state;
@@ -437,7 +445,10 @@ export const WatchLog = {
     init() {
         Outbox.flush();
 
+        // Серия из момента заметки не двигает место остановки и не идёт в счётчики
         Tracker.on('started', (state) => {
+            if (Detour.active) return;
+
             this.sent = { ep: state.episode, at: Date.now() };
 
             send('start', state.episode, {
@@ -448,6 +459,8 @@ export const WatchLog = {
         });
 
         Tracker.on('watched', (state) => {
+            if (Detour.active) return;
+
             send('done', state.episode, { final: isLast(state.episode), fresh: this.fresh() });
         });
 

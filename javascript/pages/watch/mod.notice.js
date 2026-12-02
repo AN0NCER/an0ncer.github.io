@@ -1,5 +1,6 @@
 import { Island } from "../../modules/tun.island.js";
 import { $ID } from "../watch.js";
+import { Detour } from "./mod.detour.js";
 import { Tracker } from "./mod.track.js";
 import { URate } from "./mod.urate.js";
 import { WatchLog, isLast } from "./mod.watchlog.js";
@@ -297,9 +298,10 @@ function onEnded(state) {
  * Автоотметка серий в списке и плашки вокруг неё
  */
 export function InitNotices() {
-    Tracker.on('started', onStarted);
-    Tracker.on('watched', onWatched);
-    Tracker.on('ended', onEnded);
+    // Серия из момента заметки список не трогает
+    Tracker.on('started', (state) => Detour.active || onStarted(state));
+    Tracker.on('watched', (state) => Detour.active || onWatched(state));
+    Tracker.on('ended', (state) => Detour.active || onEnded(state));
 
     // Аниме добавили в список после того, как серия досмотрена
     URate.on('update', (rate, { changed }) => {

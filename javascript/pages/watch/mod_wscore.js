@@ -11,6 +11,7 @@ import { tAnime } from "./mod.resource.js";
 import { NOTE_LIMIT, cleanName, formatTime, parseNote, refChip, renderNote, setNoteNames, timeChip, timeLabel } from "./mod.note.js";
 import { NoteEditor } from "./mod.note.editor.js";
 import { WatchLog } from "./mod.watchlog.js";
+import { Detour } from "./mod.detour.js";
 import { pastView, renderPast, renderViewTime, viewTime } from "./mod.viewtime.js";
 import { $ID } from "../watch.js";
 
@@ -396,7 +397,14 @@ function jumpTo(chip) {
         pendingSeek = { ep: episode, sec: Number(sec) };
     }
 
-    if (!same) document.querySelector(`.episode[data-index="${episode}"]`)?.click();
+    if (same) return;
+
+    const item = document.querySelector(`.episode[data-index="${episode}"]`);
+    if (!item) return;
+
+    // Серия раньше места остановки не сдвигает его
+    Detour.start(episode);
+    item.click();
 }
 
 /** Нажатие на метку озвучки, аниме или студии */
@@ -468,6 +476,29 @@ function syncPlace() {
         time: time ? formatTime(time) : '',
         dub: local.kodik_dub
     };
+}
+
+/** Место остановки с кнопкой возврата: пока открыт момент из заметки или после «Остаться» */
+function renderPlace() {
+    const box = q('.as-place');
+    const place = Detour.view();
+
+    box.hidden = !place;
+    if (!place) return;
+
+    box.classList.toggle('-quiet', place.quiet);
+
+    const ep = document.createElement('b');
+    ep.textContent = `${place.ep} серия`;
+
+    const dub = Player.resultsVoice?.get(place.dub)?.translation?.title;
+    const rest = [place.pos > 0 ? formatTime(place.pos) : '', dub].filter(Boolean);
+
+    box.querySelector('.as-place-data').replaceChildren(
+        place.quiet ? 'Раньше: ' : '',
+        ep,
+        rest.length ? ` · ${rest.join(' · ')}` : ''
+    );
 }
 
 function renderSync() {
@@ -793,6 +824,14 @@ const ACTIONS = {
             .then(done, done);
     },
 
+    place: () => {
+        // В комнате серию задаёт владелец
+        if (!Player.isOwner) return;
+
+        showPlayer();
+        Detour.back();
+    },
+
     sync: () => {
         const on = !syncOn();
 
@@ -903,9 +942,12 @@ function init() {
         renderSync();
     });
 
+    Detour.onUpdate(renderPlace);
+
     Player.on("inited", () => {
         renderNoteCard();
         renderSync();
+        renderPlace();
         ASynch.on('loaded', renderSync, { once: true, replay: true });
         ASynch.on('update', renderSync);
     });
@@ -932,6 +974,7 @@ function show() {
     askDelete(false);
     renderHead();
     renderSync();
+    renderPlace();
     renderNoteCard();
     loadTime();
 }

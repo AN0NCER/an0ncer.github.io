@@ -1207,6 +1207,70 @@ $as-side: 16px;
         }
     }
 
+    // Место остановки с кнопкой возврата: заменяет вторую строку синхронизации
+    .as-sync:has(+ .as-place:not([hidden])) .as-sync-data {
+        display: none;
+    }
+
+    .as-place {
+        align-self: center;
+        max-width: calc(100% - 2 * $as-side);
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 4px 4px 16px;
+        border-radius: 999px;
+        background: $as-sunken;
+        border: 1px solid $as-line;
+
+        // Место уже сдвинулось, кнопка ведёт к прежнему
+        &.-quiet .as-place-btn {
+            background: $as-raise;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+    }
+
+    .as-place-data {
+        min-width: 0;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: $as-faint-text;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        b {
+            font-weight: 700;
+            color: #fff;
+        }
+    }
+
+    .as-place-btn {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 15px 0 12px;
+        border-radius: 999px;
+        background: $as-accent;
+        box-shadow: $as-gloss;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: opacity .2s ease;
+
+        &:active {
+            opacity: .6;
+        }
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
     // ─── Нижняя панель ───────────────────────────────────────
 
     .as-dock {

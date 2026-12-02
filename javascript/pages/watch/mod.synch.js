@@ -1,4 +1,5 @@
 import { DBAnime } from "./mod.db.js";
+import { Detour } from "./mod.detour.js";
 import { URate } from "./mod.urate.js";
 import { WatchLog } from "./mod.watchlog.js";
 import { Private } from "./mod_private.js";
@@ -169,9 +170,11 @@ export const ASynch = new class extends TEvents {
      * Запоминает выбранные серию и озвучку
      * @param {number} episode - Номер эпизода
      * @param {number} dubId - ID озвучки
+     * @param {{ep:number, pos:number, dur?:number}} [at] - секунда, если известна без плеера
      */
-    save(episode, dubId) {
-        if (Private.INCOGNITO)
+    save(episode, dubId, at) {
+        // Открыт момент из заметки: место остановки остаётся прежним
+        if (Private.INCOGNITO || Detour.active)
             return;
 
         const data = {
@@ -183,7 +186,7 @@ export const ASynch = new class extends TEvents {
         this.difference = DBAnime.get('anime', 'ldata');
         DBAnime.set('anime', 'ldata', data);
 
-        WatchLog.position({ select: true });
+        WatchLog.position({ select: true, at });
         if (this.#byNote) this.#toNote(data);
         this.trigger('update', data);
     }

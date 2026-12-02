@@ -3364,6 +3364,60 @@ body.-noscrol {
   box-shadow: 0 0 0 1.5px #101318;
   transform: rotate(40deg);
 }
+.windowed .window-content.content-score .as-sync:has(+ .as-place:not([hidden])) .as-sync-data {
+  display: none;
+}
+.windowed .window-content.content-score .as-place {
+  align-self: center;
+  max-width: calc(100% - 32px);
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 4px 16px;
+  border-radius: 999px;
+  background: #0B0D11;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.windowed .window-content.content-score .as-place.-quiet .as-place-btn {
+  background: #252930;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.windowed .window-content.content-score .as-place-data {
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.48);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.windowed .window-content.content-score .as-place-data b {
+  font-weight: 700;
+  color: #fff;
+}
+.windowed .window-content.content-score .as-place-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 15px 0 12px;
+  border-radius: 999px;
+  background: #2393F1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+.windowed .window-content.content-score .as-place-btn:active {
+  opacity: 0.6;
+}
+.windowed .window-content.content-score .as-place-btn svg {
+  width: 16px;
+  height: 16px;
+}
 .windowed .window-content.content-score .as-dock {
   display: flex;
   justify-content: center;
