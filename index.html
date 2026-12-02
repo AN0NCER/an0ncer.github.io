@@ -18,7 +18,50 @@
     <link rel="stylesheet" href="/style/css/min/swiper-bundle.min.css">
     <link rel="stylesheet" href="/style/css/index.css">
     <link rel="stylesheet" href="/style/css/ticons.css">
-    <link rel="manifest" href="/images/icons/manifest-o.json">
+    <script>
+        // Манифест. С ?pwa=иконка.строка.номер подписи (выбор для экрана «Домой») он собирается под выбор:
+        // Safari берёт подпись, иконку и адрес запуска из манифеста страницы при загрузке.
+        // Подписи и иконки — как NAMES и ICONS в javascript/modules/install/install.view.js
+        (function () {
+            var link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = '/images/icons/manifest-o.json';
+
+            var code = new URLSearchParams(location.search).get('pwa');
+            var p = code ? code.split('.') : [];
+            var name = ['Tunime', 'Аниме', 'TUN'][p[2]];
+            var ok = p.length === 3 && !!name && ['classic', 'night', 'snow', 'cat', 'gold'].indexOf(p[0]) >= 0;
+            var icon = p[0] === 'classic' ? '/images/icons/logo-x192-o.png' : '/images/install/icon-' + p[0] + '.png';
+
+            if (ok) {
+                var o = location.origin;
+                link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({
+                    name: name,
+                    short_name: name,
+                    lang: 'ru',
+                    display: 'standalone',
+                    theme_color: '#101318',
+                    background_color: '#101318',
+                    scope: o + '/',
+                    start_url: o + '/?pwa=' + code,
+                    icons: [{ src: o + icon, sizes: p[0] === 'classic' ? '192x192' : '180x180', type: 'image/png' }]
+                }));
+            }
+            document.head.appendChild(link);
+            if (!ok) return;
+
+            var meta = function (n, c) {
+                var m = document.createElement('meta');
+                m.name = n;
+                m.content = c;
+                document.head.appendChild(m);
+            };
+            meta('apple-mobile-web-app-capable', 'yes');
+            meta('apple-mobile-web-app-title', name);
+            meta('apple-mobile-web-app-status-bar-style', p[1] === 'clear' ? 'black-translucent' : 'black');
+            document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (l) { l.href = icon; });
+        })();
+    </script>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Tunime">
     <meta property="og:locale" content="ru_RU">
@@ -261,9 +304,9 @@
                     </div>
                 </div>
                 <div class="app-source-links">
-                    <a href="https://tunime.onrender.com/" target="_blank" rel="noopener noreferrer">TunHub</a>
+                    <a href="https://world.tunime.app/" target="_blank" rel="noopener noreferrer">World</a>
+                    <a href="https://api.tunime.app/" target="_blank" rel="noopener noreferrer">Kagami</a>
                     <a href="https://shikimori.io/" target="_blank" rel="noopener noreferrer">Shikimori</a>
-                    <a href="https://jikan.moe/" target="_blank" rel="noopener noreferrer">Jikan.Moe</a>
                     <a href="https://kodikres.com/" target="_blank" rel="noopener noreferrer">Kodik</a>
                 </div>
             </div>

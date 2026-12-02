@@ -229,6 +229,8 @@ export class Fetch {
 function updateAppIcons(config) {
     // Обновляем manifest
     const manifestLink = document.querySelector('head > link[rel="manifest"]');
+    // Манифест, собранный под выбор для экрана «Домой» (?pwa=), не трогаем
+    if (manifestLink?.href.startsWith('data:')) return;
     if (manifestLink) manifestLink.href = config.manifest;
 
     // Обновляем иконки для Apple устройств

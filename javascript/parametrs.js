@@ -8,6 +8,8 @@ const $PARAMETERS = {
     },
     anime: {
         syncdata: true,
+        synctime: true,
+        syncnote: false,
         hidehero: false,
         customstyle: true,
         anicaching: true,
@@ -16,11 +18,13 @@ const $PARAMETERS = {
     },
     watch: {
         dubanime: false,
+        dubbranches: true,
         episrevers: 'left',
         epismenu: true,
         typefrc: ["TV Сериал", "Фильм", "ONA", "OVA"],
         saveinfo: false,
         previewbs: true,
+        listnotice: true,
     },
     rooms: {
         roomsenable: true,

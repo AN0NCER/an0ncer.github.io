@@ -323,6 +323,8 @@ function AutoLoadGallery() {
     $(".galery-slider").on('scroll', (e) => {
         const slides = gallerySlider.querySelectorAll('.slide img');
         const targetSlide = slides[slides.length - 1];
+        if (!targetSlide) return;
+
         const targetSlidePosition = targetSlide.getBoundingClientRect().right;
 
         if (targetSlidePosition <= window.innerWidth) {

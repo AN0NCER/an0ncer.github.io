@@ -20,7 +20,10 @@ const message_callabcks = {
     fullscreen: [],
     switch: [],
     seek: [],
-    skip_button: []
+    skip_button: [],
+    tick: [],
+    screen: [],
+    ended: []
 }
 
 const translation_callbacks = {
@@ -270,6 +273,9 @@ class Translation {
      * @param {number} [dubId] - Выбранна определенная озвучка 
      */
     Init(data, dubId) {
+        // Озвучки нет у этого аниме — выбираем как без неё: избранная или первая
+        if (dubId !== undefined && !this.Player.resultsVoice.has(dubId)) dubId = undefined;
+
         if ($PARAMETERS.watch.dubanime) this.lskey = "save-translations-" + $ID;
         this.saved = new Set((JSON.parse(localStorage.getItem(this.lskey)) ?? []))
 
@@ -418,6 +424,7 @@ class Message {
             //Текущее время видео
             kodik_player_time_update: () => {
                 this.Player.VData.time = message.data.value;
+                this.#Dispatch('tick', this.Player.VData);
             },
             //Статус плеера изменен на паузу
             kodik_player_pause: () => {
@@ -438,6 +445,14 @@ class Message {
             // Альтернативный полный экран
             tunime_fullscreen: () => {
                 this.#Dispatch('fullscreen', { value: message.data.value });
+            },
+            // Видео доиграло до конца
+            kodik_player_video_ended: () => {
+                this.#Dispatch('ended', this.Player.VData);
+            },
+            // Видео на весь экран или свёрнуто
+            tunime_screen: () => {
+                this.#Dispatch('screen', { value: message.data.value });
             },
             // Переключение плеера
             tunime_switch: () => {
@@ -542,6 +557,9 @@ class Player {
                 if (kodik_episode) {
                     this.CEpisodes.selected = kodik_episode;
                 }
+                // Плеер не появится — заглушка в iframe показывает причину
+                if (response.failed) this.#Stub('error');
+                else if (!response.results?.length) this.#Stub('empty');
                 this.#buildIndexes(response.results);
                 this.CTranslation.Init(this.results, kodik_dub);
                 this.inited = true;
@@ -583,6 +601,14 @@ class Player {
         }
         document.querySelector("#kodik-player").contentWindow.location.replace(url);
         this.#Loading();
+    }
+
+    /**
+     * Переключает состояние заглушки в iframe
+     * @param {'loading' | 'empty' | 'error'} state
+     */
+    #Stub(state) {
+        document.querySelector("#kodik-player").contentWindow.location.replace(`404.html#${state}`);
     }
 
     #loadCount = 0;

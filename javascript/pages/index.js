@@ -28,6 +28,8 @@ Main((e) => {
     GetHistoryWatch();
     LoadUserRate();
     On();
+    const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    if (!standalone) import("../modules/tun.install.js").then(({ Install }) => Install.offer());
 })();
 
 ScrollElementWithMouse('.section-genres');

@@ -199,8 +199,8 @@ function reset() {
         LoadGenres();
     });
 
-    import("./search/mod_voicelist.js").then(({ LoadVoiceList }) => {
-        LoadVoiceList();
+    import("./search/mod_dubs.js").then(({ LoadDubs }) => {
+        LoadDubs();
     });
 
     import("./search/mod_studios.js").then(({ LoadStudios }) => {
@@ -209,6 +209,10 @@ function reset() {
 
     import("./search/mod_history.js").then(({ LoadHistory }) => {
         LoadHistory();
+    });
+
+    import("./search/mod_world.js").then(({ LoadWorld }) => {
+        LoadWorld();
     });
 
     new TCache().cleanup();

@@ -1,0 +1,61 @@
+// Список пользователя на странице студии (modules/mod.mylist.js):
+// значок статуса в левом нижнем углу постеров и чип «Мои».
+// Цвета статусов: смотрю — основной синий, просмотрено — зелёный, в планах — голубой,
+// отложено — золотой, брошено — красный (как «брошено» в состояниях озвучки).
+
+@mixin ml-colors($prop) {
+    &.-watching { #{$prop}: $primary; }
+    &.-completed { #{$prop}: #4FD18F; }
+    &.-planned { #{$prop}: $acc3; }
+    &.-on_hold { #{$prop}: $gold; }
+    &.-dropped { #{$prop}: #FF8A80; }
+}
+
+.badge.-bl {
+    left: 6px;
+    bottom: 6px;
+}
+
+// .badge.u-mark — сильнее, чем общий размер бейджей в плитке тайтла
+.badge.u-mark {
+    height: 28px;
+    padding: 0 9px 0 7px;
+    gap: 4px;
+    background: rgba(16, 19, 24, 0.86);
+    box-shadow: inset 0 0 0 1.5px currentColor, 0 2px 8px rgba(0, 0, 0, 0.35);
+    @include ml-colors(color);
+
+    .icon {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    span {
+        color: $white;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    // Только иконка — в круге
+    &.-round {
+        width: 28px;
+        padding: 0;
+        justify-content: center;
+        border-radius: 50%;
+    }
+}
+
+// Чип «Мои» — с закладкой
+.chip.-mine .icon {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+}

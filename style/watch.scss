@@ -18,6 +18,38 @@ body {
     &.loading {
         overflow: hidden !important;
     }
+
+    // Блоки страницы поднимаются по очереди, когда заставка открывает страницу
+    &.-rise .screen-wrapper {
+
+        &>header>.content>*,
+        &>main>* {
+            animation: page-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        @for $i from 2 through 6 {
+            &>header>.content>:nth-child(#{$i}) {
+                animation-delay: #{($i - 1) * 18}ms;
+            }
+        }
+
+        @for $i from 1 through 8 {
+            &>main>:nth-child(#{$i}) {
+                animation-delay: #{80 + ($i - 1) * 18}ms;
+            }
+        }
+
+        &>main>:nth-child(n + 9) {
+            animation-delay: 220ms;
+        }
+    }
+
+    @keyframes page-rise {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+    }
 }
 
 

@@ -71,6 +71,9 @@ export class WindowApi {
             { type: 'tunime_error', from: Player.Events.ERROR, value: plainError, skip: (e) => e instanceof Event },
             { type: 'tunime_fullscreen', from: Player.Events.ALTERNATIVE_FULLSCREEN, value: (e) => e },
             { type: 'tunime_next', from: Player.Events.TUNIM_CHANGE_EPISODE, value: (e) => e },
+            // Видео развернули на весь экран или свернули: и через Fullscreen API, и системный плеер iOS
+            { type: 'tunime_screen', from: Player.Events.FULL_SCREEN_CHANGE, value: (full) => ({ full: !!full }) },
+            { type: 'tunime_screen', from: Player.Events.IOS_FULL_SCREEN_CHANGE, value: (full) => ({ full: !!full }) },
             // { type: 'tunime_switch', from}
         ];
 

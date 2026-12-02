@@ -13,7 +13,11 @@ import { Private } from "./watch/mod_private.js";
 import { Rooms, Tunime } from "../modules/api.tunime.js";
 import { ASynch } from "./watch/mod.synch.js";
 import { URate } from "./watch/mod.urate.js";
+import { Tracker } from "./watch/mod.track.js";
+import { InitNotices } from "./watch/mod.notice.js";
+import { WatchLog } from "./watch/mod.watchlog.js";
 import { Popup } from "../modules/tun.popup.js";
+import { Island } from "../modules/tun.island.js";
 
 //ID ресурса из Shikimori
 export const $ID = new URLSearchParams(window.location.search).get("id");
@@ -28,7 +32,22 @@ export const $ROOM = new URLSearchParams(window.location.search).get("room");
 
 export const $CID = new URLSearchParams(window.location.search).get("cid");
 
-ClearParams(['continue', 'player', 'iss', 'room']);
+//Озвучка с прошлого аниме франшизы
+const $DUB = Number(new URLSearchParams(window.location.search).get("dub")) || undefined;
+
+ClearParams(['continue', 'player', 'iss', 'room', 'dub']);
+
+/**
+ * Озвучка с прошлого аниме франшизы — только если это аниме ещё не смотрели:
+ * нет синхронизации (её проверяет вызывающий код) и записи в истории.
+ * В комнате озвучку выбирает владелец.
+ * @returns {{kodik_dub?: number}}
+ */
+function franchiseStart() {
+    if (!$DUB || $ROOM) return {};
+    if (History().get().some(x => x.id == $ID)) return {};
+    return { kodik_dub: $DUB };
+}
 
 export let $RULES = undefined;
 
@@ -37,6 +56,9 @@ export { $MOD };
 
 //Авторизируем пользователя
 Main(async (e) => {
+    //Место остановки запрашиваем сразу: к запуску плеера ответ уже будет
+    if (e && !$PARAMETERS.anime.syncnote) WatchLog.preload();
+
     if ($PARAMETERS.anime.customstyle) {
         try {
             const start = Date.now();
@@ -120,19 +142,36 @@ Main(async (e) => {
     //Подписываемся на обработчик событий пауза плеера
     Player.CMessage.on('pause', ({ time }) => {
         History().add(true, time)
+        WatchLog.position();
     });
 
-    //Подписываемся на обрботчик событий
-    Player.CMessage.on('play', ({ time, duration }) => {
-        const uRate = URate.uRate;
-        if (uRate === null) return;
-
-        if (uRate.episodes >= Player.CEpisodes.selected || uRate.status == "completed" || Private.INCOGNITO) return;
-
-        URate.setEpisode(Player.CEpisodes.selected);
+    //Считаем просмотр серии по времени плеера
+    Player.CMessage.on('tick', ({ time, duration }) => {
+        if (Private.INCOGNITO) return;
+        Tracker.tick(Player.CEpisodes.selected, time, duration);
     });
+
+    //Журнал просмотра: события начала и конца серии
+    WatchLog.init();
+    WatchLog.onRemove(() => ASynch.forget());
+
+    //Отметка досмотренных серий в списке и плашки
+    InitNotices();
 
     Player.CMessage.on('play', () => {
+        const episode = Player.CEpisodes.selected;
+
+        //Продолжаем с места, где остановились: оно свежее истории устройства
+        const resume = ASynch.resume(episode);
+
+        //В комнате позицию задаёт владелец
+        if (resume !== null && Player.isOwner) {
+            Player.PControl.Exec("seek", { seconds: resume });
+            Tracker.resume(episode, resume);
+            $CONTINUE = false;
+            return;
+        }
+
         if ($CONTINUE != null && $CONTINUE != false) {
             //Получаем историю спика продолжение просмотра
             let history = History().get();
@@ -140,9 +179,10 @@ Main(async (e) => {
             let id = history.findIndex((x) => { return x.id == $ID });
 
             //Если найдено и совпадают текущии эпизоды
-            if (id != -1 && Player.CEpisodes.selected == history[id].episode) {
+            if (id != -1 && episode == history[id].episode) {
                 //Воспроизводим с остановившегося момента
                 Player.PControl.Exec("seek", { seconds: history[id].duration })
+                Tracker.resume(episode, history[id].duration);
                 //Устанавливаем что продолжение было включено
                 $CONTINUE = false;
             }
@@ -162,7 +202,27 @@ Main(async (e) => {
     });
 
     //Альтернативный полный экран видеоплеера
+    //Видео на весь экран: плашки ждут выхода
+    Player.CMessage.on('screen', ({ value }) => {
+        Island.block('screen', !!value?.full);
+    });
+
+    //Полный экран плеера Kodik на iPhone странице не виден: пока идёт видео, плашки ждут паузы
+    const unseen = () => Player.name === 'kodik' && !(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+
+    Player.CMessage.on('play', () => Island.block('playing', unseen()));
+    Player.CMessage.on('pause', () => Island.block('playing', false));
+    Player.CMessage.on('ended', () => Island.block('playing', false));
+
+    //Плеер перезагрузился: он не на весь экран и не играет
+    Player.on('loaded', () => {
+        Island.block('screen', false);
+        Island.block('playing', false);
+    });
+
     Player.CMessage.on("fullscreen", ({ value }) => {
+        Island.block('player', !!value.full);
+
         if (value.full) {
             $('.player').addClass('fullscreen');
         } else {
@@ -177,7 +237,7 @@ Main(async (e) => {
 
     //Начинает загрузку плеера после получения синхронизированных данных
     ASynch.on('loaded', (data) => {
-        Player.Init(data ? data : {});
+        Player.Init(data ? data : franchiseStart());
     }, { replay: true, once: true });
 
     //Загружаем аниме
@@ -209,7 +269,7 @@ Main(async (e) => {
         tChronologyVoice();
     }, { logged: e }).catch((err) => {
         if (err.message.startsWith('mod.resource.e.'))
-            return document.location.replace('404a.html');
+            return document.location.replace(`/404a.html?id=${encodeURIComponent($ID)}`);
         console.log(err);
     });
 });
