@@ -8,7 +8,7 @@ import { ASynch, NOTE_TAG } from "./mod.synch.js";
 import { URate } from "./mod.urate.js";
 import { UIScore } from "./mod.score.js";
 import { tAnime } from "./mod.resource.js";
-import { NOTE_LIMIT, cleanName, formatTime, parseNote, refChip, renderNote, setNoteNames, timeChip, timeLabel } from "./mod.note.js";
+import { NOTE_LIMIT, cleanName, formatTime, parseNote, refChip, renderNote, setNoteNames, timeChip } from "./mod.note.js";
 import { NoteEditor } from "./mod.note.editor.js";
 import { WatchLog } from "./mod.watchlog.js";
 import { Detour } from "./mod.detour.js";
@@ -72,6 +72,19 @@ const moment = () => ({
     sec: Math.floor(Player.VData.time || 0),
     dub: Number(Player.CTranslation.id) || null
 });
+
+/**
+ * Длина серии для шкалы момента. Точная — только у серии в плеере;
+ * другие серии оцениваются по ней, до запуска плеера — по средней длине серии аниме
+ * @param {number} ep
+ * @returns {{dur:number, exact:boolean}} dur — секунд, 0 — неизвестна
+ */
+function episodeLength(ep) {
+    const played = Math.floor(Player.VData.duration) || 0;
+    if (played > 0) return { dur: played, exact: ep === moment().ep };
+
+    return { dur: (Number(tAnime?.duration) || 0) * 60, exact: false };
+}
 
 const KIND = {
     tv: 'TV Сериал', movie: 'Фильм', ova: 'OVA', ona: 'ONA',
@@ -672,7 +685,6 @@ function paintMoment() {
     const now = moment();
     const dub = Player.CTranslation.name;
 
-    q('[data-as="time"] > span').textContent = timeLabel(now);
     q('.as-anime span').textContent = `Сейчас: эп. ${now.ep} · ${formatTime(now.sec)}${dub ? ` · ${dub}` : ''}`;
 }
 
@@ -754,7 +766,9 @@ function openEditor() {
 
     setView('edit');
     watchKeyboard(true);
-    editor.focusEnd();
+
+    // Пустую заметку сразу пишут; готовую сначала читают — курсор ставит сам пользователь
+    if (!Note.text) editor.focusEnd();
 }
 
 function leaveEditor(animated = true) {
@@ -867,7 +881,16 @@ const ACTIONS = {
     },
 
     at: () => editor.insertAt(),
-    time: () => editor.insertTime(moment()),
+    time: (anchor) => {
+        const now = moment(), dub = Player.CTranslation.name;
+
+        editor.pickMoment({
+            anchor, now, length: episodeLength,
+            sub: dub ? `Озвучка ${dub}` : undefined,
+            count: Math.max(Number(Player.CEpisodes.count) || 0, now.ep),
+            seen: Number(URate.uRate?.episodes) || 0
+        });
+    },
     spoiler: () => editor.insertSpoiler(),
 
     'tag-dub': (anchor) => editor.pickTag({

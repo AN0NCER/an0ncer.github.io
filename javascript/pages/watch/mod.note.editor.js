@@ -1,4 +1,4 @@
-import { cleanName, mentionChip, parseNote, readNote, renderNote, spoilerBlock, stringifyNote, timeChip } from "./mod.note.js";
+import { cleanName, formatTime, mentionChip, parseNote, readNote, renderNote, spoilerBlock, stringifyNote, timeChip, timeLabel } from "./mod.note.js";
 
 /**
  * Строка списка выбора
@@ -14,6 +14,19 @@ import { cleanName, mentionChip, parseNote, readNote, renderNote, spoilerBlock, 
  * @property {() => HTMLElement} [chip] - метка, которая встанет в текст (для тегов)
  */
 
+/**
+ * Выбор момента серии
+ * @typedef {Object} MomentPick
+ * @property {{ep:number, sec:number, dub:number | null}} now - сейчас в плеере
+ * @property {number} count - серий
+ * @property {number} seen - просмотрено серий
+ * @property {(ep:number) => {dur:number, exact:boolean}} length - длина серии, секунд; 0 — неизвестна
+ * @property {number} ep - выбранная серия
+ * @property {number} sec - выбранная секунда
+ * @property {string} typed - время, набранное цифрами с клавиатуры
+ * @property {boolean} custom - Enter вставит выбранное, а не момент плеера
+ */
+
 /** Устройство с экранной клавиатурой */
 const TOUCH = '(hover: none) and (pointer: coarse)';
 
@@ -24,6 +37,12 @@ const MENU_HEIGHT = 320;
 const POP_HEIGHT = 400;
 
 const MODIFIERS = ['Shift', 'Control', 'Alt', 'Meta'];
+
+/** Длина других серий — оценка: время может уйти за край шкалы на столько секунд */
+const OVER_END = 5 * 60;
+
+/** Предел времени, когда длина серии неизвестна, секунд */
+const NO_LENGTH = 3 * 60 * 60;
 
 /** Невидимый знак: держит строку, в которую можно поставить курсор. При чтении заметки отбрасывается */
 const SPOT = '\u200B';
@@ -37,6 +56,24 @@ const escape = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&
 
 const initials = (name) => name.split(/\s+/).map(w => w[0] ?? '').join('').slice(0, 2);
 
+/**
+ * Время из набранного: «5» — 5:00, «500» — 5:00, «1230» — 12:30, «1:02:03»
+ * @param {string} text
+ * @returns {number} секунд
+ */
+function parseTime(text) {
+    const t = String(text).trim();
+
+    if (t.includes(':')) {
+        return t.split(':').reduce((sum, part, i) => sum * 60 + Math.min(i ? 59 : Infinity, Number(part) || 0), 0);
+    }
+
+    const digits = t.replace(/\D/g, '');
+    if (digits.length <= 2) return Number(digits) * 60;
+
+    return Number(digits.slice(0, -2)) * 60 + Math.min(59, Number(digits.slice(-2)));
+}
+
 const icon = (id) => `<svg viewBox="0 0 640 640" aria-hidden="true"><use href="#${id}"></use></svg>`;
 
 /**
@@ -49,9 +86,11 @@ export class NoteEditor {
      * range — куда встанет тег, anchor — кнопка тега
      * @type {{list:PickItem[], idx:number, sheet:boolean, title?:string, sub?:string,
      *   layout?:string, anchor?:HTMLElement, node?:Text, at?:number, end?:number, q?:string,
-     *   auto?:boolean, range?:Range} | null}
+     *   auto?:boolean, range?:Range, moment?:MomentPick} | null}
      */
     #mention = null;
+    /** Последние выбранные серия и время: следующий выбор момента начинается с них */
+    #lastMoment = null;
     /** Упоминание, от которого отказались: список для него больше не открывается */
     #dismissed = null;
     /** @type {Range | null} */
@@ -89,6 +128,7 @@ export class NoteEditor {
         this.#release();
         this.#lastRange = null;
         this.#dismissed = null;
+        this.#lastMoment = null;
         renderNote(parseNote(raw), this.editor, true);
         this.#ensureTail();
         this.#mark();
@@ -132,13 +172,6 @@ export class NoteEditor {
         if (at) this.#open(at, true, true);
     }
 
-    /** @param {{ep:number, sec:number | null, dub:number | null}} moment */
-    insertTime(moment) {
-        const r = this.#range();
-        r.deleteContents();
-        this.#place(r, timeChip(moment, true));
-    }
-
     /**
      * Тег с кнопки: открывает список и ставит выбранное на место курсора.
      * С экранной клавиатурой список открывается панелью снизу, иначе — над кнопкой
@@ -175,6 +208,44 @@ export class NoteEditor {
             if (this.editor.contains(document.activeElement)) document.activeElement.blur();
         } else if (!this.editor.contains(document.activeElement)) {
             // Стрелки и Enter выбирают из списка, пока курсор в тексте
+            this.#focusAt(range.startContainer, range.startOffset);
+        }
+
+        this.#paint(true);
+    }
+
+    /**
+     * Момент серии с кнопки: сейчас в плеере или любые серия и время.
+     * Открывается так же, как список тега
+     * @param {object} o
+     * @param {HTMLElement} o.anchor - кнопка
+     * @param {string} [o.sub] - пояснение под заголовком
+     * @param {{ep:number, sec:number, dub:number | null}} o.now - сейчас в плеере
+     * @param {number} o.count - серий
+     * @param {number} [o.seen] - просмотрено серий
+     * @param {(ep:number) => {dur:number, exact:boolean}} o.length - длина серии, секунд; 0 — неизвестна
+     */
+    pickMoment({ anchor, sub, now, count, seen = 0, length }) {
+        if (this.#mention?.anchor === anchor) return this.#cancel();
+
+        this.closeMenu();
+
+        const range = this.#range().cloneRange();
+        const sheet = this.#touch();
+        const last = this.#lastMoment;
+
+        this.#mention = {
+            list: [], idx: -1, sheet, title: 'Момент серии', sub, layout: 'moment', anchor, range,
+            moment: {
+                now, count, seen, length,
+                ep: clamp(last?.ep ?? now.ep, 1, count), sec: last?.sec ?? now.sec,
+                typed: '', custom: false
+            }
+        };
+
+        if (sheet) {
+            if (this.editor.contains(document.activeElement)) document.activeElement.blur();
+        } else if (!this.editor.contains(document.activeElement)) {
             this.#focusAt(range.startContainer, range.startOffset);
         }
 
@@ -237,6 +308,7 @@ export class NoteEditor {
 
             if (!m) return this.#leaveSpoiler(e);
             if (m.sheet) return;
+            if (m.layout === 'moment') return this.#momentKey(e);
 
             const idx = this.#move(e.key);
 
@@ -316,13 +388,18 @@ export class NoteEditor {
 
         editor.parentNode.addEventListener('click', (e) => this.#caretAtGap(e));
 
-        // Нажатие на список не должно забирать курсор из текста
-        const keep = (e) => e.preventDefault();
+        // Нажатие на список не должно забирать курсор из текста; поле времени фокус получает
+        const keep = (e) => {
+            if (!e.target.closest('input')) e.preventDefault();
+        };
         menu.addEventListener('pointerdown', keep);
         menu.addEventListener('mousedown', keep);
 
+        this.#listenMoment();
+
         menu.addEventListener('click', (e) => {
             if (!this.#mention) return;
+            if (this.#mention.layout === 'moment') return this.#momentClick(e);
 
             const item = e.target.closest('[data-i]');
             if (item) this.#pick(Number(item.dataset.i));
@@ -809,7 +886,7 @@ export class NoteEditor {
         }
 
         // У панели заголовок есть всегда, у списка над кнопкой — когда его не заменяют группы
-        const titled = m.sheet || (m.anchor && (m.layout === 'grid' || !m.list[0].group));
+        const titled = m.sheet || (m.anchor && (m.layout !== 'rows' || !m.list[0].group));
 
         const top = titled
             ? `<div class="mm-top"><span class="mm-title"><b>${escape(m.title ?? 'Кого упомянуть')}</b>`
@@ -820,6 +897,8 @@ export class NoteEditor {
         const plain = !m.sheet && m.q
             ? `<button type="button" class="mm-plain" data-plain>${icon('i-plus')}<span>Просто текст «${escape(m.q)}»</span></button>`
             : '';
+
+        if (m.layout === 'moment') return top + this.#momentMarkup();
 
         return `${top}<div class="mm-list">${body}</div>${plain}`;
     }
@@ -836,6 +915,12 @@ export class NoteEditor {
         menu.style.cssText = '';
         menu.hidden = false;
         this.#draft(m.range ? null : this.#draftRange());
+
+        if (m.layout === 'moment') {
+            if (render) this.#momentPaint(true);
+            if (!m.sheet) this.#placeAbove(m.anchor);
+            return;
+        }
 
         if (!m.sheet) {
             if (m.anchor) this.#placeAbove(m.anchor);
@@ -965,5 +1050,194 @@ export class NoteEditor {
         this.closeMenu();
 
         if (m.sheet && refocus) this.#focusAt(m.node, m.end);
+    }
+
+    // ─── Момент серии ────────────────────────────────────────
+
+    #momentMarkup() {
+        const { now, count, seen } = this.#mention.moment;
+        const play = icon('i-play');
+
+        const cells = count > 1
+            ? '<div class="mm-strip">' + Array.from({ length: count }, (_, i) => i + 1).map(n =>
+                `<button type="button" class="mm-cell${n === now.ep ? ' -now' : n <= seen ? ' -seen' : ''}" data-ep="${n}" aria-label="Эпизод ${n}">${n}</button>`
+            ).join('') + '</div>'
+            : '';
+
+        return '<div class="mm-list">'
+            + '<div class="mm-group">Сейчас в плеере</div>'
+            + `<button type="button" class="mm-now" data-mm="now"><span class="mm-now-ico">${play}</span>`
+            + `<span class="mm-now-text">${escape(timeLabel({ ep: now.ep, sec: now.sec > 0 ? now.sec : null }))}</span>`
+            + '<span class="mm-now-go">Вставить</span></button>'
+            + `<div class="mm-group">${count > 1 ? 'Другая серия и время' : 'Другое время'}</div>`
+            + cells
+            + '<div class="mm-time"><div class="mm-time-row">'
+            + '<button type="button" class="mm-step" data-step="-10">−10 с</button>'
+            + '<input class="mm-time-val" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Время">'
+            + '<button type="button" class="mm-step" data-step="10">+10 с</button></div>'
+            + '<div class="mm-scrub"><b></b><em></em><i></i></div>'
+            + '<div class="mm-ends"><span>0:00</span><span></span></div></div>'
+            + '</div>'
+            + `<button type="button" class="mm-insert" data-mm="pick">Вставить ${play}<span></span></button>`;
+    }
+
+    /** Наибольшее время серии: оценку длины можно перейти */
+    #momentMax(ep) {
+        const { dur } = this.#mention.moment.length(ep);
+        return dur ? dur + OVER_END : NO_LENGTH;
+    }
+
+    /** @param {boolean} [center] - прокрутить ленту к выбранной серии */
+    #momentPaint(center = false) {
+        const m = this.#mention, s = m.moment, { menu } = this;
+        const { dur, exact } = s.length(s.ep);
+        const pct = (sec) => `${clamp(sec / dur, 0, 1) * 100}%`;
+
+        menu.querySelectorAll('.mm-cell').forEach(c => c.classList.toggle('-active', Number(c.dataset.ep) === s.ep));
+
+        const input = menu.querySelector('.mm-time-val');
+        if (document.activeElement !== input) input.value = formatTime(s.sec);
+
+        const scrub = menu.querySelector('.mm-scrub'), ends = menu.querySelector('.mm-ends');
+        scrub.hidden = ends.hidden = !dur;
+
+        if (dur) {
+            scrub.querySelector('b').style.width = pct(s.sec);
+            scrub.querySelector('i').style.left = pct(s.sec);
+
+            // Где сейчас плеер — только на его серии
+            const mark = scrub.querySelector('em');
+            mark.hidden = s.ep !== s.now.ep || !s.now.sec;
+            mark.style.left = pct(s.now.sec);
+
+            ends.lastChild.textContent = (exact ? '' : '≈') + formatTime(dur);
+        }
+
+        menu.querySelector('.mm-insert > span').textContent = timeLabel({ ep: s.ep, sec: s.sec > 0 ? s.sec : null });
+
+        // Что вставит Enter
+        menu.querySelector('.mm-now').classList.toggle('-active', !m.sheet && !s.custom);
+        menu.querySelector('.mm-insert').classList.toggle('-active', !m.sheet && s.custom);
+
+        const strip = menu.querySelector('.mm-strip'), cell = strip?.querySelector('.-active');
+        if (center && cell) strip.scrollLeft = cell.offsetLeft - (strip.clientWidth - cell.offsetWidth) / 2;
+    }
+
+    /**
+     * @param {number} ep
+     * @param {number} sec
+     */
+    #momentSet(ep, sec) {
+        const s = this.#mention.moment;
+        const moved = ep !== s.ep;
+
+        s.ep = clamp(ep, 1, s.count);
+        s.sec = clamp(Math.round(sec), 0, this.#momentMax(s.ep));
+        s.custom = true;
+        this.#lastMoment = { ep: s.ep, sec: s.sec };
+
+        this.#momentPaint(moved);
+    }
+
+    /** @param {'now' | 'pick'} which */
+    #momentInsert(which) {
+        const m = this.#mention, s = m.moment;
+        const at = which === 'now' ? s.now : s;
+        const r = m.range;
+
+        this.closeMenu();
+        r.deleteContents();
+        this.#place(r, timeChip({ ep: at.ep, sec: at.sec > 0 ? Math.floor(at.sec) : null, dub: s.now.dub }, true));
+    }
+
+    /** @param {MouseEvent} e */
+    #momentClick(e) {
+        const s = this.#mention.moment, btn = e.target.closest('button');
+        if (!btn) return;
+
+        if (btn.dataset.ep) this.#momentSet(Number(btn.dataset.ep), s.sec);
+        else if (btn.dataset.step) this.#momentSet(s.ep, s.sec + Number(btn.dataset.step));
+        else if (btn.dataset.mm) this.#momentInsert(btn.dataset.mm);
+        else if (btn.hasAttribute('data-plain')) this.#cancel();
+    }
+
+    /**
+     * Клавиши, пока курсор в тексте: ← → серия, ↑ ↓ время, цифры набирают время
+     * @param {KeyboardEvent} e
+     */
+    #momentKey(e) {
+        const s = this.#mention.moment;
+        const step = { ArrowUp: 10, ArrowDown: -10 }[e.key];
+        const typing = /^[\d:]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey;
+
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            s.typed = '';
+            this.#momentSet(s.ep + (e.key === 'ArrowRight' ? 1 : -1), s.sec);
+        } else if (step) {
+            s.typed = '';
+            this.#momentSet(s.ep, s.sec + step * (e.shiftKey ? 6 : 1));
+        } else if (typing || (e.key === 'Backspace' && s.typed)) {
+            s.typed = typing ? (s.typed + e.key).slice(-8) : s.typed.slice(0, -1);
+            this.#momentSet(s.ep, parseTime(s.typed));
+        } else if (e.key === 'Enter' || e.key === 'Tab') {
+            this.#momentInsert(s.custom ? 'pick' : 'now');
+        } else if (e.key === 'Escape') {
+            this.#cancel();
+        } else {
+            // Набор текста и перемещение курсора закрывают список
+            if (!MODIFIERS.includes(e.key)) this.closeMenu();
+            return;
+        }
+
+        e.preventDefault();
+    }
+
+    /** Поле времени и шкала */
+    #listenMoment() {
+        const { menu } = this;
+        const open = () => this.#mention?.layout === 'moment';
+        const isField = (el) => el.classList?.contains('mm-time-val');
+
+        menu.addEventListener('focusin', (e) => {
+            if (isField(e.target)) e.target.select();
+        });
+
+        menu.addEventListener('change', (e) => {
+            if (!open() || !isField(e.target)) return;
+
+            const s = this.#mention.moment;
+            s.typed = '';
+            this.#momentSet(s.ep, parseTime(e.target.value));
+            e.target.value = formatTime(s.sec);
+        });
+
+        menu.addEventListener('keydown', (e) => {
+            if (!open() || !isField(e.target) || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+
+            e.preventDefault();
+            e.target.blur();
+
+            // Над кнопкой курсор возвращается в текст: дальше всё с клавиатуры
+            const m = this.#mention;
+            if (m && !m.sheet) this.#focusAt(m.range.startContainer, m.range.startOffset);
+        });
+
+        const seek = (e, scrub) => {
+            const s = this.#mention.moment, r = scrub.getBoundingClientRect();
+            this.#momentSet(s.ep, clamp((e.clientX - r.left) / r.width, 0, 1) * s.length(s.ep).dur);
+        };
+
+        menu.addEventListener('pointerdown', (e) => {
+            const scrub = e.target.closest('.mm-scrub');
+            if (!open() || !scrub) return;
+
+            scrub.setPointerCapture(e.pointerId);
+            seek(e, scrub);
+        });
+
+        menu.addEventListener('pointermove', (e) => {
+            const scrub = e.target.closest?.('.mm-scrub');
+            if (open() && scrub?.hasPointerCapture(e.pointerId)) seek(e, scrub);
+        });
     }
 }
