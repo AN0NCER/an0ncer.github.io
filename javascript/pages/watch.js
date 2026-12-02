@@ -15,6 +15,7 @@ import { ASynch } from "./watch/mod.synch.js";
 import { URate } from "./watch/mod.urate.js";
 import { Tracker } from "./watch/mod.track.js";
 import { InitNotices } from "./watch/mod.notice.js";
+import { Detour } from "./watch/mod.detour.js";
 import { WatchLog } from "./watch/mod.watchlog.js";
 import { Popup } from "../modules/tun.popup.js";
 import { Island } from "../modules/tun.island.js";
@@ -131,7 +132,8 @@ Main(async (e) => {
     //Подписываемся на обработчик событий выбора эпизода
     //Этот обработчик будет сохранять последние выбраное аниме
     Player.CEpisodes.on('selected', ({ episode, translation, user_handler }) => {
-        if (user_handler) {
+        //Серию выбрал момент из заметки или возврат из него — место остановки не меняется
+        if (user_handler && !Detour.selected(episode)) {
             ASynch.save(episode, translation);
 
             //Добавляем истоию просмотра
@@ -141,7 +143,7 @@ Main(async (e) => {
 
     //Подписываемся на обработчик событий пауза плеера
     Player.CMessage.on('pause', ({ time }) => {
-        History().add(true, time)
+        if (!Detour.active) History().add(true, time);
         WatchLog.position();
     });
 
@@ -157,6 +159,14 @@ Main(async (e) => {
 
     //Отметка досмотренных серий в списке и плашки
     InitNotices();
+
+    //Момент из заметки: место остановки не меняется, плашка предлагает вернуться
+    Detour.init({
+        save: ({ ep, pos, dur, dub }) => {
+            ASynch.save(ep, dub ?? Player.CTranslation.id, { ep, pos, dur });
+            History().add(false, 0, 0, ep);
+        }
+    });
 
     Player.CMessage.on('play', () => {
         const episode = Player.CEpisodes.selected;
@@ -194,6 +204,7 @@ Main(async (e) => {
         if (!$PARAMETERS.player.autonekst) return;
         if (Player.CEpisodes.count == Player.CEpisodes.selected) return;
         const next_episode = Player.CEpisodes.selected + 1;
+        Detour.next(next_episode);
         Player.PControl.Exec("set_episode", { episode: next_episode });
         // TODO: Возможный баг во время совместного просмотра
         Player.CEpisodes.Select(next_episode);

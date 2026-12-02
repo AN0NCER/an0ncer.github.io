@@ -1207,6 +1207,66 @@ $as-side: 16px;
         }
     }
 
+    // Место остановки с кнопкой возврата
+    .as-place {
+        align-self: center;
+        max-width: calc(100% - 2 * $as-side);
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 4px 4px 16px;
+        border-radius: 999px;
+        background: $as-sunken;
+        border: 1px solid $as-line;
+
+        // Место уже сдвинулось, кнопка ведёт к прежнему
+        &.-quiet .as-place-btn {
+            background: $as-raise;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+    }
+
+    .as-place-data {
+        min-width: 0;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: $as-faint-text;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        b {
+            font-weight: 700;
+            color: #fff;
+        }
+    }
+
+    .as-place-btn {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 15px 0 12px;
+        border-radius: 999px;
+        background: $as-accent;
+        box-shadow: $as-gloss;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: opacity .2s ease;
+
+        &:active {
+            opacity: .6;
+        }
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
     // ─── Нижняя панель ───────────────────────────────────────
 
     .as-dock {
@@ -1872,6 +1932,252 @@ $as-side: 16px;
         svg {
             width: 16px;
             height: 16px;
+        }
+    }
+
+    // Момент серии: сейчас в плеере или выбранные серия и время
+    .as-mention[data-layout="moment"] {
+        .mm-group {
+            position: static;
+            padding: 12px 8px 8px;
+        }
+
+        &.-pop {
+            width: 318px;
+        }
+
+        &.-sheet .mm-strip .mm-cell {
+            width: 50px;
+        }
+    }
+
+    .mm-now {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: calc(100% - 8px);
+        margin: 0 4px;
+        padding: 8px 8px 8px 10px;
+        border-radius: 16px;
+        background: $as-surface;
+        border: 1px solid $as-line;
+        text-align: left;
+
+        // Его вставит Enter
+        &.-active {
+            border-color: $as-accent-ink;
+        }
+    }
+
+    .mm-now-ico {
+        width: 32px;
+        height: 32px;
+        flex: none;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: $as-accent-soft;
+        color: $as-accent-ink;
+
+        svg {
+            width: 13px;
+            height: 13px;
+        }
+    }
+
+    .mm-now-text {
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .mm-now-go {
+        flex: none;
+        display: flex;
+        align-items: center;
+        height: 34px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: $as-raise;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    // Серии лентой
+    .mm-strip {
+        position: relative;
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 2px 4px 6px;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        .mm-cell {
+            flex: none;
+            width: 44px;
+            scroll-snap-align: center;
+        }
+    }
+
+    .mm-cell.-seen {
+        color: $as-dim;
+    }
+
+    .mm-time {
+        margin: 4px 4px 0;
+        padding: 10px 10px 12px;
+        border-radius: 16px;
+        background: $as-surface;
+        border: 1px solid $as-line;
+    }
+
+    .mm-time-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .mm-step {
+        flex: none;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: $as-raise;
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .mm-time-val {
+        flex: none;
+        width: 4.6em;
+        min-width: 0;
+        padding: 2px 0;
+        border: 0;
+        border-bottom: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 0;
+        background: none;
+        color: #fff;
+        font-family: inherit;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+
+        &:focus {
+            outline: none;
+            border-bottom-color: $as-accent-ink;
+        }
+    }
+
+    // Шкала длиной в серию
+    .mm-scrub {
+        position: relative;
+        height: 30px;
+        margin-top: 8px;
+        touch-action: none;
+        cursor: pointer;
+
+        &::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 13px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        b {
+            position: absolute;
+            left: 0;
+            top: 13px;
+            height: 4px;
+            border-radius: 2px;
+            background: $as-accent;
+        }
+
+        i {
+            position: absolute;
+            top: 6px;
+            width: 18px;
+            height: 18px;
+            margin-left: -9px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        // Где сейчас плеер
+        em {
+            position: absolute;
+            top: 9px;
+            width: 2px;
+            height: 12px;
+            margin-left: -1px;
+            border-radius: 1px;
+            background: $as-accent-ink;
+            opacity: .7;
+        }
+    }
+
+    .mm-ends {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        font-weight: 600;
+        color: $as-faint;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .mm-insert {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 48px;
+        margin: 10px 4px 2px;
+        border-radius: 999px;
+        background: $as-accent;
+        box-shadow: $as-gloss, $as-glow;
+        color: #fff;
+        font-size: 15px;
+        font-weight: 800;
+        white-space: nowrap;
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        // Его вставит Enter
+        &.-active {
+            box-shadow: $as-gloss, $as-glow, 0 0 0 2px #fff;
+        }
+    }
+
+    @media (hover: hover) {
+        .mm-now:hover .mm-now-go {
+            background: $as-accent;
+            box-shadow: $as-gloss;
+        }
+
+        .mm-step:hover {
+            background: #30353D;
         }
     }
 

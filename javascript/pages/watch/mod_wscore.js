@@ -8,9 +8,10 @@ import { ASynch, NOTE_TAG } from "./mod.synch.js";
 import { URate } from "./mod.urate.js";
 import { UIScore } from "./mod.score.js";
 import { tAnime } from "./mod.resource.js";
-import { NOTE_LIMIT, cleanName, formatTime, parseNote, refChip, renderNote, setNoteNames, timeChip, timeLabel } from "./mod.note.js";
+import { NOTE_LIMIT, cleanName, formatTime, parseNote, refChip, renderNote, setNoteNames, timeChip } from "./mod.note.js";
 import { NoteEditor } from "./mod.note.editor.js";
 import { WatchLog } from "./mod.watchlog.js";
+import { Detour } from "./mod.detour.js";
 import { pastView, renderPast, renderViewTime, viewTime } from "./mod.viewtime.js";
 import { $ID } from "../watch.js";
 
@@ -71,6 +72,19 @@ const moment = () => ({
     sec: Math.floor(Player.VData.time || 0),
     dub: Number(Player.CTranslation.id) || null
 });
+
+/**
+ * Длина серии для шкалы момента. Точная — только у серии в плеере;
+ * другие серии оцениваются по ней, до запуска плеера — по средней длине серии аниме
+ * @param {number} ep
+ * @returns {{dur:number, exact:boolean}} dur — секунд, 0 — неизвестна
+ */
+function episodeLength(ep) {
+    const played = Math.floor(Player.VData.duration) || 0;
+    if (played > 0) return { dur: played, exact: ep === moment().ep };
+
+    return { dur: (Number(tAnime?.duration) || 0) * 60, exact: false };
+}
 
 const KIND = {
     tv: 'TV Сериал', movie: 'Фильм', ova: 'OVA', ona: 'ONA',
@@ -396,7 +410,14 @@ function jumpTo(chip) {
         pendingSeek = { ep: episode, sec: Number(sec) };
     }
 
-    if (!same) document.querySelector(`.episode[data-index="${episode}"]`)?.click();
+    if (same) return;
+
+    const item = document.querySelector(`.episode[data-index="${episode}"]`);
+    if (!item) return;
+
+    // Серия раньше места остановки не сдвигает его
+    Detour.start(episode);
+    item.click();
 }
 
 /** Нажатие на метку озвучки, аниме или студии */
@@ -468,6 +489,29 @@ function syncPlace() {
         time: time ? formatTime(time) : '',
         dub: local.kodik_dub
     };
+}
+
+/** Место остановки с кнопкой возврата: пока открыт момент из заметки или после «Остаться» */
+function renderPlace() {
+    const box = q('.as-place');
+    const place = Detour.view();
+
+    box.hidden = !place;
+    if (!place) return;
+
+    box.classList.toggle('-quiet', place.quiet);
+
+    const ep = document.createElement('b');
+    ep.textContent = `${place.ep} серия`;
+
+    const dub = Player.resultsVoice?.get(place.dub)?.translation?.title;
+    const rest = [place.pos > 0 ? formatTime(place.pos) : '', dub].filter(Boolean);
+
+    box.querySelector('.as-place-data').replaceChildren(
+        place.quiet ? 'Раньше: ' : '',
+        ep,
+        rest.length ? ` · ${rest.join(' · ')}` : ''
+    );
 }
 
 function renderSync() {
@@ -641,7 +685,6 @@ function paintMoment() {
     const now = moment();
     const dub = Player.CTranslation.name;
 
-    q('[data-as="time"] > span').textContent = timeLabel(now);
     q('.as-anime span').textContent = `Сейчас: эп. ${now.ep} · ${formatTime(now.sec)}${dub ? ` · ${dub}` : ''}`;
 }
 
@@ -723,7 +766,9 @@ function openEditor() {
 
     setView('edit');
     watchKeyboard(true);
-    editor.focusEnd();
+
+    // Пустую заметку сразу пишут; готовую сначала читают — курсор ставит сам пользователь
+    if (!Note.text) editor.focusEnd();
 }
 
 function leaveEditor(animated = true) {
@@ -793,6 +838,14 @@ const ACTIONS = {
             .then(done, done);
     },
 
+    place: () => {
+        // В комнате серию задаёт владелец
+        if (!Player.isOwner) return;
+
+        showPlayer();
+        Detour.back();
+    },
+
     sync: () => {
         const on = !syncOn();
 
@@ -828,7 +881,16 @@ const ACTIONS = {
     },
 
     at: () => editor.insertAt(),
-    time: () => editor.insertTime(moment()),
+    time: (anchor) => {
+        const now = moment(), dub = Player.CTranslation.name;
+
+        editor.pickMoment({
+            anchor, now, length: episodeLength,
+            sub: dub ? `Озвучка ${dub}` : undefined,
+            count: Math.max(Number(Player.CEpisodes.count) || 0, now.ep),
+            seen: Number(URate.uRate?.episodes) || 0
+        });
+    },
     spoiler: () => editor.insertSpoiler(),
 
     'tag-dub': (anchor) => editor.pickTag({
@@ -903,9 +965,12 @@ function init() {
         renderSync();
     });
 
+    Detour.onUpdate(renderPlace);
+
     Player.on("inited", () => {
         renderNoteCard();
         renderSync();
+        renderPlace();
         ASynch.on('loaded', renderSync, { once: true, replay: true });
         ASynch.on('update', renderSync);
     });
@@ -932,6 +997,7 @@ function show() {
     askDelete(false);
     renderHead();
     renderSync();
+    renderPlace();
     renderNoteCard();
     loadTime();
 }
