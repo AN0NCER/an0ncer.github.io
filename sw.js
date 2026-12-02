@@ -1,5 +1,5 @@
 const version = /*@asm:version*/'3.4.0'/*@asm*/;
-const hash = /*@asm:hash*/"df7df"/*@asm*/;
+const hash = /*@asm:hash*/"dz7df"/*@asm*/;
 
 const cacheName = `pwa-tunime-${hash}-v${version}`;
 const cachePrefix = 'pwa-tunime-';
