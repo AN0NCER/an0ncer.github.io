@@ -415,7 +415,7 @@ function jumpTo(chip) {
     const item = document.querySelector(`.episode[data-index="${episode}"]`);
     if (!item) return;
 
-    // Серия раньше места остановки не сдвигает его
+    // Серия из метки не сдвигает место остановки
     Detour.start(episode);
     item.click();
 }

@@ -100,6 +100,8 @@ export const Island = new class {
 
     /** @type {IslandConfig | null} */
     #pending = null;
+    /** @type {IslandConfig | null} Плашка на экране */
+    #current = null;
     /** Номер последнего запроса на показ */
     #serial = 0;
     /** Причины, по которым показ запрещён */
@@ -134,7 +136,28 @@ export const Island = new class {
         this.#flush();
     }
 
-    hide() {
+    /**
+     * Плашка на экране или ждёт показа
+     * @param {IslandConfig} cfg
+     */
+    shows(cfg) {
+        return this.#pending === cfg || this.#current === cfg;
+    }
+
+    /**
+     * Скрывает плашку
+     * @param {IslandConfig} [cfg] - только если на экране или в ожидании именно она
+     */
+    hide(cfg) {
+        if (cfg && this.#pending === cfg) {
+            this.#pending = null;
+            clearTimeout(this.#timers.retry);
+            return;
+        }
+
+        if (cfg && this.#current !== cfg) return;
+
+        this.#current = null;
         cancelAnimationFrame(this.#raf);
         this.#ring.total = 0;
 
@@ -282,6 +305,8 @@ export const Island = new class {
     #render(cfg) {
         const root = this.#root;
         const timeout = cfg.timeout ?? TIMING.TIMEOUT;
+
+        this.#current = cfg;
 
         const apply = () => {
             this.#fill(cfg);

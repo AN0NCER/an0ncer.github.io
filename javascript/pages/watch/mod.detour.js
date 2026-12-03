@@ -7,7 +7,7 @@ import { WatchLog } from "./mod.watchlog.js";
 import { TEvents } from "./utils/util.event.js";
 
 /**
- * Момент из заметки: серия, открытая по метке раньше места остановки.
+ * Момент из заметки: другая серия, открытая по метке.
  * Пока он открыт, место остановки не меняется ни на устройстве, ни на сервере,
  * а плашка и окно «Аниме» предлагают вернуться.
  */
@@ -19,6 +19,7 @@ import { TEvents } from "./utils/util.event.js";
  * @property {number} [dur] - длина серии, секунд
  * @property {number} [dub] - id озвучки
  * @property {number} [at] - когда момент открыт
+ * @property {boolean} [ahead] - серия момента дальше места
  */
 
 /** Сколько помнить прежнее место после того, как момент стал обычным просмотром, мс */
@@ -39,6 +40,8 @@ let expect = null;
 let returning = false;
 /** Когда плашка показывалась последний раз */
 let remindAt = 0;
+/** @type {object | null} Плашка момента: висит, пока её не скроют */
+let sticky = null;
 
 /** @type {(at: DetourPlace) => void} Сохраняет серию как место остановки */
 let saveEpisode = () => { };
@@ -91,7 +94,7 @@ const N = {
 
     /** @param {DetourPlace} p @param {number} ep */
     open: (p, ep) => ({
-        tone: 'ask', icon: 'undo', title: 'Момент из заметки', info: info(p),
+        tone: 'ask', icon: 'undo', title: 'Момент из заметки', info: info(p), timeout: 0,
         actions: [
             N.back(p),
             { label: `Смотреть с ${ep}-й серии`, icon: 'play', hint: 'Место остановки будет здесь', run: stay },
@@ -101,7 +104,7 @@ const N = {
 
     /** @param {DetourPlace} p @param {number | null} next */
     ended: (p, next) => ({
-        tone: 'ask', icon: 'undo', title: 'Серия закончилась', info: info(p),
+        tone: 'ask', icon: 'undo', title: 'Серия закончилась', info: info(p), timeout: 0,
         actions: [
             N.back(p),
             next && { label: `Смотреть ${next}-ю серию`, icon: 'play', hint: 'Место остановки будет там', run: () => watch(next) },
@@ -122,13 +125,32 @@ const N = {
     })
 };
 
+/** Плашка момента: не уходит сама, только по кнопке или свайпу */
+function pin(cfg) {
+    remindAt = Date.now();
+    Island.show(sticky = cfg);
+}
+
+/** Убирает плашку момента, если она ещё на экране */
+function unpin() {
+    if (sticky) Island.hide(sticky);
+    sticky = null;
+}
+
+/** Плашка-итог вместо плашки момента */
+function say(cfg) {
+    sticky = null;
+    Island.show(cfg);
+}
+
 /** @param {number} [ep] - серия момента, если плеер ещё не переключился */
 function remind(ep = selected()) {
     if (!place || returning) return;
-
-    remindAt = Date.now();
-    Island.show(N.open(place, ep));
+    pin(N.open(place, ep));
 }
+
+/** Серия, с которой прежнее место уже не нужно */
+const reached = (p, ep) => p.ahead ? ep === p.ep : ep >= p.ep;
 
 /** Выбирает серию и озвучку в плеере так же, как нажатие на них */
 function open(ep, dub) {
@@ -151,8 +173,8 @@ function open(ep, dub) {
 function leave(ep) {
     if (!place) return;
 
-    // Ушли дальше места остановки — возвращаться некуда
-    const passed = ep >= place.ep;
+    // Из момента раньше места ушли дальше него — возвращаться некуда
+    const passed = !!ep && reached(place, ep);
     setPrev(returning || passed ? null : place);
 
     place = null;
@@ -160,7 +182,8 @@ function leave(ep) {
     returning = false;
     events.trigger('update');
 
-    if (ep && !passed) Island.show(N.moved(ep));
+    if (ep && !passed) say(N.moved(ep));
+    else if (ep) unpin();
 }
 
 /** Остаться на серии момента */
@@ -170,7 +193,7 @@ function stay() {
     const ep = selected();
     leave();
     saveEpisode(current());
-    Island.show(N.moved(ep));
+    say(N.moved(ep));
 }
 
 /** Включить другую серию из плашки «Серия закончилась» */
@@ -179,7 +202,7 @@ function watch(ep) {
 
     leave();
     open(ep);
-    Island.show(N.moved(ep));
+    say(N.moved(ep));
 }
 
 /** Вернуться к месту остановки: из момента или к прежнему месту после «Остаться» */
@@ -194,7 +217,7 @@ function back() {
     place = { ...to };
     returning = true;
 
-    Island.show(N.returned(to));
+    say(N.returned(to));
     events.trigger('update');
 
     open(to.ep, to.dub);
@@ -214,30 +237,35 @@ export const Detour = {
         if (place) return returning ? null : { ...place, quiet: false };
 
         const p = prev();
-        return p && selected() < p.ep ? { ...p, quiet: true } : null;
+        return p && !reached(p, selected()) ? { ...p, quiet: true } : null;
     },
 
     /**
-     * Метка из заметки открывает серию. Перед выбором серии в плеере
+     * Метка из заметки открывает другую серию. Перед выбором серии в плеере
      * @param {number} ep
      * @returns {boolean} открыт момент
      */
     start(ep) {
         if (place) {
-            if (ep >= place.ep) {
+            // Метка на серию места — дальше обычный просмотр
+            if (ep === place.ep) {
                 leave();
+                unpin();
                 return false;
             }
 
+            place.ahead = ep > place.ep;
             expect = ep;
             returning = false;
+
+            remind(ep);
             return true;
         }
 
         const here = current();
-        if (!here.ep || ep >= here.ep) return false;
+        if (!here.ep || ep === here.ep) return false;
 
-        place = { ...here, at: Date.now() };
+        place = { ...here, at: Date.now(), ahead: ep > here.ep };
         expect = ep;
         returning = false;
 
@@ -262,7 +290,7 @@ export const Detour = {
             expect = null;
             returning = true;
             setPrev(null);
-            Island.show(N.returned(place));
+            say(N.returned(place));
             events.trigger('update');
             return true;
         }
@@ -274,7 +302,7 @@ export const Detour = {
 
         // Дошли до прежнего места сами
         const p = prev();
-        if (p && ep >= p.ep) {
+        if (p && reached(p, ep)) {
             setPrev(null);
             events.trigger('update');
         }
@@ -323,6 +351,7 @@ export const Detour = {
         });
 
         player.CMessage.on('pause', () => {
+            if (sticky && Island.shows(sticky)) return;
             if (Date.now() - remindAt >= REMIND_GAP) remind();
         });
 
@@ -330,8 +359,7 @@ export const Detour = {
             if (!place || returning || $PARAMETERS.player.autonekst) return;
 
             const next = state.episode + 1;
-            remindAt = Date.now();
-            Island.show(N.ended(place, next < place.ep && next <= player.CEpisodes.count ? next : null));
+            pin(N.ended(place, next !== place.ep && next <= player.CEpisodes.count ? next : null));
         });
 
         // Новую серию досмотрели — к прежнему месту уже не вернутся
