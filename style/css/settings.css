@@ -654,6 +654,7 @@ main .block-wrapper .button-tips-wrapper.-hide .tips {
   opacity: 0;
   padding: 0px 10px;
   height: 0px;
+  overflow: hidden;
 }
 main .block-wrapper .button-tips-wrapper:not(main .block-wrapper .button-tips-wrapper.-hide) .btn .icon .ticon {
   transform: rotate(90deg);
