@@ -288,6 +288,32 @@ class Controll {
             err(`registration failed ${error}`);
         }
     }
+
+    /**
+     * Удаляет файлы приложения и service worker. После перезагрузки страницы
+     * приложение устанавливается заново, данные пользователя не затрагиваются.
+     */
+    async reinstall() {
+        const names = await caches.keys();
+        await Promise.all(names.filter(name => name.startsWith('pwa-tunime-')).map(name => caches.delete(name)));
+
+        const settings = await caches.open('pwa-settings');
+        await settings.delete('/files-manifest');
+
+        // Отказ от обновления в текущей сессии не даст установить приложение
+        const saved = await settings.match('/settings');
+        if (saved) {
+            const value = await saved.json();
+            if (value && 'rejectedInSession' in value) {
+                delete value.rejectedInSession;
+                await settings.put('/settings', new Response(JSON.stringify(value)));
+            }
+        }
+
+        const registrations = await sw.getRegistrations();
+        await Promise.all(registrations.map(registration => registration.unregister()));
+        log('reinstall: caches and service worker removed');
+    }
 }
 
 class Message {

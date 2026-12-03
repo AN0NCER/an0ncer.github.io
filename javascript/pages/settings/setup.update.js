@@ -1,4 +1,6 @@
 import { $PWA } from "../../core/pwa.core.js";
+import { Popup } from "../../modules/tun.popup.js";
+import { TVerify } from "../../modules/tun.verify.js";
 import { WindowSelector } from "./mod.selector.js";
 
 let INDEX = -1;
@@ -75,6 +77,28 @@ const setup = [
         getIndex: () => {
             return INDEX;
         }
+    },
+    {
+        click: () => {
+            TVerify({
+                title: 'Загрузить приложение заново',
+                warning: 'Файлы приложения будут удалены и загружены заново. Коллекции, параметры и другие данные сохранятся.'
+            }).then(async (val) => {
+                if (!val) return;
+                try {
+                    if ($PWA.enabled) await $PWA.controll.reinstall();
+                } catch (e) {
+                    return new Popup('tun.error', e);
+                }
+                window.location.reload();
+            }).catch(() => {
+                new Popup('verify', 'Отмена действия');
+            });
+        },
+        type: 'btn',
+        icon: 'rotate-right',
+        title: 'Загрузить приложение заново',
+        description: 'Удаляет сохранённые файлы приложения и загружает их заново. Помогает, если после обновления остались старые версии страниц.'
     }
 ]
 

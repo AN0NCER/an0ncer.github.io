@@ -1,5 +1,5 @@
-const version = /*@asm:version*/'3.4.2'/*@asm*/;
-const hash = /*@asm:hash*/"f1a91"/*@asm*/;
+const version = /*@asm:version*/'3.4.3'/*@asm*/;
+const hash = /*@asm:hash*/"03a2d"/*@asm*/;
 
 const cacheName = `pwa-tunime-${hash}-v${version}`;
 const cachePrefix = 'pwa-tunime-';
@@ -73,11 +73,11 @@ const appShellFilesToCache = [
     // Директория: /javascript/auto
     { path: "/javascript/auto/download_a.js", hash: "7c6b60bd", size: 6866 },
     // Директория: /javascript/core
-    { path: "/javascript/core/hub.core.js", hash: "1358dacc", size: 40518 },
+    { path: "/javascript/core/hub.core.js", hash: "a9f5c5d5", size: 40521 },
     { path: "/javascript/core/main.core.js", hash: "09f812bb", size: 15512 },
     { path: "/javascript/core/menu.core.js", hash: "6053760f", size: 20564 },
     { path: "/javascript/core/menu.help.js", hash: "80cca79a", size: 8314 },
-    { path: "/javascript/core/pwa.core.js", hash: "551b785c", size: 24317 },
+    { path: "/javascript/core/pwa.core.js", hash: "5399b0fc", size: 25613 },
     { path: "/javascript/core/window.core.js", hash: "01d8bbde", size: 8873 },
     // Директория: /javascript/library
     { path: "/javascript/library/anime.esm.min.js", hash: "ef3a1e3c", size: 92254 },
@@ -106,7 +106,7 @@ const appShellFilesToCache = [
     { path: "/javascript/modules/tun.animate.js", hash: "969c5a0a", size: 3711 },
     { path: "/javascript/modules/tun.cache.js", hash: "b9e8c7d7", size: 4006 },
     { path: "/javascript/modules/tun.collections.js", hash: "649229cb", size: 51225 },
-    { path: "/javascript/modules/tun.island.js", hash: "d7660e1d", size: 15868 },
+    { path: "/javascript/modules/tun.island.js", hash: "f2ae0246", size: 16608 },
     { path: "/javascript/modules/tun.notification.js", hash: "5fb32c38", size: 10295 },
     { path: "/javascript/modules/tun.popup.js", hash: "98f5858c", size: 6448 },
     { path: "/javascript/modules/tun.scrollbar.js", hash: "747e5524", size: 9591 },
@@ -187,7 +187,7 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/settings/mod.search.js", hash: "b0280528", size: 2192 },
     { path: "/javascript/pages/settings/mod.selector.js", hash: "ec48b1df", size: 2780 },
     { path: "/javascript/pages/settings/mod.storage.js", hash: "7ae9af10", size: 11716 },
-    { path: "/javascript/pages/settings/setup.update.js", hash: "03ea69b4", size: 3034 },
+    { path: "/javascript/pages/settings/setup.update.js", hash: "c844014d", size: 4217 },
     // Директория: /javascript/pages/tplayer
     { path: "/javascript/pages/tplayer/mod.api.js", hash: "b97fef57", size: 6426 },
     { path: "/javascript/pages/tplayer/mod.errors.js", hash: "858c048a", size: 15163 },
@@ -222,7 +222,7 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/watch/mod.cid.js", hash: "83620826", size: 7169 },
     { path: "/javascript/pages/watch/mod.collection.js", hash: "950c9a31", size: 1280 },
     { path: "/javascript/pages/watch/mod.db.js", hash: "c09599c7", size: 3497 },
-    { path: "/javascript/pages/watch/mod.detour.js", hash: "4db538af", size: 12256 },
+    { path: "/javascript/pages/watch/mod.detour.js", hash: "eaeec230", size: 13371 },
     { path: "/javascript/pages/watch/mod.dubs.js", hash: "62ed7026", size: 1494 },
     { path: "/javascript/pages/watch/mod.dubs.win.js", hash: "04fb2866", size: 10865 },
     { path: "/javascript/pages/watch/mod.episode.win.js", hash: "d85e18bf", size: 5087 },
@@ -243,7 +243,7 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/watch/mod_private.js", hash: "58bbf302", size: 313 },
     { path: "/javascript/pages/watch/mod_transition.js", hash: "8c3f17f6", size: 5950 },
     { path: "/javascript/pages/watch/mod_ui.js", hash: "c603e09c", size: 16011 },
-    { path: "/javascript/pages/watch/mod_wscore.js", hash: "5955dcbb", size: 36172 },
+    { path: "/javascript/pages/watch/mod_wscore.js", hash: "dc0b61a3", size: 36168 },
     { path: "/javascript/pages/watch/room.guest.client.js", hash: "89ff47ec", size: 13010 },
     { path: "/javascript/pages/watch/room.owner.client.js", hash: "990978de", size: 8842 },
     // Директория: /javascript/pages/watch/mod.cid
@@ -356,7 +356,7 @@ const appShellFilesToCache = [
     { path: "/style/css/pop.island.css", hash: "37494687", size: 6755 },
     { path: "/style/css/pop.update.css", hash: "b096770e", size: 6138 },
     { path: "/style/css/search.css", hash: "1f5eff0f", size: 97204 },
-    { path: "/style/css/settings.css", hash: "a3dd3ce2", size: 44477 },
+    { path: "/style/css/settings.css", hash: "7ca252ae", size: 44497 },
     { path: "/style/css/ticons.css", hash: "f21da079", size: 72707 },
     { path: "/style/css/tplayer.css", hash: "3c2ae5d7", size: 23830 },
     { path: "/style/css/user.css", hash: "6863aab9", size: 78959 },
@@ -866,6 +866,13 @@ async function caching(filesToCache, { channel, batchSize }) {
                 .map(name => caches.open(name))
         );
 
+        // Ответ без url: в кеше лежит как ответ на сам path, а не на path?v=hash
+        const plain = async (response) => new Response(await response.blob(), {
+            status: response.status,
+            statusText: response.statusText,
+            headers: response.headers
+        });
+
         const fromOldCaches = async (path) => {
             for (const oldCache of oldCaches) {
                 const response = await oldCache.match(path);
@@ -885,15 +892,18 @@ async function caching(filesToCache, { channel, batchSize }) {
                     if (oldManifest[file.path] === file.hash) {
                         const old = await fromOldCaches(file.path);
                         if (old) {
-                            await cache.put(file.path, old);
+                            await cache.put(file.path, await plain(old));
                             reused = true;
                             reusedCount++;
                         }
                     }
 
                     // изменён, новый или не найден в старом кеше — качаем
+                    // мимо HTTP-кеша браузера и CDN, иначе в новый кеш может попасть старый файл
                     if (!reused) {
-                        await cache.add(file.path);
+                        const response = await fetch(`${file.path}?v=${hash}`, { cache: 'reload' });
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        await cache.put(file.path, await plain(response));
                         downloadedCount++;
                         downloadedSize += file.size || 0;
                     }
