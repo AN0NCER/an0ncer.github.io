@@ -572,16 +572,23 @@ class Certificate {
         });
     }
 
+    /**
+     * Ключ читается из IndexedDB при каждом обращении, а не держится в памяти:
+     * он общий для всех вкладок и iframe, и подпись должна идти тем же ключом,
+     * что ушёл на сервер, даже если его создала другая вкладка.
+     */
     async ensure() {
-        if (this.#loaded) return this.#pair;
-
         try {
-            let pair = await this.#get();
+            const pair = await this.#exclusive(async () => {
+                let stored = await this.#get();
 
-            if (!pair) {
-                pair = await crypto.subtle.generateKey(Certificate.algorithm, false, ['sign', 'verify']);
-                await this.#set(pair);
-            }
+                if (!stored) {
+                    stored = await crypto.subtle.generateKey(Certificate.algorithm, false, ['sign', 'verify']);
+                    await this.#set(stored);
+                }
+
+                return stored;
+            });
 
             this.#pair = pair;
             this.#loaded = true;
@@ -591,6 +598,12 @@ class Certificate {
         }
 
         return this.#pair;
+    }
+
+    /** Создаёт ключ только одна вкладка: иначе каждая запишет свой */
+    #exclusive(fn) {
+        if (!navigator.locks?.request) return fn();
+        return navigator.locks.request('hub-cert', fn);
     }
 
     async publicKeyJwk() {
@@ -743,6 +756,35 @@ const meta = new class {
     }
 }();
 
+/**
+ * Сбросы устройства за последние 10 минут. Каждый сброс — новое устройство
+ * на сервере; после двух подряд новые не создаются, пока окно не пройдёт
+ */
+const resets = new class {
+    static key = 'tunime-login-resets';
+    static window = 10 * 60 * 1000;
+    static limit = 2;
+
+    #read() {
+        try {
+            const list = JSON.parse(localStorage.getItem(this.constructor.key) ?? '[]');
+            if (!Array.isArray(list)) return [];
+            const since = Date.now() - this.constructor.window;
+            return list.filter((t) => Number.isFinite(t) && t > since);
+        } catch {
+            return [];
+        }
+    }
+
+    note() {
+        localStorage.setItem(this.constructor.key, JSON.stringify([...this.#read(), Date.now()]));
+    }
+
+    get blocked() {
+        return this.#read().length >= this.constructor.limit;
+    }
+}();
+
 const Api = new class {
     /** Логин в полёте. Один на всех: гейт, бутстрап и keep-alive */
     #logging = null;
@@ -766,11 +808,34 @@ const Api = new class {
     login() {
         if (this.#logging) return this.#logging;
 
-        this.#logging = this.#login().finally(() => { this.#logging = null; });
+        this.#logging = this.#exclusive(() => this.#login()).finally(() => { this.#logging = null; });
         return this.#logging;
     }
 
+    /**
+     * Логин один на все вкладки. Пока ждали очереди, другая вкладка могла
+     * уже войти — тогда берём её сессию
+     */
+    #exclusive(fn) {
+        if (!navigator.locks?.request) return fn();
+
+        return navigator.locks.request('hub-login', () => {
+            this.device.sync({ reason: 'lock' });
+            this.session.sync({ reason: 'lock' });
+
+            if (this.session.access && this.session.live()) return this.session.access;
+            return fn();
+        });
+    }
+
     async #login() {
+        // Новое устройство после череды сбросов не создаём: вкладки снова
+        // разошлись бы по ключам и плодили устройства по кругу
+        if (!this.device.id && resets.blocked) {
+            console.warn('[hub] вход отложен: устройство сбрасывалось слишком часто');
+            return null;
+        }
+
         const pubKey = await certificate.publicKeyJwk();
 
         const response = await this.client.fetch('/login', {
@@ -805,6 +870,7 @@ const Api = new class {
 
             if (confirmed.reset) {
                 console.warn(`[hub] сброс устройства: ${confirmed.code}`);
+                resets.note();
                 this.device.id = undefined;
             } else if (confirmed.code) {
                 console.warn(`[hub] вход не подтверждён (${confirmed.code}), did сохранён`);
