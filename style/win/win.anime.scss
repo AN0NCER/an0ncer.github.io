@@ -1079,7 +1079,9 @@ $as-side: 16px;
         gap: 8px;
     }
 
+    // border-box: ширину капсулы при смене кнопок анимирует скрипт по offsetWidth
     .as-cap {
+        box-sizing: border-box;
         min-width: 0;
         max-width: 100%;
         padding: 4px;

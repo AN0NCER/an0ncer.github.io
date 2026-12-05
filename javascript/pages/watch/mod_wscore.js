@@ -975,7 +975,7 @@ function hide() {
 
 const win = new TSheet(sheet, {
     size: 'tall',
-    land: 'aside',
+    land: 'full',
     desk: "dialog",
     verification: () => OAuth.auth,
     oninit: init,

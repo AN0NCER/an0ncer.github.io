@@ -327,6 +327,14 @@ export const OAuth = new class {
                 const key = indexs[i];
                 this.storage.removeItem(key);
             }
+        },
+
+        /** Аккаунт отвязан от устройства: токен и профиль больше не действуют */
+        forget: () => {
+            this.#access = null;
+            this.#user = null;
+            this.auth = false;
+            this.events.clear();
         }
     }
 
@@ -356,9 +364,7 @@ export const OAuth = new class {
                 const response = await Hub.api.refresh();
                 if (!response.complete || !response.parsed) {
                     if (response.parsed && ["SHIKI_INVALID_GRANT", "USER_NOT_AUTHORIZED"].includes(response.value.code)) {
-                        this.#access = null;
-                        this.#user = null;
-                        this.events.clear();
+                        this.events.forget();
                     }
 
                     this.auth = false;
