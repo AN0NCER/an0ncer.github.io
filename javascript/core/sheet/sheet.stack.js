@@ -8,6 +8,8 @@ function onKey(e) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     const win = top();
     if (!win) return;
+    // Поверх открыто окно TWindow
+    if (document.querySelector('.windowed:not(.hide), .windowed-right:not(.hide)')) return;
     e.preventDefault();
     win.dismiss();
 }
@@ -25,8 +27,11 @@ function onTouchMove(e) {
     const t = /** @type {Element} */ (e.target);
     // Страница сдвинута под панель и остаётся доступной
     if (win.root.classList.contains('-ts-shift') && !win.panel.contains(t)) return;
+    // Окно TWindow поверх окна прокручивает себя само
+    if (!win.root.contains(t) && t.closest?.('.windowed, .windowed-right')) return;
     if (win.body?.contains(t)) return;
-    if (win.panel.contains(t) && scrollsX(t, win.panel)) return;
+    // Элемент окна с data-ts-nodrag сам обрабатывает касания (свои списки, шкалы)
+    if (win.panel.contains(t) && (t.closest?.('[data-ts-nodrag]') || scrollsX(t, win.panel))) return;
 
     e.preventDefault();
 }

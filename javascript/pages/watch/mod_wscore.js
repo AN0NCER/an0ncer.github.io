@@ -1,5 +1,4 @@
-import { TWindow } from "../../core/window.core.js";
-import { WindowIntercator } from "../../modules/win.module.js";
+import { TSheet } from "../../core/sheet/sheet.js";
 import { OAuth } from "../../core/main.core.js";
 import { Private } from "./mod_private.js";
 import { IPlayer } from "./mod_player.js";
@@ -17,10 +16,9 @@ import { $ID } from "../watch.js";
 
 const Player = IPlayer.Init();
 
-const sheet = document.querySelector('.window-score > .content-score');
+const sheet = document.querySelector('.tsheet[data-sheet="anime"]');
 const q = (selector) => sheet.querySelector(selector);
 
-const paneMain = q('.as-main');
 const paneEdit = q('.as-edit');
 
 /** Через сколько после остановки набора заметка сохраняется, мс */
@@ -182,24 +180,21 @@ function studioItems() {
 
 // ─── Экраны окна ─────────────────────────────────────────
 
+const editing = () => win.screen === 'edit';
+
 /** @param {'main' | 'edit'} view */
-function setView(view, animated = true) {
-    if (sheet.dataset.view === view) return;
+function setView(view) {
+    if (win.screen === view) return;
 
-    const from = sheet.offsetHeight;
-    const pane = view === 'edit' ? paneEdit : paneMain;
+    // Телефон боком: у окна шапка — колонка слева, у редактора — строка над текстом
+    const land = view === 'edit' ? 'full' : 'aside';
+    win.opts.land = land;
+    sheet.dataset.land = land;
 
-    sheet.dataset.view = view;
-    paneMain.hidden = view === 'edit';
-    paneEdit.hidden = view !== 'edit';
+    win.setScreen(view, view === 'main');
+    paintCompact();
 
-    if (!animated) return;
-
-    // Высота окна меняется плавно: от текущей к высоте нового экрана
-    sheet.animate({ height: [`${from}px`, `${sheet.offsetHeight}px`] }, { duration: 300, easing: 'ease' });
-
-    pane.classList.add(view === 'edit' ? '-in-right' : '-in-left');
-    pane.addEventListener('animationend', () => pane.classList.remove('-in-right', '-in-left'), { once: true });
+    if (view === 'edit' && win.showed) win.snapTo('full');
 }
 
 // ─── Шапка ───────────────────────────────────────────────
@@ -232,9 +227,9 @@ function progressLabel(rate) {
 function renderHead() {
     const rate = URate.uRate;
     const state = q('.as-state');
-    const poster = animePoster(), img = q('.as-poster');
+    const poster = animePoster();
 
-    if (poster && img.getAttribute('src') !== poster) img.src = poster;
+    q('.as-poster').style.setProperty('--img', poster ? `url(${JSON.stringify(poster)})` : 'none');
 
     q('.as-name').textContent = animeTitle();
     q('.as-progress').textContent = progressLabel(rate);
@@ -626,7 +621,7 @@ function paintCount(length) {
 }
 
 const editor = new NoteEditor({
-    pane: paneEdit,
+    pane: q('.ts-panel'),
     editor: q('.as-editor'),
     menu: q('.as-mention'),
     characters,
@@ -688,71 +683,38 @@ function paintMoment() {
     q('.as-anime span').textContent = `Сейчас: эп. ${now.ep} · ${formatTime(now.sec)}${dub ? ` · ${dub}` : ''}`;
 }
 
-const viewport = window.visualViewport;
-
-/** Клавиатура считается открытой, если закрывает больше этой высоты, px */
-const KEYBOARD_MIN = 120;
-
 /** Видимая высота, ниже которой редактор сжимается и без клавиатуры, px */
 const SHORT_SCREEN = 480;
+/** Сколько ждать клавиатуру после выбора из панели, прежде чем развернуть редактор, мс */
+const KEYBOARD_BACK = 600;
 
-/** Сжатый редактор: без карточки аниме, статус в шапке, кнопки одной полосой */
+let compactTimer = null;
+
+/** Сжатый редактор: без карточки аниме, счётчик и состояние — в шапке под заголовком */
 function setCompact(on) {
-    if (sheet.classList.contains('-kb') === on) return;
+    if (sheet.classList.contains('-compact') === on) return;
 
-    sheet.classList.toggle('-kb', on);
+    sheet.classList.toggle('-compact', on);
 
     const status = q('.as-status');
-
-    if (on) q('.as-edit .as-bar-mid').append(status);
-    else q('.as-edit > .as-dock').before(status);
+    if (on) q('.as-bar-mid').append(status);
+    else paneEdit.append(status);
 }
 
-/** Держит редактор в видимой части экрана, над экранной клавиатурой */
-function fitKeyboard() {
-    const keyboard = window.innerHeight - viewport.height;
-    // Браузер мог сдвинуть страницу под клавиатурой: низ окна считается от видимой части
-    const bottom = Math.max(0, keyboard - viewport.offsetTop);
+/**
+ * Редактор сжимается, когда открыта клавиатура, вместо неё открыта панель выбора или экран низкий.
+ * Пока выбирают из панели, клавиатура убрана, но вид не меняется, чтобы экран не прыгал;
+ * не вернулась — редактор разворачивается
+ */
+function paintCompact() {
+    const menu = q('.as-mention');
+    const picking = !menu.hidden && menu.classList.contains('-sheet');
+    const on = editing() && (sheet.classList.contains('-ts-kb') || picking || window.innerHeight < SHORT_SCREEN);
 
-    sheet.style.setProperty('--as-kb', `${Math.round(bottom)}px`);
-    sheet.style.setProperty('--as-vh', `${Math.round(viewport.height)}px`);
+    clearTimeout(compactTimer);
+    if (on || !sheet.classList.contains('-compact')) return setCompact(on);
 
-    // Над клавиатурой отступ под жесты не нужен
-    if (keyboard > KEYBOARD_MIN) sheet.style.setProperty('--as-safe', '0px');
-    else sheet.style.removeProperty('--as-safe');
-
-    // Пока выбирают из панели, клавиатура убрана, но вид редактора не меняется
-    const picking = sheet.classList.contains('-kb') && !q('.as-mention').hidden;
-
-    setCompact(keyboard > KEYBOARD_MIN || viewport.height < SHORT_SCREEN || picking);
-}
-
-// Панель выбора закрылась, а клавиатура не вернулась — редактор разворачивается обратно
-if (viewport) {
-    let timer = null;
-
-    new MutationObserver(() => {
-        clearTimeout(timer);
-
-        if (!q('.as-mention').hidden) return;
-
-        timer = setTimeout(() => {
-            if (sheet.dataset.view === 'edit') fitKeyboard();
-        }, 600);
-    }).observe(q('.as-mention'), { attributes: true, attributeFilter: ['hidden'] });
-}
-
-function watchKeyboard(on) {
-    if (!viewport) return;
-
-    const method = on ? 'addEventListener' : 'removeEventListener';
-    viewport[method]('resize', fitKeyboard);
-    viewport[method]('scroll', fitKeyboard);
-
-    if (on) return fitKeyboard();
-
-    setCompact(false);
-    ['--as-kb', '--as-vh', '--as-safe'].forEach(name => sheet.style.removeProperty(name));
+    compactTimer = setTimeout(() => setCompact(false), editing() ? KEYBOARD_BACK : 0);
 }
 
 function openEditor() {
@@ -765,16 +727,14 @@ function openEditor() {
     setStatus('ok');
 
     setView('edit');
-    watchKeyboard(true);
 
     // Пустую заметку сразу пишут; готовую сначала читают — курсор ставит сам пользователь
     if (!Note.text) editor.focusEnd();
 }
 
-function leaveEditor(animated = true) {
+function leaveEditor() {
     editor.blur();
-    watchKeyboard(false);
-    setView('main', animated);
+    setView('main');
     renderNoteCard();
 }
 
@@ -924,8 +884,14 @@ function init() {
     });
 
     // Кнопки редактора не должны забирать курсор из текста
-    q('.as-edit .as-dock').addEventListener('pointerdown', (e) => e.preventDefault());
-    q('.as-edit .as-dock').addEventListener('mousedown', (e) => e.preventDefault());
+    q('.as-tools').addEventListener('pointerdown', (e) => e.preventDefault());
+    q('.as-tools').addEventListener('mousedown', (e) => e.preventDefault());
+
+    // Клавиатура (-ts-kb) и панель выбора вместо неё сжимают редактор
+    const watch = new MutationObserver(paintCompact);
+    watch.observe(sheet, { attributes: true, attributeFilter: ['class'] });
+    watch.observe(q('.as-mention'), { attributes: true, attributeFilter: ['hidden', 'class'] });
+    window.addEventListener('resize', paintCompact);
 
     const view = q('.as-note > .note-text');
 
@@ -976,7 +942,7 @@ function init() {
     });
 
     Player.CMessage.on('tick', () => {
-        if (sheet.dataset.view === 'edit' && win.showed) paintMoment();
+        if (editing() && win.showed) paintMoment();
     });
 
     Player.CMessage.on('play', () => {
@@ -990,8 +956,6 @@ function init() {
 }
 
 function show() {
-    document.body.classList.add('loading');
-
     setLock(!!DBAnime.get('anime', 'lock'), false);
     q('[data-as="incognito"]').setAttribute('aria-pressed', String(Private.INCOGNITO));
     askDelete(false);
@@ -1003,28 +967,26 @@ function show() {
 }
 
 function hide() {
-    document.body.classList.remove('loading');
-
-    if (sheet.dataset.view !== 'edit') return;
+    if (!editing()) return;
 
     flush();
     editor.blur();
 }
 
-const win = new TWindow({
+const win = new TSheet(sheet, {
+    size: 'tall',
+    land: 'aside',
+    desk: "dialog",
+    verification: () => OAuth.auth,
     oninit: init,
     onshow: show,
-    onhide: hide,
-    verification: () => OAuth.auth,
-    animate: {
-        // Первый экран возвращается, когда окно уже уехало
-        animhide: () => {
-            if (!win.showed && sheet.dataset.view === 'edit') leaveEditor(false);
-        }
-    }
-}, '.window-score');
+    onhide: hide
+});
 
-win.module.add(WindowIntercator);
+// Первый экран возвращается, когда окно уже уехало
+win.on('animhide', () => {
+    if (!win.showed && editing()) leaveEditor();
+});
 
 // Замок виден в стилях страницы и до открытия окна
 document.body.classList.toggle('-lockmod', !!DBAnime.get('anime', 'lock'));

@@ -38,6 +38,11 @@ html.-ts-pageback body {
     }
 }
 
+// Экраны окна (setScreen): элементы чужого экрана скрыты, даже если вариант шапки или панели задаёт display
+.tsheet [data-ts-screen][hidden] {
+    display: none !important;
+}
+
 .ts-scrim {
     position: absolute;
     inset: 0;

@@ -11,7 +11,7 @@ import { Module } from "../sheet.module.js";
 const SCROLLED = 2;
 
 export class HeadState extends Module {
-    /** Большой заголовок вынесен в содержимое @type {{ title: HTMLElement, box: HTMLElement, mini: HTMLElement } | null} */
+    /** Большой заголовок вынесен в содержимое @type {{ head: HTMLElement, title: HTMLElement, box: HTMLElement, mini: HTMLElement } | null} */
     #split = null;
     #frame = 0;
 
@@ -23,6 +23,7 @@ export class HeadState extends Module {
         const win = this.win;
         this.listen('show', () => this.#apply());
         this.listen('view', () => this.#apply());
+        this.listen('screen', () => this.update());
         this.listen('animhide', () => this.#paint());
         if (win.body) this.addEventListener(win.body, 'scroll', () => this.#queue(), { passive: true });
     }
@@ -35,13 +36,15 @@ export class HeadState extends Module {
         super.off();
     }
 
-    /** Шапку или содержимое окна пересобрали: разметить заново */
+    /** Шапку или содержимое окна пересобрали или сменили экран: разметить заново */
     update() {
         const s = this.#split;
         if (s && (!s.box.isConnected || !s.mini.isConnected)) {
             s.box.remove();
             s.mini.remove();
             this.#split = null;
+        } else if (s && s.head !== this.win.head) {
+            this.#join();
         }
         this.#apply();
     }
@@ -75,7 +78,7 @@ export class HeadState extends Module {
         head.prepend(mini);
 
         head.classList.add('-ts-split');
-        this.#split = { title, box, mini };
+        this.#split = { head, title, box, mini };
     }
 
     #join() {
@@ -83,13 +86,13 @@ export class HeadState extends Module {
         if (!s) return;
         this.#split = null;
 
-        const head = this.win?.head;
-        if (head && s.title.parentNode === s.box) {
+        const head = s.head;
+        if (s.title.parentNode === s.box) {
             head.insertBefore(s.title, s.mini.nextSibling);
         }
         s.box.remove();
         s.mini.remove();
-        head?.classList.remove('-ts-split');
+        head.classList.remove('-ts-split');
     }
 
     #queue() {

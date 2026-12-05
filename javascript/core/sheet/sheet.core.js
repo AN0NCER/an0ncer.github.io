@@ -8,7 +8,9 @@ import { nearest, spring } from "./sheet.motion.js";
 import { push, remove } from "./sheet.stack.js";
 import { isTouch, safeArea, viewOf, watchView } from "./sheet.view.js";
 
-const EVENTS = ['init', 'show', 'hide', 'animshow', 'animhide', 'snap', 'move', 'view'];
+const EVENTS = ['init', 'show', 'hide', 'animshow', 'animhide', 'snap', 'move', 'view', 'screen'];
+
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /** @type {{ Class: any, id: string, when: (win: TSheet) => boolean }[]} */
 const registry = [];
@@ -48,6 +50,8 @@ export class TSheet {
     #unwatch = null;
     /** @type {ResizeObserver | null} */
     #ro = null;
+    /** Прокрутка содержимого на каждом экране @type {Record<string, number>} */
+    #scroll = {};
 
     /**
      * @param {string | HTMLElement} el корень окна (.tsheet)
@@ -94,6 +98,11 @@ export class TSheet {
         this.anchor = null;
         /** Вид на ПК для этого открытия @type {'side' | 'dialog'} */
         this.desk = 'side';
+        /** Текущий экран; '' — у окна нет экранов (data-ts-screen) */
+        this.screen = '';
+
+        const first = /** @type {HTMLElement | null} */ (this.panel.querySelector('[data-ts-screen]'));
+        if (first) this.#showScreen(first.dataset.tsScreen);
 
         this.root.classList.add('tsheet', size === 'fit' ? '-fit' : '-tall');
         this.root.dataset.state = 'closed';
@@ -266,6 +275,51 @@ export class TSheet {
      */
     refresh(smooth = false) {
         this.#relayout(smooth);
+    }
+
+    /**
+     * Сменить экран окна. Видны элементы с data-ts-screen этого экрана, остальные с data-ts-screen скрыты;
+     * шапка и панель окна — видимые .ts-head и .ts-dock. Прокрутка содержимого запоминается для каждого экрана.
+     * @param {string} name
+     * @param {boolean} [back] возврат: экран въезжает слева
+     */
+    setScreen(name, back = false) {
+        const prev = this.screen;
+        if (!name || name === prev) return;
+
+        if (this.body) this.#scroll[prev] = this.body.scrollTop;
+        const shown = this.#showScreen(name);
+        if (this.body) this.body.scrollTop = this.#scroll[name] || 0;
+
+        if (this.showed && !calm.matches) {
+            const dx = back ? -24 : 24;
+            for (const el of shown) {
+                el.animate({ opacity: [0, 1], transform: [`translate3d(${dx}px, 0, 0)`, 'none'] },
+                    { duration: 260, easing: 'ease' });
+            }
+        }
+
+        this.#emit('screen', name, prev);
+        if (this.showed) this.#relayout(false);
+    }
+
+    /** @returns {HTMLElement[]} элементы, которые стали видны */
+    #showScreen(name) {
+        this.screen = name;
+        this.root.dataset.screen = name;
+
+        const shown = [];
+        for (const el of /** @type {NodeListOf<HTMLElement>} */ (this.panel.querySelectorAll('[data-ts-screen]'))) {
+            const on = el.dataset.tsScreen === name;
+            if (on && el.hidden) shown.push(el);
+            el.hidden = !on;
+        }
+
+        const pick = (sel) => /** @type {HTMLElement | null} */ (
+            this.panel.querySelector(`:scope > ${sel}:not([hidden])`) || this.panel.querySelector(`${sel}:not([hidden])`));
+        this.head = pick('.ts-head');
+        this.dock = pick('.ts-dock');
+        return shown;
     }
 
     /** Esc или нажатие мимо: закрыть, а если нельзя — вздрогнуть */

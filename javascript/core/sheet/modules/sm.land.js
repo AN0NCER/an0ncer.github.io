@@ -10,7 +10,7 @@ import { Module } from "../sheet.module.js";
 const KEEP = '.-keyboard, .-summary';
 
 export class Landscape extends Module {
-    /** Где панель стояла в окне @type {{ parent: Node, next: Node | null } | null} */
+    /** Панель, переехавшая в шапку, и где она стояла @type {{ dock: HTMLElement, parent: Node, next: Node | null } | null} */
     #home = null;
 
     constructor(win, opts = {}) {
@@ -21,6 +21,7 @@ export class Landscape extends Module {
         // На show размеры ещё не сняты — ядро снимет их само перед анимацией
         this.listen('show', () => this.#apply(false));
         this.listen('view', () => this.#apply(true));
+        this.listen('screen', () => this.update());
         this.listen('animhide', () => this.#apply(false));
     }
 
@@ -29,12 +30,15 @@ export class Landscape extends Module {
         super.off();
     }
 
-    /** Шапку или панель окна пересобрали: поставить панель на место заново */
+    /** Шапку или панель окна пересобрали или сменили экран: поставить панель на место заново */
     update() {
         const { head, dock } = this.win;
-        if (this.#home && !head?.contains(dock)) {
+        const home = this.#home;
+        if (home && !home.dock.isConnected) {
             this.#home = null;
             this.win.root.classList.remove('-ts-dockhead');
+        } else if (home && (home.dock !== dock || !head?.contains(dock))) {
+            this.#restore();
         }
         this.#apply(true);
     }
@@ -56,7 +60,7 @@ export class Landscape extends Module {
         const { head, dock, root } = this.win;
         if (head.contains(dock)) return false;
 
-        this.#home = { parent: dock.parentNode, next: dock.nextSibling };
+        this.#home = { dock, parent: dock.parentNode, next: dock.nextSibling };
 
         // Перед крестиком или галочкой справа
         const end = head.querySelector(':scope > .ts-done, :scope > .ts-x, :scope > .ts-go, :scope > .ts-row > .ts-x');
@@ -74,7 +78,7 @@ export class Landscape extends Module {
 
         this.#home = null;
         const next = home.next && home.next.parentNode === home.parent ? home.next : null;
-        home.parent.insertBefore(win.dock, next);
+        home.parent.insertBefore(home.dock, next);
 
         win.root.classList.remove('-ts-dockhead');
         return true;

@@ -11,7 +11,7 @@ const SLOP = 8;
 const CLOSE_PART = 0.3;
 /** Скорость, с которой окно закрывается при любом сдвиге, px/мс */
 const CLOSE_V = 0.5;
-const EDIT = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
+const EDIT = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 export class Swipe extends Module {
     /** @type {null | { axis: 'x' | 'y', x0: number, y0: number, on: boolean | null, base: number,

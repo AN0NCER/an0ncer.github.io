@@ -27,6 +27,10 @@ html.-ts-pageback body {
   cursor: grabbing;
 }
 
+.tsheet [data-ts-screen][hidden] {
+  display: none !important;
+}
+
 .ts-scrim {
   position: absolute;
   inset: 0;

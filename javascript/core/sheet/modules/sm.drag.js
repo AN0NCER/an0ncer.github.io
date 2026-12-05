@@ -13,7 +13,7 @@ const SLOP = 6;
 const WHEEL_CLOSE = 0.3;
 /** Колесо молчит столько — жест колесом закончился, мс */
 const WHEEL_IDLE = 160;
-const EDIT = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
+const EDIT = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
 /**
  * @typedef {Object} Gesture

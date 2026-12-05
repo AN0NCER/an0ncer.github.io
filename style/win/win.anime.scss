@@ -1,4 +1,6 @@
-// Окно «Аниме»: оценка, заметка, коллекции, время просмотра, синхронизация и редактор заметки
+// Окно «Аниме» на странице просмотра (TSheet, data-sheet="anime"): оценка, заметка, коллекции,
+// время просмотра, синхронизация; второй экран окна (data-screen="edit") — редактор заметки.
+// Каркас, шапки и панели — style/sheet/; здесь содержимое и то, чем окно отличается от общих вариантов.
 
 $as-bg: #101318;
 $as-surface: #191C21;
@@ -20,37 +22,10 @@ $as-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.28);
 $as-glow: 0 6px 20px rgba(35, 147, 241, 0.32);
 $as-side: 16px;
 
-.windowed .window-content.content-score {
-    // Над окном остаётся край страницы: шапка не заходит под вырез экрана
-    max-height: calc(100dvh - max(28px, env(safe-area-inset-top) + 8px));
-    border-radius: 32px 32px 0 0;
-    // Прокручивается обёртка: у самого окна Chrome при прокрутке теряет фон за скруглением
-    overflow: hidden;
-
-    // Редактор занимает видимую часть экрана: низ стоит над клавиатурой, высота — по видимой области
-    &[data-view="edit"] {
-        --as-gap: 56px;
-        bottom: var(--as-kb, 0px);
-        height: calc(var(--as-vh, 100dvh) - var(--as-gap));
-        max-height: 100dvh;
-        border-radius: 28px 28px 0 0;
-
-        .content-wraper {
-            overflow: hidden;
-        }
-
-        &.-kb {
-            --as-gap: max(8px, env(safe-area-inset-top));
-            --as-fill: calc(var(--as-vh, 100dvh) - var(--as-gap) - 24px);
-            border-radius: 20px 20px 0 0;
-            // Под полупрозрачной клавиатурой и панелью над ней — цвет полосы кнопок, а не страница.
-            // Тень — копии окна, сдвинутые вниз: overflow окна их не обрезает
-            box-shadow: 0 var(--as-fill) 0 0 $as-sunken, 0 calc(2 * var(--as-fill)) 0 0 $as-sunken,
-                0 calc(3 * var(--as-fill)) 0 0 $as-sunken;
-        }
-    }
-
-    * {
+.as-sheet {
+    .ts-body *,
+    .as-mention,
+    .as-mention * {
         box-sizing: border-box;
     }
 
@@ -58,7 +33,8 @@ $as-side: 16px;
         display: none !important;
     }
 
-    button {
+    // Сброс кнопок слабее стилей содержимого
+    :where(.ts-body, .as-mention) button {
         font: inherit;
         color: inherit;
         background: none;
@@ -68,52 +44,20 @@ $as-side: 16px;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
 
-        &:focus-visible {
-            outline: 2px solid $as-accent-ink;
-            outline-offset: 2px;
-        }
-
         &:disabled {
             opacity: .35;
             cursor: default;
         }
     }
 
+    button:focus-visible {
+        outline: 2px solid $as-accent-ink;
+        outline-offset: 2px;
+    }
+
     svg {
         flex: none;
         fill: currentColor;
-    }
-
-    .content-wraper {
-        flex: 1 1 auto;
-        min-height: 0;
-        max-width: none;
-        padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
-        gap: 0;
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
-    }
-
-    .as-pane {
-        flex: none;
-        width: 100%;
-        max-width: 900px;
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-
-        &.-in-right {
-            animation: as-in-right .28s ease both;
-        }
-
-        &.-in-left {
-            animation: as-in-left .28s ease both;
-        }
     }
 
     // Под замком всё изменяемое приглушено
@@ -128,119 +72,26 @@ $as-side: 16px;
 
     // ─── Шапка ───────────────────────────────────────────────
 
-    .as-bar {
-        position: sticky;
-        top: 0;
-        z-index: 3;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 12px 12px 4px 22px;
-        background: $as-bg;
+    .ts-head.-anime {
+        padding-bottom: 10px;
 
-        // За шапку окно тянут вниз, чтобы закрыть
-        &.window-bar {
-            touch-action: none;
-            -webkit-user-select: none;
-            user-select: none;
-        }
-
-        &.-main {
-            display: block;
-            padding: 10px 18px 10px;
-        }
-
-        &.-edit {
-            position: static;
-            display: grid;
-            grid-template-columns: 1fr auto 1fr;
-            gap: 8px;
-            padding: 12px 12px 6px;
+        .ts-meta {
+            margin-top: 4px;
         }
     }
 
-    .as-bar-mid {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .as-title {
-        font-size: 18px;
-        font-weight: 800;
-    }
-
-    .as-grab {
-        width: 32px;
-        height: 5px;
-        margin: 0 auto 10px;
-        border-radius: 3px;
-        background: rgba(255, 255, 255, 0.14);
-    }
-
-    .as-id {
-        display: flex;
-        align-items: center;
-        gap: 13px;
-    }
-
-    .as-poster {
-        width: 48px;
-        height: 68px;
-        flex: none;
-        border-radius: 8px;
-        object-fit: cover;
-        background: $as-raise;
-        pointer-events: none;
-
-        // Постер ещё не загрузился
-        &:not([src]) {
-            visibility: hidden;
-        }
-    }
-
-    .as-id-text {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .as-name {
-        font-size: 17px;
-        font-weight: 700;
-        line-height: 1.35;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    .as-meta {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        margin-top: 4px;
-        white-space: nowrap;
-    }
-
+    // Статус списка: точка цвета статуса, фон — тот же цвет приглушённо
     .as-state {
         --s: #{$as-dim};
         --s-bg: #{rgba(255, 255, 255, 0.08)};
-        flex: none;
-        display: inline-flex;
-        align-items: center;
         gap: 6px;
         height: 25px;
         padding: 0 11px 0 8px;
-        border-radius: 999px;
         background: var(--s-bg);
-        font-size: 13.5px;
+        color: #fff;
         font-weight: 600;
 
         &::before {
-            content: "";
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
             background: var(--s);
         }
 
@@ -252,60 +103,6 @@ $as-side: 16px;
         }
     }
 
-    .as-progress {
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        font-size: 13.5px;
-        font-weight: 500;
-        color: $as-dim;
-    }
-
-    .as-done {
-        width: 47px;
-        height: 47px;
-        flex: none;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        background: $as-accent;
-        box-shadow: $as-gloss, $as-glow;
-
-        svg {
-            width: 22px;
-            height: 22px;
-        }
-    }
-
-    // Обе кнопки шапки — залитые и одной ширины: тёмная с обводкой рядом с яркой казалась меньше
-    .as-pill {
-        justify-self: start;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        min-width: 108px;
-        height: 44px;
-        padding: 0 18px 0 10px;
-        border-radius: 999px;
-        background: $as-raise;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        font-size: 14px;
-        font-weight: 700;
-
-        svg {
-            width: 22px;
-            height: 22px;
-        }
-
-        &.-primary {
-            justify-self: end;
-            padding: 0 18px;
-            background: $as-accent;
-            box-shadow: $as-gloss;
-        }
-    }
-
     .as-head {
         display: flex;
         align-items: center;
@@ -313,10 +110,10 @@ $as-side: 16px;
         gap: 16px;
         padding: 0 $as-side;
         margin-top: 20px;
-    }
 
-    .as-bar+.as-head {
-        margin-top: 8px;
+        &:first-child {
+            margin-top: 8px;
+        }
     }
 
     .as-head-title {
@@ -351,6 +148,14 @@ $as-side: 16px;
             }
         }
     }
+
+    // Экраны — колонкой: блоки и кнопки содержимого растягиваются на всю ширину
+    .as-main {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 14px;
+    }
+
 
     // ─── Оценка ──────────────────────────────────────────────
 
@@ -1267,41 +1072,29 @@ $as-side: 16px;
         }
     }
 
-    // ─── Нижняя панель ───────────────────────────────────────
+    // ─── Нижняя панель: капсула и замок ─────────────────────
 
+    // Размеры прежнего окна: капсула 54 px, кнопки 44 px, замок 54 px
     .as-dock {
-        display: flex;
-        justify-content: center;
         gap: 8px;
-        padding: 12px 12px max(16px, env(safe-area-inset-bottom));
     }
 
-    // Панель окна остаётся на виду, когда окно выше экрана
-    .as-main>.as-dock {
-        position: sticky;
-        bottom: 0;
-        z-index: 3;
-        background: linear-gradient(rgba($as-bg, 0), $as-bg 28%);
-    }
-
-    .as-dock-pill {
-        display: flex;
-        align-items: center;
-        gap: 4px;
+    .as-cap {
+        min-width: 0;
         max-width: 100%;
         padding: 4px;
-        border-radius: 999px;
-        background: $as-sunken;
-        border: 1px solid $as-line;
+
+        button {
+            flex: none;
+            height: 44px;
+            min-width: 44px;
+        }
     }
 
-    .as-dock-ico {
+    .as-cap .as-cap-ico {
         width: 44px;
-        height: 44px;
-        flex: none;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
+        padding: 0;
+        color: #fff;
 
         svg {
             width: 24px;
@@ -1309,16 +1102,66 @@ $as-side: 16px;
         }
     }
 
-    // Замок — отдельная круглая кнопка рядом с панелью
+    .as-cap .as-cap-btn {
+        gap: 6px;
+        padding: 0 18px 0 14px;
+        background: $as-raise;
+        color: #fff;
+        font-size: 13px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition: background .2s ease, color .2s ease;
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        &:not(:has(svg)) {
+            padding: 0 18px;
+        }
+
+        &[aria-pressed="true"] {
+            background: #fff;
+            color: $as-bg;
+        }
+
+        &.-red {
+            background: $as-red;
+        }
+    }
+
+    // Капсула меняет ширину между кнопками и вопросом об удалении
+    .as-cap.-morph {
+        overflow: hidden;
+    }
+
+    .as-cap.-swap>* {
+        animation: as-dock-item .3s cubic-bezier(.2, .9, .3, 1.25) both;
+
+        &:nth-child(2) {
+            animation-delay: .05s;
+        }
+
+        &:nth-child(3) {
+            animation-delay: .1s;
+        }
+    }
+
+    .as-dock-ask {
+        min-width: 0;
+        padding: 0 8px 0 16px;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    // Замок — круглая кнопка рядом с капсулой
     .as-lock {
         width: 54px;
         height: 54px;
-        flex: none;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        background: $as-sunken;
-        border: 1px solid $as-line;
         transition: background .2s ease, color .2s ease;
 
         svg {
@@ -1353,103 +1196,13 @@ $as-side: 16px;
         display: none;
     }
 
-    .as-dock-btn {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        height: 44px;
-        padding: 0 18px 0 14px;
-        border-radius: 999px;
-        background: $as-raise;
-        font-size: 13px;
-        font-weight: 800;
-        letter-spacing: .02em;
-        text-transform: uppercase;
-        white-space: nowrap;
-        transition: background .2s ease, color .2s ease;
-
-        svg {
-            width: 24px;
-            height: 24px;
-        }
-
-        &:not(:has(svg)) {
-            padding: 0 18px;
-        }
-
-        &.-primary {
-            background: $as-accent;
-            box-shadow: $as-gloss;
-        }
-
-        &.-danger {
-            background: $as-red;
-        }
-
-        &[aria-pressed="true"] {
-            background: #fff;
-            color: $as-bg;
-        }
-    }
-
-    // В редакторе кнопок больше, чем помещается: панель листается вбок
-    .as-edit .as-dock-pill {
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
-
-        >* {
-            flex: none;
-        }
-    }
-
-    // Панель меняет ширину между кнопками и вопросом об удалении
-    .as-dock-pill.-morph {
-        overflow: hidden;
-
-        >* {
-            flex: none;
-        }
-    }
-
-    .as-dock-pill.-swap>* {
-        animation: as-dock-item .3s cubic-bezier(.2, .9, .3, 1.25) both;
-
-        &:nth-child(2) {
-            animation-delay: .05s;
-        }
-
-        &:nth-child(3) {
-            animation-delay: .1s;
-        }
-    }
-
-    .as-dock-ask {
-        min-width: 0;
-        padding: 0 8px 0 16px;
-        font-size: 14px;
-        font-weight: 700;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-    // На телефоне вопрос с двумя кнопками шире экрана: отступы меньше, кнопки не сжимаются
-    [data-dock="ask"] .as-dock-btn {
-        flex: none;
-    }
-
     @media screen and (max-width: 480px) {
         .as-dock-ask {
             padding: 0 4px 0 10px;
             font-size: 13px;
         }
 
-        [data-dock="ask"] .as-dock-btn {
+        .as-cap[data-dock="ask"] .as-cap-btn {
             padding: 0 13px;
             font-size: 12px;
         }
@@ -1464,8 +1217,121 @@ $as-side: 16px;
 
     // ─── Редактор ────────────────────────────────────────────
 
+    // Шапка редактора: «‹ Аниме», «Заметка», «Готово». Обе кнопки залитые и одной ширины:
+    // тёмная с обводкой рядом с яркой казалась меньше
+    .ts-head.as-bar {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 12px 6px;
+    }
+
+    .as-bar-mid {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .as-title {
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .as-pill {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 108px;
+        height: 44px;
+        padding: 0 18px 0 10px;
+        border: 0;
+        border-radius: 999px;
+        background: $as-raise;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        color: #fff;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+
+        svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        &.-primary {
+            justify-self: end;
+            padding: 0 18px;
+            background: $as-accent;
+            box-shadow: $as-gloss;
+        }
+    }
+
+    // Счётчик и состояние сохранения над панелью; в сжатом редакторе — в шапке под заголовком
+    .as-status {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 22px;
+
+        .as-count {
+            font-size: 12px;
+        }
+
+        &.-nudge {
+            animation: as-nudge .4s ease;
+        }
+    }
+
+    // В шапке: счётчик и точка; текст — только когда он важен
+    .as-bar-mid .as-status {
+        max-width: 100%;
+        justify-content: center;
+        gap: 5px;
+        padding: 0;
+
+        .as-count {
+            font-size: 11px;
+            color: $as-dim;
+
+            &.-over {
+                color: $as-red;
+            }
+        }
+
+        .as-saved {
+            min-width: 0;
+        }
+
+        .as-saved span {
+            display: none;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        &[data-alert="true"] {
+            .as-count {
+                display: none;
+            }
+
+            .as-saved span {
+                display: block;
+            }
+        }
+    }
+
+    // Редактор — ровно высота окна над панелью: текст прокручивается внутри, счётчик всегда на виду
     .as-edit {
-        position: relative;
+        display: flex;
+        flex-direction: column;
         height: 100%;
     }
 
@@ -1474,7 +1340,7 @@ $as-side: 16px;
         display: flex;
         align-items: center;
         gap: 12px;
-        margin: 6px 12px 0;
+        margin: 4px 12px 0;
         padding: 10px 14px 10px 10px;
         border-radius: 16px;
         background: $as-sunken;
@@ -1518,27 +1384,10 @@ $as-side: 16px;
         overscroll-behavior: contain;
         scrollbar-width: none;
         padding: 14px 22px;
+        cursor: text;
 
         &::-webkit-scrollbar {
             display: none;
-        }
-    }
-
-    // На ПК поле текста — отдельная плашка: на широком окне его иначе не видно
-    @media screen and (min-width: 900px) {
-        .as-editor-wrap {
-            margin: 12px 12px 0;
-            padding: 16px 20px;
-            border-radius: 16px;
-            background: $as-surface;
-            border: 1px solid $as-line;
-            cursor: text;
-            transition: border-color .2s ease, box-shadow .2s ease;
-
-            &:focus-within {
-                border-color: rgba($as-accent, 0.75);
-                box-shadow: 0 0 0 3px rgba($as-accent, 0.16);
-            }
         }
     }
 
@@ -1563,14 +1412,32 @@ $as-side: 16px;
         }
     }
 
-    // ─── Сжатый редактор: открыта клавиатура или экран низкий ─────
+    // На ПК поле текста — отдельная плашка: в широком окне его иначе не видно
+    &[data-view="desk"] .as-editor-wrap {
+        margin: 12px 12px 0;
+        padding: 16px 20px;
+        border-radius: 16px;
+        background: $as-surface;
+        border: 1px solid $as-line;
+        transition: border-color .2s ease, box-shadow .2s ease;
 
-    &.-kb {
+        &:focus-within {
+            border-color: rgba($as-accent, 0.75);
+            box-shadow: 0 0 0 3px rgba($as-accent, 0.16);
+        }
+    }
+
+    // Сжатый редактор (-compact): открыта клавиатура, выбирают из панели вместо неё или экран низкий
+    &.-compact {
         .as-anime {
             display: none;
         }
 
-        .as-bar.-edit {
+        .as-editor-wrap {
+            padding: 8px 20px;
+        }
+
+        .ts-head.as-bar {
             padding: 8px 10px 4px;
         }
 
@@ -1579,81 +1446,40 @@ $as-side: 16px;
             height: 38px;
         }
 
-        .as-edit .as-title {
+        .as-title {
             font-size: 15px;
             line-height: 1.25;
         }
-
-        .as-editor-wrap {
-            padding: 8px 20px;
-        }
-
-        // Кнопки — одной полосой вплотную к клавиатуре
-        .as-edit>.as-dock {
-            padding: 0;
-        }
-
-        .as-edit .as-dock-pill {
-            width: 100%;
-            padding: 6px 10px calc(6px + var(--as-safe, env(safe-area-inset-bottom)));
-            border-radius: 0;
-            border-width: 1px 0 0;
-        }
-
-        .as-edit .as-dock-ico {
-            width: 38px;
-            height: 38px;
-        }
-
-        .as-edit .as-dock-btn {
-            height: 38px;
-            padding: 0 14px 0 11px;
-            font-size: 12px;
-
-            svg {
-                width: 20px;
-                height: 20px;
-            }
-        }
     }
 
-    // Статус в шапке: счётчик и точка; текст — только когда он важен
-    .as-bar-mid .as-status {
-        max-width: 100%;
-        justify-content: center;
-        gap: 5px;
-        padding: 0;
+    // Вставки над клавиатурой: не помещаются — листаются вбок
+    .as-tools {
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
 
-        .as-count {
-            font-size: 11px;
-            color: $as-dim;
-
-            &.-over {
-                color: $as-red;
-            }
-        }
-
-        .as-saved {
-            min-width: 0;
-        }
-
-        .as-saved span {
+        &::-webkit-scrollbar {
             display: none;
-            overflow: hidden;
-            white-space: nowrap;
-            text-overflow: ellipsis;
         }
 
-        &[data-alert="true"] {
-            .as-count {
-                display: none;
-            }
+        >button {
+            flex: none;
+        }
 
-            .as-saved span {
-                display: block;
-            }
+        >button.-text {
+            width: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 12px 0 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+            letter-spacing: .02em;
+            text-transform: uppercase;
+            white-space: nowrap;
         }
     }
+
 
     // Список персонажей у строки с «@»
     .as-mention {
@@ -1696,6 +1522,8 @@ $as-side: 16px;
         // С экранной клавиатурой список занимает её место
         &.-sheet {
             inset: auto 0 0;
+            // Окно опустили ниже верха — панель всё равно у нижнего края экрана
+            bottom: calc(-1 * var(--ts-dock, 0px));
             z-index: 6;
             width: auto;
             max-width: none;
@@ -2181,25 +2009,8 @@ $as-side: 16px;
         }
     }
 
-    .as-status {
-        flex: none;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 8px 22px 0;
-
-        .as-count {
-            font-size: 12px;
-        }
-
-        &.-nudge {
-            animation: as-nudge .4s ease;
-        }
-    }
-
     @media screen and (max-width: 385px) {
-        .as-dock-btn {
+        .as-cap .as-cap-btn {
             gap: 4px;
             padding: 0 13px 0 10px;
             font-size: 12px;
@@ -2222,32 +2033,17 @@ $as-side: 16px;
         .vt-date {
             font-size: 17px;
         }
-
-        .as-meta {
-            gap: 7px;
-        }
-
-        .as-state,
-        .as-progress {
-            font-size: 12.5px;
-        }
-
-        .as-state {
-            gap: 5px;
-            padding: 0 9px 0 7px;
-        }
     }
 
     @media (prefers-reduced-motion: reduce) {
 
-        .as-pane,
         .as-mention,
         .as-lock,
         .as-status,
         .as-time,
         .as-past,
         .fixed-circle,
-        .as-dock-pill>* {
+        .as-cap>* {
             animation: none !important;
         }
 
@@ -2257,6 +2053,7 @@ $as-side: 16px;
         }
     }
 }
+
 
 // Короткое сообщение вверху страницы, поверх окна
 .as-toast {
@@ -2294,20 +2091,6 @@ $as-side: 16px;
 
 ::highlight(mention-draft) {
     color: #4AA8F5;
-}
-
-@keyframes as-in-right {
-    from {
-        opacity: 0;
-        transform: translateX(28px);
-    }
-}
-
-@keyframes as-in-left {
-    from {
-        opacity: 0;
-        transform: translateX(-28px);
-    }
 }
 
 @keyframes as-sheet-up {

@@ -104,7 +104,7 @@ export class NoteEditor {
 
     /**
      * @param {object} o
-     * @param {HTMLElement} o.pane - экран редактора, относительно него ставится список
+     * @param {HTMLElement} o.pane - окно редактора (позиционированный предок списка), относительно него ставится список
      * @param {HTMLElement} o.editor
      * @param {HTMLElement} o.menu - список персонажей
      * @param {() => PickItem[]} o.characters
