@@ -1,0 +1,42 @@
+// Цвета и размеры окон
+
+$ts-page: #101318;
+$ts-surface: #191C21;
+$ts-raise: #252930;
+$ts-sunken: #0B0D11;
+$ts-line: rgba(255, 255, 255, 0.09);
+$ts-line2: rgba(255, 255, 255, 0.14);
+$ts-dim: rgba(255, 255, 255, 0.62);
+$ts-faint: rgba(255, 255, 255, 0.5);
+$ts-accent: #2393F1;
+$ts-ink: #4AA8F5;
+$ts-soft: rgba(35, 147, 241, 0.16);
+$ts-green: #3DDC97;
+$ts-green-soft: rgba(61, 220, 151, 0.14);
+$ts-amber: #E9AE52;
+$ts-amber-soft: rgba(233, 174, 82, 0.13);
+$ts-red: #FF5A5E;
+$ts-red-soft: rgba(255, 90, 94, 0.13);
+$ts-gloss: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+$ts-scrim: rgba(5, 6, 9, 0.62);
+$ts-radius: 32px;
+$ts-grab: rgba(255, 255, 255, 0.16);
+$ts-z: 300;
+$ts-ease: cubic-bezier(.3, .7, .2, 1);
+
+/// Сброс кнопки
+@mixin ts-btn {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/// Нижний фон панели: содержимое уходит под неё
+@mixin ts-fade($from: 34%) {
+    background: linear-gradient(rgba(16, 19, 24, 0), $ts-page $from);
+}

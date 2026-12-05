@@ -1,0 +1,1476 @@
+html.-ts-lock,
+html.-ts-lock body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+html.-ts-pageback,
+html.-ts-pageback body {
+  background: #000 !important;
+}
+
+.tsheet {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  overflow: hidden;
+  color: #fff;
+  font-family: "Manrope", sans-serif;
+  pointer-events: none;
+}
+.tsheet[hidden] {
+  display: none;
+}
+.tsheet.-ts-dragging {
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grabbing;
+}
+
+.tsheet [data-ts-screen][hidden] {
+  display: none !important;
+}
+
+.ts-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 6, 9, 0.62);
+  opacity: var(--ts-o, 0);
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.tsheet[data-state=closed]:not([hidden]) .ts-scrim {
+  pointer-events: none;
+}
+
+.tsheet::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--ts-over, 0px);
+  background: #101318;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tsheet:not([data-view=phone])::after {
+  display: none;
+}
+
+.ts-panel {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  background: #101318;
+  border-radius: var(--ts-r, 32px) var(--ts-r, 32px) 0 0;
+  padding-top: var(--ts-pad, 0px);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  pointer-events: auto;
+  transform: translate3d(0, 100vh, 0);
+  will-change: transform;
+  outline: none;
+}
+
+.tsheet.-tall .ts-panel {
+  height: calc(100% - var(--ts-full, 0px));
+}
+
+.tsheet.-fit .ts-panel {
+  max-height: calc(100% - var(--ts-full, 0px));
+}
+
+.ts-grab {
+  flex: none;
+  display: block;
+  width: 34px;
+  height: 5px;
+  margin: 9px auto 11px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ts-head {
+  flex: none;
+  position: relative;
+  z-index: 1;
+}
+
+.ts-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.ts-body::-webkit-scrollbar {
+  display: none;
+}
+
+.tsheet.-tall .ts-body {
+  padding-bottom: var(--ts-dock-h, 0px);
+}
+
+.tsheet.-fit .ts-body {
+  flex: 0 1 auto;
+}
+
+.ts-dock {
+  flex: none;
+  position: relative;
+  z-index: 2;
+  padding-bottom: max(14px, var(--ts-safe-bottom, 0px));
+  transform: translate3d(0, var(--ts-dock, 0px), 0);
+}
+
+.tsheet.-ts-kb .ts-dock {
+  padding-bottom: 10px;
+}
+
+.tsheet.-ts-kb:is([data-view=phone], [data-view=land]) {
+  box-shadow: 0 0 0 100vh #101318;
+}
+
+.tsheet.-tall .ts-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.tsheet[data-fx~=blur] .ts-scrim {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.tsheet[data-fx~=shadow] .ts-panel {
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.07), 0 -12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.tsheet.-tall[data-fx~=grabHide][data-view=phone] .ts-grab {
+  opacity: calc(1 - var(--ts-p, 0));
+  height: calc(5px * (1 - var(--ts-p, 0)));
+  margin-top: calc(9px - 1px * var(--ts-p, 0));
+  margin-bottom: calc(11px * (1 - var(--ts-p, 0)));
+}
+
+.tsheet[data-view=phone] .ts-panel,
+.tsheet[data-view=phone]::after {
+  left: max(0px, 50% - 320px);
+  right: max(0px, 50% - 320px);
+}
+
+.ts-x,
+.ts-done,
+.ts-bl,
+.ts-rnd,
+.ts-tb,
+.ts-go {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ts-x {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #252930;
+  color: rgba(255, 255, 255, 0.62);
+}
+.ts-x svg {
+  width: 18px;
+  height: 18px;
+}
+.ts-x:hover {
+  color: #fff;
+}
+.ts-x.-glass {
+  background: rgba(10, 12, 16, 0.45);
+  color: #fff;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.ts-done {
+  width: 47px;
+  height: 47px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #2393F1;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 20px rgba(35, 147, 241, 0.32);
+}
+.ts-done svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ts-bl {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #2393F1;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.ts-bl svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ts-rnd {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #0B0D11;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+.ts-rnd svg {
+  width: 22px;
+  height: 22px;
+}
+
+.ts-ico {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #252930;
+}
+.ts-ico svg {
+  width: 20px;
+  height: 20px;
+}
+.ts-ico.-b {
+  background: rgba(35, 147, 241, 0.16);
+  color: #4AA8F5;
+}
+.ts-ico.-g {
+  background: rgba(61, 220, 151, 0.14);
+  color: #3DDC97;
+}
+.ts-ico.-a {
+  background: rgba(233, 174, 82, 0.13);
+  color: #E9AE52;
+}
+.ts-ico.-r {
+  background: rgba(255, 90, 94, 0.13);
+  color: #FF5A5E;
+}
+
+.ts-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 27px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.ts-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ts-tag.-g {
+  background: rgba(61, 220, 151, 0.14);
+  color: #3DDC97;
+}
+.ts-tag.-b {
+  background: rgba(35, 147, 241, 0.16);
+  color: #4AA8F5;
+}
+
+.ts-poster {
+  width: 48px;
+  height: 68px;
+  flex: none;
+  border-radius: 8px;
+  background: #252930 var(--img, none) center/cover;
+}
+
+.ts-ask {
+  text-align: center;
+  padding: 6px 26px 0;
+}
+.ts-ask .ts-ico {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: 8px auto 14px;
+}
+.ts-ask .ts-ico svg {
+  width: 28px;
+  height: 28px;
+}
+.ts-ask b {
+  display: block;
+  font-size: 21px;
+  font-weight: 800;
+}
+.ts-ask p {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.ts-head {
+  padding: 0 18px 4px;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+.ts-head.-sep {
+  padding-bottom: 10px;
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+.tsheet.-ts-scrolled .ts-head:not(.-cover) {
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+
+.ts-head.-anime {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.ts-head.-anime .ts-idt {
+  flex: 1;
+  min-width: 0;
+}
+.ts-head.-anime .ts-name {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ts-head.-anime .ts-meta {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 5px;
+  white-space: nowrap;
+}
+.ts-head.-anime .ts-meta small {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ts-title {
+  flex: 1;
+  min-width: 0;
+}
+.ts-title b {
+  display: block;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.ts-title span {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 600;
+}
+
+.ts-head.-simple {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ts-head.-edit {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 8px;
+}
+.ts-head.-edit .ts-tb {
+  justify-self: start;
+  height: 38px;
+  padding: 0 6px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 15px;
+}
+.ts-head.-edit .ts-go {
+  justify-self: end;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #2393F1;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: background-color 0.2s, color 0.2s;
+}
+.ts-head.-edit .ts-go:disabled {
+  background: #252930;
+  color: rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+  cursor: default;
+}
+
+.ts-mid {
+  text-align: center;
+  line-height: 1.25;
+  min-width: 0;
+}
+.ts-mid b {
+  display: block;
+  font-size: 16.5px;
+}
+.ts-mid span {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 600;
+}
+
+.ts-head.-steps {
+  display: grid;
+  grid-template-columns: 36px 1fr 36px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 8px;
+}
+.ts-head.-steps .ts-back {
+  transition: opacity 0.2s;
+}
+.ts-head.-steps .ts-back[hidden] {
+  display: grid;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ts-dots {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  margin-top: 5px;
+}
+.ts-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: width 0.25s, background-color 0.25s;
+}
+.ts-dots i.-on {
+  width: 16px;
+  background: #4AA8F5;
+}
+
+.ts-head.-large {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 6px;
+}
+
+.ts-head.-large .ts-title b,
+.ts-bigtitle .ts-title b {
+  font-size: 32px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.ts-head.-large .ts-title span,
+.ts-bigtitle .ts-title span {
+  font-size: 14px;
+}
+
+.ts-head.-large.-ts-split {
+  position: relative;
+  justify-content: flex-end;
+  min-height: 36px;
+  padding-bottom: 8px;
+}
+
+.ts-mini {
+  position: absolute;
+  left: 64px;
+  right: 64px;
+  top: 0;
+  height: 36px;
+  line-height: 36px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 0.15s, transform 0.15s;
+  pointer-events: none;
+}
+
+.tsheet.-ts-folded .ts-mini {
+  opacity: 1;
+  transform: none;
+}
+
+.ts-bigtitle {
+  padding: 0 18px 6px;
+}
+
+.ts-head.-cover {
+  position: relative;
+  height: 230px;
+  padding: 0;
+  background: #000 var(--cover, none) center/cover;
+}
+.ts-head.-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 19, 24, 0.15), rgba(16, 19, 24, 0) 35%, #101318 98%);
+}
+.ts-head.-cover .ts-x {
+  position: absolute;
+  right: 14px;
+  top: 16px;
+  z-index: 2;
+}
+.ts-head.-cover .ts-title {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 6px;
+  z-index: 2;
+}
+.ts-head.-cover .ts-title small {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #4AA8F5;
+  background: rgba(16, 19, 24, 0.6);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+.ts-head.-cover .ts-title b {
+  font-size: 27px;
+  line-height: 1.15;
+  margin-top: 6px;
+}
+
+.ts-panel:has(> .ts-head.-cover) > .ts-grab {
+  position: absolute;
+  left: 50%;
+  top: var(--ts-pad, 0px);
+  margin-left: -17px;
+  background: rgba(255, 255, 255, 0.5);
+  z-index: 3;
+}
+
+.ts-head.-search {
+  padding: 0;
+}
+.ts-head.-search .ts-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 10px;
+}
+.ts-head.-search .ts-row b {
+  flex: 1;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.ts-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 16px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: #191C21;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.ts-search svg {
+  width: 17px;
+  height: 17px;
+  color: rgba(255, 255, 255, 0.5);
+}
+.ts-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+.ts-search input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ts-chips {
+  display: flex;
+  gap: 6px;
+  padding: 10px 16px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ts-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ts-chip {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  flex: none;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: #191C21;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 13px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.62);
+}
+.ts-chip.-on {
+  background: rgba(35, 147, 241, 0.16);
+  border-color: transparent;
+  color: #4AA8F5;
+}
+
+.ts-dock {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  padding-top: 22px;
+  padding-left: 14px;
+  padding-right: 14px;
+  background: linear-gradient(rgba(16, 19, 24, 0), #101318 34%);
+}
+
+.ts-cap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: #0B0D11;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.ts-cap button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  height: 46px;
+  min-width: 46px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.62);
+}
+.ts-cap button svg {
+  width: 20px;
+  height: 20px;
+}
+.ts-cap button.-on {
+  background: #252930;
+  color: #fff;
+}
+.ts-cap button.-red {
+  background: #FF5A5E;
+  color: #fff;
+}
+.ts-cap.-ic {
+  padding: 4px;
+  gap: 2px;
+}
+.ts-cap.-ic button {
+  min-width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.ts-cap.-ic button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ts-dock.-main {
+  display: grid;
+  justify-content: stretch;
+  gap: 8px;
+  padding-left: 16px;
+  padding-right: 16px;
+  background: linear-gradient(rgba(16, 19, 24, 0), #101318 26%);
+}
+
+.ts-pri,
+.ts-sec {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ts-pri {
+  height: 54px;
+  border-radius: 18px;
+  background: #2393F1;
+  color: #fff;
+  font-weight: 800;
+  font-size: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(35, 147, 241, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.ts-pri svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ts-sec {
+  height: 42px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 15px;
+}
+
+.ts-two {
+  flex: 1;
+  max-width: 420px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: #0B0D11;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.ts-two button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  height: 50px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.ts-two button:first-child {
+  background: #252930;
+  color: #fff;
+}
+.ts-two button.-red {
+  background: #FF5A5E;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.ts-two button.-acc {
+  background: #2393F1;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.ts-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), 1fr);
+  padding: 5px;
+  border-radius: 999px;
+  background: #0B0D11;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  width: min(330px, 100%);
+}
+.ts-tabs > i {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / var(--n, 3));
+  border-radius: 999px;
+  background: #252930;
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.ts-tabs button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  height: 44px;
+  font-weight: 800;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.62);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: color 0.2s;
+}
+.ts-tabs button svg {
+  width: 16px;
+  height: 16px;
+}
+.ts-tabs button.-on {
+  color: #fff;
+}
+
+.ts-dock.-summary {
+  display: block;
+}
+
+.ts-sum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+  background: #191C21;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.2s;
+}
+.ts-sum.-off {
+  transform: translateY(120%);
+  opacity: 0;
+  pointer-events: none;
+}
+.ts-sum b {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+}
+.ts-sum b span {
+  display: block;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.5);
+  font-weight: 600;
+}
+.ts-sum b em {
+  font-style: normal;
+}
+.ts-sum .ts-bl {
+  height: 44px;
+}
+
+.ts-dock.-keyboard {
+  gap: 4px;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  background: #1d2026;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+.ts-dock.-keyboard > button:not(.ts-bl) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  width: 42px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.62);
+}
+.ts-dock.-keyboard > button:not(.ts-bl) svg {
+  width: 20px;
+  height: 20px;
+}
+.ts-dock.-keyboard > button:not(.ts-bl):hover {
+  background: #252930;
+  color: #fff;
+}
+.ts-dock.-keyboard .ts-bl {
+  margin-left: auto;
+}
+
+.tsheet:not(.-ts-kb) .ts-dock.-keyboard {
+  padding-bottom: max(8px, var(--ts-safe-bottom, 0px));
+}
+
+.ts-big {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  flex: 1;
+  max-width: 260px;
+  height: 58px;
+  border-radius: 999px;
+  background: #2393F1;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px rgba(35, 147, 241, 0.35);
+  font-weight: 800;
+  font-size: 15.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+}
+.ts-big svg {
+  width: 20px;
+  height: 20px;
+}
+.ts-big span {
+  line-height: 1.2;
+  text-align: left;
+}
+.ts-big small {
+  display: block;
+  font-weight: 600;
+  font-size: 12px;
+  opacity: 0.8;
+  line-height: 1;
+}
+
+.ts-menu {
+  position: absolute;
+  left: 14px;
+  bottom: calc(100% - 10px);
+  width: 230px;
+  padding: 6px;
+  border-radius: 20px;
+  background: #22262d;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+  transform-origin: 20px 100%;
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.15s;
+}
+.ts-menu.-off {
+  opacity: 0;
+  transform: scale(0.85);
+  pointer-events: none;
+}
+.ts-menu button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  font-weight: 700;
+  font-size: 14.5px;
+}
+.ts-menu button svg {
+  width: 18px;
+  height: 18px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.ts-menu button:hover {
+  background: #252930;
+}
+.ts-menu button.-red, .ts-menu button.-red svg {
+  color: #FF5A5E;
+}
+
+.tsheet[data-view=desk] .ts-panel {
+  transform: none;
+  opacity: var(--ts-o, 0);
+  will-change: opacity, transform;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 30px 70px rgba(0, 0, 0, 0.55);
+}
+.tsheet[data-view=desk] .ts-grab {
+  display: none;
+}
+.tsheet[data-view=desk] .ts-head:not(.-cover) {
+  padding-top: 20px;
+}
+.tsheet[data-view=desk] .ts-panel:has(> .ts-head.-cover) > .ts-grab {
+  display: none;
+}
+.tsheet[data-view=desk] .ts-body {
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #30343c transparent;
+}
+.tsheet[data-view=desk] .ts-body::-webkit-scrollbar {
+  display: block;
+  width: 8px;
+}
+.tsheet[data-view=desk] .ts-body::-webkit-scrollbar-thumb {
+  background: #30343c;
+  border-radius: 4px;
+}
+.tsheet[data-view=desk].tsheet .ts-dock {
+  position: relative;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  transform: none;
+  background: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 12px 16px 16px;
+}
+.tsheet[data-view=desk].tsheet .ts-dock.-keyboard {
+  background: #1d2026;
+  padding: 8px 10px;
+}
+
+.tsheet[data-view=desk][data-desk=side] .ts-panel {
+  left: auto;
+  right: 12px;
+  top: 12px;
+  bottom: 12px;
+  width: min(432px, 100% - 24px);
+  height: auto;
+  max-height: none;
+  border-radius: 24px;
+  transform: translate3d(calc((1 - var(--ts-o, 0)) * 30px + var(--ts-sx, 0px)), 0, 0);
+}
+
+.tsheet.-ts-shift .ts-scrim {
+  visibility: hidden;
+}
+
+html.-ts-shift body {
+  margin-right: 456px;
+}
+
+html.-ts-lock.-ts-shift,
+html.-ts-lock.-ts-shift body {
+  overflow: visible !important;
+  overscroll-behavior: auto;
+}
+
+.tsheet[data-view=desk][data-desk=dialog] .ts-panel {
+  inset: 0;
+  margin: auto;
+  width: min(600px, 100% - 64px);
+  height: fit-content;
+  max-height: calc(100% - 64px);
+  border-radius: 28px;
+  transform: translate3d(0, calc((1 - var(--ts-o, 0)) * 16px + var(--ts-sy, 0px)), 0) scale(calc(0.96 + 0.04 * var(--ts-o, 0)));
+}
+
+.tsheet.-tall[data-view=desk][data-desk=dialog] .ts-panel {
+  height: min(760px, 100% - 64px);
+}
+
+.tsheet.-ts-touch[data-view=desk] .ts-body {
+  scrollbar-width: none;
+}
+.tsheet.-ts-touch[data-view=desk] .ts-body::-webkit-scrollbar {
+  display: none;
+}
+.tsheet.-ts-touch[data-view=desk][data-desk=dialog] .ts-panel > .ts-grab {
+  display: block;
+}
+.tsheet.-ts-touch[data-view=desk][data-desk=dialog] .ts-panel > .ts-grab + .ts-head:not(.-cover) {
+  padding-top: 0;
+}
+
+.tsheet.-ts-back .ts-panel {
+  transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.tsheet[data-view=land] {
+  --ts-sl: max(18px, var(--ts-safe-left, 0px));
+  --ts-sr: max(18px, var(--ts-safe-right, 0px));
+}
+.tsheet[data-view=land] .ts-panel {
+  border-radius: 0;
+  padding-top: 0;
+}
+.tsheet[data-view=land] .ts-grab {
+  display: none;
+}
+.tsheet[data-view=land] .ts-head {
+  padding-left: var(--ts-sl);
+  padding-right: var(--ts-sr);
+}
+.tsheet[data-view=land] .ts-body {
+  padding-left: var(--ts-sl);
+  padding-right: var(--ts-sr);
+}
+.tsheet[data-view=land] .ts-dock {
+  padding-left: var(--ts-sl);
+  padding-right: var(--ts-sr);
+}
+
+.tsheet.-tall[data-view=land].-ts-dockhead .ts-body {
+  padding-bottom: max(16px, var(--ts-safe-bottom, 0px));
+}
+
+.ts-cols {
+  display: block;
+}
+
+.ts-col {
+  min-width: 0;
+}
+
+.tsheet[data-view=land][data-land=full] .ts-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 22px;
+  align-items: start;
+}
+
+.tsheet[data-view=land] .ts-head:not(.-cover) {
+  padding-top: 9px;
+}
+.tsheet[data-view=land] .ts-head.-anime {
+  gap: 12px;
+  padding-bottom: 8px;
+}
+.tsheet[data-view=land] .ts-head.-anime .ts-poster {
+  width: 30px;
+  height: 42px;
+  border-radius: 6px;
+}
+.tsheet[data-view=land] .ts-head.-anime .ts-idt {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.tsheet[data-view=land] .ts-head.-anime .ts-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 16px;
+}
+.tsheet[data-view=land] .ts-head.-anime .ts-meta {
+  flex: none;
+  margin: 0;
+}
+.tsheet[data-view=land] .ts-head.-anime .ts-meta .ts-tag {
+  display: none;
+}
+.tsheet[data-view=land] .ts-head.-anime .ts-meta small {
+  font-size: 13px;
+}
+.tsheet[data-view=land] .ts-head.-anime .ts-done {
+  width: 40px;
+  height: 40px;
+}
+.tsheet[data-view=land] .ts-head.-anime .ts-done svg {
+  width: 19px;
+  height: 19px;
+}
+.tsheet[data-view=land] .ts-head.-large .ts-title b {
+  font-size: 21px;
+}
+.tsheet[data-view=land] .ts-head.-cover {
+  height: 110px;
+}
+.tsheet[data-view=land] .ts-head.-cover .ts-title {
+  left: var(--ts-sl);
+  right: calc(var(--ts-sr) + 50px);
+}
+.tsheet[data-view=land] .ts-head.-cover .ts-title b {
+  font-size: 21px;
+  margin-top: 4px;
+}
+.tsheet[data-view=land] .ts-head.-cover .ts-x {
+  right: var(--ts-sr);
+  top: 12px;
+}
+.tsheet[data-view=land] .ts-head.-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  padding-bottom: 6px;
+}
+.tsheet[data-view=land] .ts-head.-search .ts-row {
+  display: contents;
+}
+.tsheet[data-view=land] .ts-head.-search .ts-row b {
+  flex: none;
+}
+.tsheet[data-view=land] .ts-head.-search .ts-row > .ts-x {
+  order: 3;
+}
+.tsheet[data-view=land] .ts-head.-search .ts-row > .ts-dock {
+  order: 2;
+}
+.tsheet[data-view=land] .ts-head.-search .ts-search {
+  order: 1;
+  flex: 1;
+  margin: 0;
+  height: 38px;
+}
+.tsheet[data-view=land] .ts-head.-search .ts-chips {
+  order: 4;
+  flex-basis: 100%;
+  padding: 8px 0 2px;
+}
+
+.tsheet.-tall .ts-head .ts-dock {
+  position: static;
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: none;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-cap {
+  padding: 4px;
+  gap: 2px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-cap button {
+  height: 38px;
+  min-width: 38px;
+  padding: 0 10px;
+  gap: 0;
+  font-size: 0;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-cap button svg {
+  width: 18px;
+  height: 18px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-rnd {
+  width: 42px;
+  height: 42px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-rnd svg {
+  width: 19px;
+  height: 19px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-pri {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-sec {
+  height: 40px;
+  padding: 0 6px;
+  font-size: 14px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-two {
+  flex: none;
+  width: 240px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-two button {
+  height: 38px;
+  font-size: 14px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-tabs {
+  width: auto;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-tabs button {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-big {
+  flex: none;
+  height: 42px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-big small {
+  display: none;
+}
+.tsheet.-tall .ts-head .ts-dock .ts-menu {
+  left: auto;
+  right: var(--ts-sr, 18px);
+  top: calc(100% - 4px);
+  bottom: auto;
+  transform-origin: 100% 0;
+}
+
+.tsheet.-tall[data-view=land][data-land=aside] .ts-panel {
+  display: grid;
+  grid-template-columns: calc(226px + var(--ts-sl)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-head {
+  grid-row: 1;
+  grid-column: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 16px 16px max(16px, var(--ts-safe-bottom, 0px)) var(--ts-sl);
+  border-right: 1px solid rgba(255, 255, 255, 0.09);
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-head > .ts-done,
+.tsheet.-tall[data-view=land][data-land=aside] .ts-head > .ts-x {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-head .ts-dock {
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-head.-anime .ts-poster {
+  width: 76px;
+  height: 108px;
+  border-radius: 10px;
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-head.-anime .ts-idt {
+  display: block;
+  flex: none;
+  width: 100%;
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-head.-anime .ts-name {
+  white-space: normal;
+  font-size: 16.5px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-head.-anime .ts-meta {
+  margin-top: 6px;
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-head.-anime .ts-meta .ts-tag {
+  display: inline-flex;
+  height: 24px;
+  font-size: 12.5px;
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-title {
+  flex: none;
+  width: 100%;
+  padding-right: 44px;
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-body {
+  grid-row: 1;
+  grid-column: 2;
+  padding-left: 18px;
+}
+.tsheet.-tall[data-view=land][data-land=aside] .ts-cols {
+  display: block;
+}
+
+.tsheet.-tall[data-view=land]:is([data-land=side], [data-land=video]) .ts-panel {
+  left: auto;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(380px + var(--ts-safe-right, 0px));
+  max-width: 100%;
+  height: auto;
+  padding-right: var(--ts-safe-right, 0px);
+  border-radius: 28px 0 0 28px;
+  transform: translate3d(calc((1 - var(--ts-o, 0)) * 105%), 0, 0);
+}
+
+.tsheet.-tall[data-view=land]:is([data-land=side], [data-land=video]) {
+  --ts-sr: 18px;
+}
+.tsheet.-tall[data-view=land]:is([data-land=side], [data-land=video]) .ts-dock {
+  padding-bottom: max(14px, var(--ts-safe-bottom, 0px));
+}
+
+.tsheet.-fit[data-view=land] .ts-panel {
+  left: calc(50% - min(210px, 50% - 10px));
+  right: auto;
+  width: min(420px, 100% - 20px);
+  max-height: calc(100% - 20px);
+  border-radius: 28px;
+}
+.tsheet.-fit[data-view=land] .ts-head,
+.tsheet.-fit[data-view=land] .ts-body,
+.tsheet.-fit[data-view=land] .ts-dock {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+.tsheet.-fit[data-view=land] .ts-head:not(.-cover) {
+  padding-top: 18px;
+}
+.tsheet.-fit[data-view=land] .ts-dock {
+  padding-bottom: 14px;
+}

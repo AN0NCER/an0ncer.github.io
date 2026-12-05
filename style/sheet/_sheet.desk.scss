@@ -1,0 +1,123 @@
+// ПК и планшет (data-view="desk"): панель справа или диалог по центру (data-desk).
+// Ядро не двигает окно: появление — по --ts-o (0 закрыто → 1 открыто).
+// Планшет (-ts-touch): смахивание сдвигает окно на --ts-sx / --ts-sy (модуль Swipe), -ts-back — возврат на место.
+
+.tsheet[data-view="desk"] {
+    .ts-panel {
+        transform: none;
+        opacity: var(--ts-o, 0);
+        will-change: opacity, transform;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 30px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .ts-grab {
+        display: none;
+    }
+
+    .ts-head:not(.-cover) {
+        padding-top: 20px;
+    }
+
+    .ts-panel:has(> .ts-head.-cover) > .ts-grab {
+        display: none;
+    }
+
+    .ts-body {
+        padding-bottom: 10px;
+        scrollbar-width: thin;
+        scrollbar-color: #30343c transparent;
+
+        &::-webkit-scrollbar {
+            display: block;
+            width: 8px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: #30343c;
+            border-radius: 4px;
+        }
+    }
+
+    // Панель внизу — обычная строка под содержимым
+    &.tsheet .ts-dock {
+        position: relative;
+        left: auto;
+        right: auto;
+        bottom: auto;
+        transform: none;
+        background: none;
+        border-top: 1px solid $ts-line;
+        padding: 12px 16px 16px;
+    }
+
+    &.tsheet .ts-dock.-keyboard {
+        background: #1d2026;
+        padding: 8px 10px;
+    }
+}
+
+// Панель справа
+.tsheet[data-view="desk"][data-desk="side"] .ts-panel {
+    left: auto;
+    right: 12px;
+    top: 12px;
+    bottom: 12px;
+    width: min(432px, calc(100% - 24px));
+    height: auto;
+    max-height: none;
+    border-radius: 24px;
+    transform: translate3d(calc((1 - var(--ts-o, 0)) * 30px + var(--ts-sx, 0px)), 0, 0);
+}
+
+// Со сдвигом страница не затемняется и остаётся доступной
+.tsheet.-ts-shift .ts-scrim {
+    visibility: hidden;
+}
+
+html.-ts-shift body {
+    margin-right: 456px;
+}
+
+html.-ts-lock.-ts-shift,
+html.-ts-lock.-ts-shift body {
+    overflow: visible !important;
+    overscroll-behavior: auto;
+}
+
+// Диалог по центру
+.tsheet[data-view="desk"][data-desk="dialog"] .ts-panel {
+    inset: 0;
+    margin: auto;
+    width: min(600px, calc(100% - 64px));
+    height: fit-content;
+    max-height: calc(100% - 64px);
+    border-radius: 28px;
+    transform: translate3d(0, calc((1 - var(--ts-o, 0)) * 16px + var(--ts-sy, 0px)), 0) scale(calc(0.96 + 0.04 * var(--ts-o, 0)));
+}
+
+.tsheet.-tall[data-view="desk"][data-desk="dialog"] .ts-panel {
+    height: min(760px, calc(100% - 64px));
+}
+
+// Планшет: прокрутка без полосы, у диалога полоска — его можно смахнуть вниз
+.tsheet.-ts-touch[data-view="desk"] {
+    .ts-body {
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &[data-desk="dialog"] .ts-panel > .ts-grab {
+        display: block;
+    }
+
+    &[data-desk="dialog"] .ts-panel > .ts-grab + .ts-head:not(.-cover) {
+        padding-top: 0;
+    }
+}
+
+.tsheet.-ts-back .ts-panel {
+    transition: transform .28s $ts-ease;
+}

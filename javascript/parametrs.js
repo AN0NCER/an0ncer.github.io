@@ -55,6 +55,18 @@ const $PARAMETERS = {
     update: {
         updateshow: true,
     },
+    windows: {
+        winstart: '120',
+        wintop: 'full',
+        winfx: ['fadeClose', 'dimUp', 'pageBack', 'radius', 'shadow', 'grabHide', 'blur'],
+        winlite: false,
+        winswipe: true,
+        wintapout: true,
+        winhaptic: true,
+        winwide: 'auto',
+        windesk: 'side',
+        winshift: true,
+    },
     develop: false
 };
 

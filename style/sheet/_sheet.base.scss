@@ -1,0 +1,190 @@
+// Каркас окна. Положение пишет скрипт: transform у .ts-panel и переменные на корне:
+// --ts-y (сдвиг), --ts-o (0 закрыто → 1 открыто), --ts-p (0 начальная высота → 1 весь экран),
+// --ts-over (насколько окно вытянуто выше верхнего положения),
+// --ts-dock (сдвиг нижней панели), --ts-dock-h (её высота), --ts-full (верх полного положения), --ts-safe-top / --ts-safe-bottom.
+// Модули: --ts-r (скругление, Corners), --ts-pad (отступ под строку состояния, Corners), opacity затемнения (Backdrop).
+// Включённые эффекты — в атрибуте data-fx корня.
+
+// Пока открыто окно, страница не прокручивается
+html.-ts-lock,
+html.-ts-lock body {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
+// Страница уходит назад (PageBack): вокруг уменьшенного контейнера [data-ts-page] — чёрный
+html.-ts-pageback,
+html.-ts-pageback body {
+    background: #000 !important;
+}
+
+.tsheet {
+    position: fixed;
+    inset: 0;
+    z-index: $ts-z;
+    overflow: hidden;
+    color: #fff;
+    font-family: 'Manrope', sans-serif;
+    pointer-events: none;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &.-ts-dragging {
+        -webkit-user-select: none;
+        user-select: none;
+        cursor: grabbing;
+    }
+}
+
+// Экраны окна (setScreen): элементы чужого экрана скрыты, даже если вариант шапки или панели задаёт display
+.tsheet [data-ts-screen][hidden] {
+    display: none !important;
+}
+
+.ts-scrim {
+    position: absolute;
+    inset: 0;
+    background: $ts-scrim;
+    opacity: var(--ts-o, 0);
+    -webkit-tap-highlight-color: transparent;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.tsheet[data-state="closed"]:not([hidden]) .ts-scrim {
+    pointer-events: none;
+}
+
+// Окно вытянули вверх за его положение: полоса фона окна закрывает низ экрана
+.tsheet::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--ts-over, 0px);
+    background: $ts-page;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.tsheet:not([data-view="phone"])::after {
+    display: none;
+}
+
+.ts-panel {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    background: $ts-page;
+    border-radius: var(--ts-r, $ts-radius) var(--ts-r, $ts-radius) 0 0;
+    padding-top: var(--ts-pad, 0px);
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+    pointer-events: auto;
+    transform: translate3d(0, 100vh, 0);
+    will-change: transform;
+    outline: none;
+}
+
+.tsheet.-tall .ts-panel {
+    height: calc(100% - var(--ts-full, 0px));
+}
+
+.tsheet.-fit .ts-panel {
+    max-height: calc(100% - var(--ts-full, 0px));
+}
+
+.ts-grab {
+    flex: none;
+    display: block;
+    width: 34px;
+    height: 5px;
+    margin: 9px auto 11px;
+    border-radius: 3px;
+    background: $ts-grab;
+}
+
+.ts-head {
+    flex: none;
+    position: relative;
+    z-index: 1;
+}
+
+.ts-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.tsheet.-tall .ts-body {
+    padding-bottom: var(--ts-dock-h, 0px);
+}
+
+.tsheet.-fit .ts-body {
+    flex: 0 1 auto;
+}
+
+.ts-dock {
+    flex: none;
+    position: relative;
+    z-index: 2;
+    padding-bottom: max(14px, var(--ts-safe-bottom, 0px));
+    transform: translate3d(0, var(--ts-dock, 0px), 0);
+}
+
+.tsheet.-ts-kb .ts-dock {
+    padding-bottom: 10px;
+}
+
+// С клавиатурой корень окна — только видимая часть экрана. На iPhone под ней ещё полоска Safari над
+// клавиатурой (прозрачная): сквозь неё была видна страница. Всё вокруг корня — цветом окна
+.tsheet.-ts-kb:is([data-view="phone"], [data-view="land"]) {
+    box-shadow: 0 0 0 100vh $ts-page;
+}
+
+.tsheet.-tall .ts-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+// Эффекты
+
+.tsheet[data-fx~="blur"] .ts-scrim {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.tsheet[data-fx~="shadow"] .ts-panel {
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.07), 0 -12px 40px rgba(0, 0, 0, 0.45);
+}
+
+// Полоска пропадает, когда длинное окно во весь экран, а с ней и её место над шапкой: 25 px → 8 px
+.tsheet.-tall[data-fx~="grabHide"][data-view="phone"] .ts-grab {
+    opacity: calc(1 - var(--ts-p, 0));
+    height: calc(5px * (1 - var(--ts-p, 0)));
+    margin-top: calc(9px - 1px * var(--ts-p, 0));
+    margin-bottom: calc(11px * (1 - var(--ts-p, 0)));
+}
+
+// Лист снизу на широком экране (окна для широкого экрана выключены) — по центру, не шире 640 px
+.tsheet[data-view="phone"] .ts-panel,
+.tsheet[data-view="phone"]::after {
+    left: max(0px, calc(50% - 320px));
+    right: max(0px, calc(50% - 320px));
+}

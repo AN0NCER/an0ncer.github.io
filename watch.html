@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="/style/css/main.css" />
     <link rel="stylesheet" href="/style/css/watch.css" />
     <link rel="stylesheet" href="/style/win/css/win.dubs.css">
+    <link rel="stylesheet" href="/style/sheet/css/sheet.css">
+    <link rel="stylesheet" href="/style/win/css/win.anime.css">
     <link rel="manifest" href="/images/icons/manifest-o.json">
 </head>
 
@@ -31,6 +33,7 @@
         </span>
         <span class="animation"></span>
     </span>
+    <script src="/javascript/pages/watch/io.loading.xmas.js"></script>
     <script src="/javascript/pages/watch/io.loading.js"></script>
     <!-- #endregion -->
 
@@ -754,36 +757,50 @@
     <!-- #endregion -->
 
     <!-- #region Window-Score-->
-    <span class="windowed window-score hide">
-        <span class="hide-window"></span>
-        <span class="window-content content-score hide" data-view="main">
-            <span class="content-wraper">
-                <!-- Окно: оценка, заметка, коллекции, время просмотра, синхронизация -->
-                <div class="as-pane as-main">
-                    <div class="as-bar -main window-bar">
-                        <div class="as-grab" aria-hidden="true"></div>
-                        <div class="as-id">
-                            <img class="as-poster" alt="">
-                            <div class="as-id-text">
-                                <div class="as-name"></div>
-                                <div class="as-meta">
-                                    <span class="as-state"></span>
-                                    <span class="as-progress"></span>
-                                </div>
-                            </div>
-                            <button type="button" class="as-done" data-as="close" aria-label="Готово">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <use href="#i-tick"></use>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
+    <div class="tsheet as-sheet" data-sheet="anime" hidden>
+        <div class="ts-scrim"></div>
+        <section class="ts-panel" role="dialog" aria-modal="true" aria-label="Аниме" tabindex="-1">
+            <i class="ts-grab" aria-hidden="true"></i>
 
+            <!-- Шапка окна -->
+            <div class="ts-head -anime" data-ts-screen="main">
+                <i class="ts-poster as-poster" aria-hidden="true"></i>
+                <div class="ts-idt">
+                    <b class="ts-name as-name"></b>
+                    <div class="ts-meta">
+                        <span class="ts-tag as-state"></span>
+                        <small class="as-progress"></small>
+                    </div>
+                </div>
+                <button type="button" class="ts-done" data-as="close" aria-label="Готово">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-tick"></use>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Шапка редактора заметки -->
+            <div class="ts-head as-bar -edit" data-ts-screen="edit" hidden>
+                <button type="button" class="as-pill" data-as="back">
+                    <svg viewBox="0 0 640 640" aria-hidden="true">
+                        <use href="#i-chevron-left"></use>
+                    </svg>
+                    Аниме
+                </button>
+                <div class="as-bar-mid">
+                    <div class="as-title">Заметка</div>
+                </div>
+                <button type="button" class="as-pill -primary" data-as="done">Готово</button>
+            </div>
+
+            <div class="ts-body">
+                <!-- Окно: оценка, заметка, коллекции, время просмотра, синхронизация -->
+                <div class="as-main" data-ts-screen="main">
                     <div class="as-head">
                         <div class="as-head-title">Оценка</div>
                         <div class="as-head-hint" id="lbl">Проведите для выбора оценки</div>
                     </div>
-                    <div class="score-track" data-lock tabindex="0" role="slider" aria-label="Оценка"
+                    <div class="score-track" data-lock data-ts-nodrag tabindex="0" role="slider" aria-label="Оценка"
                         aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
                         <div class="fixed-circle -empty" id="fc"></div>
                         <div class="scroll-area" id="scrollArea">
@@ -864,54 +881,10 @@
                         </span>
                         <span class="as-sync-data"></span>
                     </button>
-
-                    <div class="as-dock">
-                        <div class="as-dock-pill" data-dock="main">
-                            <button type="button" class="as-dock-ico" data-as="delete" data-lock
-                                aria-label="Удалить из списка">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <use href="#i-bin"></use>
-                                </svg>
-                            </button>
-                            <button type="button" class="as-dock-btn" data-as="incognito"
-                                aria-pressed="false">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <use href="#i-incognito"></use>
-                                </svg>
-                                Инкогнито
-                            </button>
-                        </div>
-                        <div class="as-dock-pill" data-dock="ask" hidden>
-                            <span class="as-dock-ask">Удалить<span> из списка</span>?</span>
-                            <button type="button" class="as-dock-btn" data-as="delete-no">Отмена</button>
-                            <button type="button" class="as-dock-btn -danger" data-as="delete-yes">Удалить</button>
-                        </div>
-                        <button type="button" class="as-lock" data-as="lock" aria-pressed="false"
-                            aria-label="Запретить изменения">
-                            <svg viewBox="0 0 24 24" aria-hidden="true" class="-open">
-                                <use href="#i-padlock-open"></use>
-                            </svg>
-                            <svg viewBox="0 0 24 24" aria-hidden="true" class="-closed">
-                                <use href="#i-padlock"></use>
-                            </svg>
-                        </button>
-                    </div>
                 </div>
 
                 <!-- Редактор заметки -->
-                <div class="as-pane as-edit" hidden>
-                    <div class="as-bar -edit">
-                        <button type="button" class="as-pill" data-as="back">
-                            <svg viewBox="0 0 640 640" aria-hidden="true">
-                                <use href="#i-chevron-left"></use>
-                            </svg>
-                            Аниме
-                        </button>
-                        <div class="as-bar-mid">
-                            <div class="as-title">Заметка</div>
-                        </div>
-                        <button type="button" class="as-pill -primary" data-as="done">Готово</button>
-                    </div>
+                <div class="as-edit" data-ts-screen="edit" hidden>
                     <div class="as-anime">
                         <img alt="">
                         <div>
@@ -919,66 +892,97 @@
                             <span></span>
                         </div>
                     </div>
-                    <div class="as-editor-wrap">
+                    <div class="as-editor-wrap" data-ts-nodrag>
                         <div class="note-text as-editor" contenteditable="plaintext-only" role="textbox"
                             aria-multiline="true" aria-label="Текст заметки" spellcheck="false"
                             data-placeholder="Впечатления, момент, к которому стоит вернуться, или спойлер на потом."></div>
                     </div>
-                    <div class="as-mention" role="listbox" aria-label="Персонажи" hidden></div>
                     <div class="as-status">
                         <div class="as-count">0 / 2000</div>
                         <div class="as-saved" data-state="ok"><i></i><span>Сохранено автоматически</span></div>
                     </div>
-                    <div class="as-dock">
-                        <div class="as-dock-pill">
-                            <button type="button" class="as-dock-ico" data-as="at" aria-label="Упомянуть персонажа">
-                                <svg viewBox="0 0 640 640" aria-hidden="true">
-                                    <use href="#i-at"></use>
-                                </svg>
-                            </button>
-                            <button type="button" class="as-dock-btn" data-as="time"
-                                aria-label="Вставить момент серии">
-                                <svg viewBox="0 0 640 640" aria-hidden="true">
-                                    <use href="#i-clock"></use>
-                                </svg>
-                                Момент
-                            </button>
-                            <button type="button" class="as-dock-btn" data-as="spoiler">
-                                <svg viewBox="0 0 640 640" aria-hidden="true">
-                                    <use href="#i-eye-slash"></use>
-                                </svg>
-                                Спойлер
-                            </button>
-                            <button type="button" class="as-dock-btn" data-as="tag-dub">
-                                <svg viewBox="0 0 640 640" aria-hidden="true">
-                                    <use href="#i-microphone"></use>
-                                </svg>
-                                Озвучка
-                            </button>
-                            <button type="button" class="as-dock-btn" data-as="tag-episode">
-                                <svg viewBox="0 0 640 640" aria-hidden="true">
-                                    <use href="#i-grip"></use>
-                                </svg>
-                                Эпизод
-                            </button>
-                            <button type="button" class="as-dock-btn" data-as="tag-anime">
-                                <svg viewBox="0 0 640 640" aria-hidden="true">
-                                    <use href="#i-film"></use>
-                                </svg>
-                                Аниме
-                            </button>
-                            <button type="button" class="as-dock-btn" data-as="tag-studio">
-                                <svg viewBox="0 0 640 640" aria-hidden="true">
-                                    <use href="#i-clapperboard"></use>
-                                </svg>
-                                Студия аниме
-                            </button>
-                        </div>
-                    </div>
                 </div>
-            </span>
-        </span>
-    </span>
+            </div>
+
+            <div class="as-mention" role="listbox" aria-label="Персонажи" data-ts-nodrag hidden></div>
+
+            <!-- Панель окна: удаление, инкогнито, замок -->
+            <div class="ts-dock -capsule as-dock" data-ts-screen="main">
+                <div class="ts-cap as-cap" data-dock="main">
+                    <button type="button" class="as-cap-ico" data-as="delete" data-lock aria-label="Удалить из списка">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-bin"></use>
+                        </svg>
+                    </button>
+                    <button type="button" class="as-cap-btn" data-as="incognito" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-incognito"></use>
+                        </svg>
+                        Инкогнито
+                    </button>
+                </div>
+                <div class="ts-cap as-cap" data-dock="ask" hidden>
+                    <span class="as-dock-ask">Удалить<span> из списка</span>?</span>
+                    <button type="button" class="as-cap-btn -on" data-as="delete-no">Отмена</button>
+                    <button type="button" class="as-cap-btn -red" data-as="delete-yes">Удалить</button>
+                </div>
+                <button type="button" class="ts-rnd as-lock" data-as="lock" aria-pressed="false"
+                    aria-label="Запретить изменения">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="-open">
+                        <use href="#i-padlock-open"></use>
+                    </svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="-closed">
+                        <use href="#i-padlock"></use>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Панель редактора: вставки -->
+            <div class="ts-dock -keyboard as-tools" data-ts-screen="edit" hidden>
+                <button type="button" data-as="at" aria-label="Упомянуть персонажа">
+                    <svg viewBox="0 0 640 640" aria-hidden="true">
+                        <use href="#i-at"></use>
+                    </svg>
+                </button>
+                <button type="button" class="-text" data-as="time" aria-label="Вставить момент серии">
+                    <svg viewBox="0 0 640 640" aria-hidden="true">
+                        <use href="#i-clock"></use>
+                    </svg>
+                    Момент
+                </button>
+                <button type="button" class="-text" data-as="spoiler">
+                    <svg viewBox="0 0 640 640" aria-hidden="true">
+                        <use href="#i-eye-slash"></use>
+                    </svg>
+                    Спойлер
+                </button>
+                <button type="button" class="-text" data-as="tag-dub">
+                    <svg viewBox="0 0 640 640" aria-hidden="true">
+                        <use href="#i-microphone"></use>
+                    </svg>
+                    Озвучка
+                </button>
+                <button type="button" class="-text" data-as="tag-episode">
+                    <svg viewBox="0 0 640 640" aria-hidden="true">
+                        <use href="#i-grip"></use>
+                    </svg>
+                    Эпизод
+                </button>
+                <button type="button" class="-text" data-as="tag-anime">
+                    <svg viewBox="0 0 640 640" aria-hidden="true">
+                        <use href="#i-film"></use>
+                    </svg>
+                    Аниме
+                </button>
+                <button type="button" class="-text" data-as="tag-studio">
+                    <svg viewBox="0 0 640 640" aria-hidden="true">
+                        <use href="#i-clapperboard"></use>
+                    </svg>
+                    Студия аниме
+                </button>
+            </div>
+        </section>
+    </div>
     <!-- #endregion -->
 
     <!-- #region Window-DUBS-->

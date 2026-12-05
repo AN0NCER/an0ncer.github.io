@@ -1,0 +1,377 @@
+// Шапки окна: класс варианта на .ts-head
+// -anime (A) постер, название, статус, галочка   -simple (B) заголовок и подсказка, крестик
+// -edit (C) «Отмена · Правка · Готово»            -steps (D) назад, заголовок с точками шагов, крестик
+// -large (E) большой заголовок                     -cover (F) картинка сверху
+// -search (H) заголовок, поиск, чипы               без шапки (G) — .ts-head нет
+// -sep — линия под шапкой всегда; без -sep линия появляется, когда содержимое прокручено (-ts-scrolled, HeadState)
+
+.ts-head {
+    padding: 0 18px 4px;
+    border-bottom: 1px solid transparent;
+    transition: border-color .2s;
+
+    &.-sep {
+        padding-bottom: 10px;
+        border-bottom-color: $ts-line;
+    }
+}
+
+.tsheet.-ts-scrolled .ts-head:not(.-cover) {
+    border-bottom-color: $ts-line;
+}
+
+// A · Тайтл
+.ts-head.-anime {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    .ts-idt {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ts-name {
+        display: block;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.35;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .ts-meta {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 5px;
+        white-space: nowrap;
+
+        small {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: $ts-dim;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+}
+
+// Заголовок с подсказкой (B, E, H, F)
+.ts-title {
+    flex: 1;
+    min-width: 0;
+
+    b {
+        display: block;
+        font-size: 21px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    span {
+        font-size: 13.5px;
+        color: $ts-faint;
+        font-weight: 600;
+    }
+}
+
+// B · Простая
+.ts-head.-simple {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+// C · Правка
+.ts-head.-edit {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px 8px;
+
+    .ts-tb {
+        justify-self: start;
+        height: 38px;
+        padding: 0 6px;
+        font-weight: 700;
+        color: $ts-dim;
+        font-size: 15px;
+    }
+
+    .ts-go {
+        justify-self: end;
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: $ts-accent;
+        color: #fff;
+        font-weight: 800;
+        font-size: 14px;
+        box-shadow: $ts-gloss;
+        transition: background-color .2s, color .2s;
+
+        &:disabled {
+            background: $ts-raise;
+            color: $ts-faint;
+            box-shadow: none;
+            cursor: default;
+        }
+    }
+}
+
+// Заголовок по центру (C, D)
+.ts-mid {
+    text-align: center;
+    line-height: 1.25;
+    min-width: 0;
+
+    b {
+        display: block;
+        font-size: 16.5px;
+    }
+
+    span {
+        font-size: 12.5px;
+        color: $ts-faint;
+        font-weight: 600;
+    }
+}
+
+// D · Шаги
+.ts-head.-steps {
+    display: grid;
+    grid-template-columns: 36px 1fr 36px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 8px;
+
+    .ts-back {
+        transition: opacity .2s;
+
+        &[hidden] {
+            display: grid;
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+}
+
+.ts-dots {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    margin-top: 5px;
+
+    i {
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.2);
+        transition: width .25s, background-color .25s;
+
+        &.-on {
+            width: 16px;
+            background: $ts-ink;
+        }
+    }
+}
+
+// E · Большой заголовок. HeadState переносит .ts-title в начало содержимого (.ts-bigtitle),
+// в шапке остаётся маленький заголовок .ts-mini — он появляется, когда большой ушёл под шапку (-ts-folded)
+.ts-head.-large {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 6px;
+}
+
+.ts-head.-large .ts-title,
+.ts-bigtitle .ts-title {
+    b {
+        font-size: 32px;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+    }
+
+    span {
+        font-size: 14px;
+    }
+}
+
+.ts-head.-large.-ts-split {
+    position: relative;
+    justify-content: flex-end;
+    min-height: 36px;
+    padding-bottom: 8px;
+}
+
+.ts-mini {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    top: 0;
+    height: 36px;
+    line-height: 36px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+    transition: opacity .15s, transform .15s;
+    pointer-events: none;
+}
+
+.tsheet.-ts-folded .ts-mini {
+    opacity: 1;
+    transform: none;
+}
+
+.ts-bigtitle {
+    padding: 0 18px 6px;
+}
+
+// F · Обложка: картинка в --cover, полоска поверх неё
+.ts-head.-cover {
+    position: relative;
+    height: 230px;
+    padding: 0;
+    background: #000 var(--cover, none) center / cover;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(16, 19, 24, 0.15), rgba(16, 19, 24, 0) 35%, $ts-page 98%);
+    }
+
+    .ts-x {
+        position: absolute;
+        right: 14px;
+        top: 16px;
+        z-index: 2;
+    }
+
+    .ts-title {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 6px;
+        z-index: 2;
+
+        small {
+            display: inline-block;
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: $ts-ink;
+            background: rgba(16, 19, 24, 0.6);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        b {
+            font-size: 27px;
+            line-height: 1.15;
+            margin-top: 6px;
+        }
+    }
+}
+
+.ts-panel:has(> .ts-head.-cover) > .ts-grab {
+    position: absolute;
+    left: 50%;
+    top: var(--ts-pad, 0px);
+    margin-left: -17px;
+    background: rgba(255, 255, 255, 0.5);
+    z-index: 3;
+}
+
+// H · Поиск и фильтры
+.ts-head.-search {
+    padding: 0;
+
+    .ts-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 16px 10px;
+
+        b {
+            flex: 1;
+            font-size: 19px;
+            font-weight: 800;
+        }
+    }
+}
+
+.ts-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 16px;
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 14px;
+    background: $ts-surface;
+    border: 1px solid $ts-line;
+
+    svg {
+        width: 17px;
+        height: 17px;
+        color: $ts-faint;
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        background: none;
+        border: 0;
+        outline: 0;
+        color: #fff;
+        font: inherit;
+        // Меньше 16 px — iOS увеличивает страницу при фокусе
+        font-size: 16px;
+
+        &::placeholder {
+            color: $ts-faint;
+        }
+    }
+}
+
+.ts-chips {
+    display: flex;
+    gap: 6px;
+    padding: 10px 16px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.ts-chip {
+    @include ts-btn;
+    flex: none;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: $ts-surface;
+    border: 1px solid $ts-line;
+    font-size: 13px;
+    font-weight: 700;
+    color: $ts-dim;
+
+    &.-on {
+        background: $ts-soft;
+        border-color: transparent;
+        color: $ts-ink;
+    }
+}

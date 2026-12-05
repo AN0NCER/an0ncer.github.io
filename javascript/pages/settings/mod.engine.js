@@ -226,7 +226,10 @@ const map = {
         }
 
         ielement.set(getParam());
-        const modSetValue = (val) => { ielement.set(val, setValue); }
+        // В режиме single приходит номер варианта; в элементе хранится ключ — по нему работает dependsOn
+        const modSetValue = mode === 'single'
+            ? (index) => { ielement.set(variation[index].key, () => setValue(index)); }
+            : (val) => { ielement.set(val, setValue); };
 
         const cl = ['button-tips-wrapper', 'closset', '-hide'].concat(classes);
         const st = [].concat(styles.map(x => `${x.key}: ${x.val};`));

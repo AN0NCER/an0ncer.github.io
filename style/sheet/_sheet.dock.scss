@@ -1,0 +1,368 @@
+// Нижние панели: класс варианта на .ts-dock
+// -capsule (A) капсула + круглая кнопка   -main (B) главная кнопка и «не сейчас»
+// -pill (C) таблетка «да / нет»           -tabs (D) вкладки окна
+// -summary (E) итог выбора                 -keyboard (F) над клавиатурой
+// -menu (G) большая кнопка + меню
+
+.ts-dock {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding-top: 22px;
+    padding-left: 14px;
+    padding-right: 14px;
+    @include ts-fade;
+}
+
+// A · Капсула: -on выбранная кнопка, -red опасная
+.ts-cap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: $ts-sunken;
+    border: 1px solid $ts-line;
+
+    button {
+        @include ts-btn;
+        height: 46px;
+        min-width: 46px;
+        padding: 0 14px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 800;
+        font-size: 13.5px;
+        letter-spacing: 0.02em;
+        color: $ts-dim;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        &.-on {
+            background: $ts-raise;
+            color: #fff;
+        }
+
+        &.-red {
+            background: $ts-red;
+            color: #fff;
+        }
+    }
+
+    // Только значки: телефон боком, тесная шапка
+    &.-ic {
+        padding: 4px;
+        gap: 2px;
+
+        button {
+            min-width: 38px;
+            height: 38px;
+            padding: 0;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+    }
+}
+
+// B · Главная кнопка
+.ts-dock.-main {
+    display: grid;
+    justify-content: stretch;
+    gap: 8px;
+    padding-left: 16px;
+    padding-right: 16px;
+    @include ts-fade(26%);
+}
+
+.ts-pri,
+.ts-sec {
+    @include ts-btn;
+}
+
+.ts-pri {
+    height: 54px;
+    border-radius: 18px;
+    background: $ts-accent;
+    color: #fff;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: $ts-gloss, 0 8px 24px rgba(35, 147, 241, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.ts-sec {
+    height: 42px;
+    font-weight: 700;
+    color: $ts-dim;
+    font-size: 15px;
+}
+
+// C · Таблетка «да / нет»: первая кнопка — отказ, вторая — -red или -acc
+.ts-two {
+    flex: 1;
+    max-width: 420px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 999px;
+    background: $ts-sunken;
+    border: 1px solid $ts-line;
+
+    button {
+        @include ts-btn;
+        height: 50px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 15px;
+        color: $ts-dim;
+
+        &:first-child {
+            background: $ts-raise;
+            color: #fff;
+        }
+
+        &.-red {
+            background: $ts-red;
+            color: #fff;
+            box-shadow: $ts-gloss;
+        }
+
+        &.-acc {
+            background: $ts-accent;
+            color: #fff;
+            box-shadow: $ts-gloss;
+        }
+    }
+}
+
+// D · Вкладки: --n — сколько вкладок, --i — выбранная (с нуля)
+.ts-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n, 3), 1fr);
+    padding: 5px;
+    border-radius: 999px;
+    background: $ts-sunken;
+    border: 1px solid $ts-line;
+    width: min(330px, 100%);
+
+    > i {
+        position: absolute;
+        top: 5px;
+        bottom: 5px;
+        left: 5px;
+        width: calc((100% - 10px) / var(--n, 3));
+        border-radius: 999px;
+        background: $ts-raise;
+        transform: translateX(calc(var(--i, 0) * 100%));
+        transition: transform .3s $ts-ease;
+    }
+
+    button {
+        @include ts-btn;
+        position: relative;
+        height: 44px;
+        font-weight: 800;
+        font-size: 14px;
+        color: $ts-dim;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: color .2s;
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        &.-on {
+            color: #fff;
+        }
+    }
+}
+
+// E · Итог выбора: -off — спрятан, пока ничего не выбрано
+.ts-dock.-summary {
+    display: block;
+}
+
+.ts-sum {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 10px 18px;
+    border-radius: 999px;
+    background: $ts-surface;
+    border: 1px solid $ts-line2;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    transition: transform .3s $ts-ease, opacity .2s;
+
+    &.-off {
+        transform: translateY(120%);
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    b {
+        flex: 1;
+        min-width: 0;
+        font-size: 15px;
+
+        span {
+            display: block;
+            font-size: 12.5px;
+            color: $ts-faint;
+            font-weight: 600;
+        }
+
+        em {
+            font-style: normal;
+        }
+    }
+
+    .ts-bl {
+        height: 44px;
+    }
+}
+
+// F · Над клавиатурой: вставки слева, «Готово» справа
+.ts-dock.-keyboard {
+    gap: 4px;
+    justify-content: flex-start;
+    padding: 8px 10px;
+    background: #1d2026;
+    border-top: 1px solid $ts-line;
+
+    > button:not(.ts-bl) {
+        @include ts-btn;
+        width: 42px;
+        height: 40px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        color: $ts-dim;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        &:hover {
+            background: $ts-raise;
+            color: #fff;
+        }
+    }
+
+    .ts-bl {
+        margin-left: auto;
+    }
+}
+
+.tsheet:not(.-ts-kb) .ts-dock.-keyboard {
+    padding-bottom: max(8px, var(--ts-safe-bottom, 0px));
+}
+
+// G · Большая кнопка + меню
+.ts-big {
+    @include ts-btn;
+    flex: 1;
+    max-width: 260px;
+    height: 58px;
+    border-radius: 999px;
+    background: $ts-accent;
+    color: #fff;
+    box-shadow: $ts-gloss, 0 10px 26px rgba(35, 147, 241, 0.35);
+    font-weight: 800;
+    font-size: 15.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    span {
+        line-height: 1.2;
+        text-align: left;
+    }
+
+    small {
+        display: block;
+        font-weight: 600;
+        font-size: 12px;
+        opacity: 0.8;
+        line-height: 1;
+    }
+}
+
+// Меню над круглой кнопкой: -off — закрыто
+.ts-menu {
+    position: absolute;
+    left: 14px;
+    bottom: calc(100% - 10px);
+    width: 230px;
+    padding: 6px;
+    border-radius: 20px;
+    background: #22262d;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+    transform-origin: 20px 100%;
+    transition: transform .2s $ts-ease, opacity .15s;
+
+    &.-off {
+        opacity: 0;
+        transform: scale(.85);
+        pointer-events: none;
+    }
+
+    button {
+        @include ts-btn;
+        width: 100%;
+        height: 44px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 12px;
+        font-weight: 700;
+        font-size: 14.5px;
+
+        svg {
+            width: 18px;
+            height: 18px;
+            color: $ts-dim;
+        }
+
+        &:hover {
+            background: $ts-raise;
+        }
+
+        &.-red,
+        &.-red svg {
+            color: $ts-red;
+        }
+    }
+}

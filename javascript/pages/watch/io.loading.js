@@ -68,7 +68,7 @@ const $LOADING = (() => {
      * кольца сходятся в одно и тают вместе с фоном. Если у тайтла есть картинка, орбиты стоят внизу экрана.
      * Кадр зависит только от p, t, out и c, поэтому выход можно ускорить или оборвать на любом кадре.
      */
-    const theme = {
+    const quiet = {
         exit: { duration: 480, open: 140 },   // open — момент, когда страница начинает проступать
 
         mount() {
@@ -174,6 +174,11 @@ const $LOADING = (() => {
         },
     };
 
+    // Сезонная заставка (отдельный скрипт перед этим) задаёт $LOADING_THEME и заменяет орбиты.
+    // hold — сколько мс сцена загрузки идёт хотя бы, даже если данные уже пришли;
+    // full — заставка играет целиком при любом заходе, пропускается только нажатием
+    const theme = typeof $LOADING_THEME === 'function' ? $LOADING_THEME({ host, box, back, reduce }) : quiet;
+
     // ---------- ход загрузки и пропуск ----------
     // mode: load → wait (ждём, пока дуги замкнутся) → exit → done; fade и custom — выход без анимации заставки
     const r = { p: 0, target: 0, t: 0, out: -1, c: 0, speed: 1, mode: 'load', loaded: false, armed: false, opened: false };
@@ -240,8 +245,9 @@ const $LOADING = (() => {
         const dt = Math.min(64, now - last);
         last = now;
         r.t += dt;
-        r.p += (r.target - r.p) * (1 - Math.exp(-dt / (r.loaded ? 80 : 160)));
-        if (r.target - r.p < .004) r.p = r.target;
+        const goal = theme.hold ? Math.min(r.target, r.t / theme.hold) : r.target;
+        r.p += (goal - r.p) * (1 - Math.exp(-dt / (r.loaded ? 80 : 160)));
+        if (goal - r.p < .004) r.p = goal;
         // картинка, загрузившаяся после конца загрузки страницы, уже не показывается
         if (view.ready && (r.c > 0 || r.mode === 'load') && r.mode !== 'exit') r.c = reduce ? 1 : clamp(r.c + dt / SHOW);
         if (r.mode === 'exit') r.out += dt * r.speed;
@@ -252,7 +258,7 @@ const $LOADING = (() => {
             // кадры могут идти редко (окно заслонено) — выход всё равно заканчивается в срок
             setTimeout(done, theme.exit.duration + 700);
         }
-        else if (r.mode === 'load' && !r.armed && r.t > HINT) say('Нажмите, чтобы пропустить анимацию');
+        else if ((r.mode === 'load' && !r.armed || r.mode === 'wait') && r.t > HINT) say('Нажмите, чтобы пропустить анимацию');
         if (r.mode === 'exit' && r.out >= theme.exit.open) open(r.speed > 1);
         inst.frame(r);
         const n = Math.round(r.p * 100);
@@ -278,19 +284,21 @@ const $LOADING = (() => {
 
         /**
          * Загрузка закончена — открыть страницу
-         * @param {{quick?: boolean, animation?: (resolve: Function) => void}} options
-         * quick — растворение вместо выхода; animation — своя анимация выхода тайтла
+         * @param {{quick?: boolean, revisit?: boolean, animation?: (resolve: Function) => void}} options
+         * quick — растворение вместо выхода; revisit — тайтл уже открывали (растворение, если тема не full);
+         * animation — своя анимация выхода тайтла (у темы full не играет)
          * @returns {Promise<void>} выполняется, когда страница открыта
          */
-        finish({ quick = false, animation } = {}) {
+        finish({ quick = false, revisit = false, animation } = {}) {
             return new Promise((resolve) => {
                 if (r.mode !== 'load') return resolve();
                 opened = resolve;
                 r.loaded = true;
                 r.target = 1;
                 if (document.hidden) return fade(0);
-                if (reduce || quick || r.armed || performance.now() - t0 < FAST) return fade(FADE);
-                if (animation) {
+                const brief = revisit || performance.now() - t0 < FAST;
+                if (reduce || quick || r.armed || (brief && !theme.full)) return fade(FADE);
+                if (animation && !theme.full) {
                     r.mode = 'custom';
                     hint.classList.remove('-show');
                     return animation(() => done());

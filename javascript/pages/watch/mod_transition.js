@@ -121,7 +121,8 @@ class lTransition {
      */
     async Loaded(e = () => { }) {
         await Loading.finish({
-            quick: Boolean($SHOWPLAYER || $ROOM) || revisit(),
+            quick: Boolean($SHOWPLAYER || $ROOM),
+            revisit: revisit(),
             animation: $RULES?.animation,
         });
         e();

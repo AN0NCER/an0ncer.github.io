@@ -1,0 +1,204 @@
+// Общие детали окон: кнопки, значки, метка статуса, вопрос
+
+.ts-x,
+.ts-done,
+.ts-bl,
+.ts-rnd,
+.ts-tb,
+.ts-go {
+    @include ts-btn;
+}
+
+// Серый крестик (и «назад» в шапке D)
+.ts-x {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: $ts-raise;
+    color: $ts-dim;
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover {
+        color: #fff;
+    }
+
+    // Поверх картинки
+    &.-glass {
+        background: rgba(10, 12, 16, 0.45);
+        color: #fff;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+}
+
+// Синяя галочка «готово»: всё уже сохранено
+.ts-done {
+    width: 47px;
+    height: 47px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: $ts-accent;
+    color: #fff;
+    box-shadow: $ts-gloss, 0 6px 20px rgba(35, 147, 241, 0.32);
+
+    svg {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+// Небольшая синяя кнопка
+.ts-bl {
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: $ts-accent;
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: $ts-gloss;
+
+    svg {
+        width: 17px;
+        height: 17px;
+    }
+}
+
+// Круглая кнопка рядом с капсулой
+.ts-rnd {
+    width: 58px;
+    height: 58px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: $ts-sunken;
+    border: 1px solid $ts-line;
+    color: #fff;
+
+    svg {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+// Значок в квадрате: -b синий, -g зелёный, -a жёлтый, -r красный
+.ts-ico {
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    background: $ts-raise;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    &.-b {
+        background: $ts-soft;
+        color: $ts-ink;
+    }
+
+    &.-g {
+        background: $ts-green-soft;
+        color: $ts-green;
+    }
+
+    &.-a {
+        background: $ts-amber-soft;
+        color: $ts-amber;
+    }
+
+    &.-r {
+        background: $ts-red-soft;
+        color: $ts-red;
+    }
+}
+
+// Метка статуса с точкой: -g, -b
+.ts-tag {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 27px;
+    padding: 0 12px 0 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 13.5px;
+    font-weight: 700;
+
+    &::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    &.-g {
+        background: $ts-green-soft;
+        color: $ts-green;
+    }
+
+    &.-b {
+        background: $ts-soft;
+        color: $ts-ink;
+    }
+}
+
+// Постер тайтла: картинка в --img
+.ts-poster {
+    width: 48px;
+    height: 68px;
+    flex: none;
+    border-radius: 8px;
+    background: $ts-raise var(--img, none) center / cover;
+}
+
+// Вопрос без шапки (шапка G): значок, вопрос, пояснение
+.ts-ask {
+    text-align: center;
+    padding: 6px 26px 0;
+
+    .ts-ico {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        margin: 8px auto 14px;
+
+        svg {
+            width: 28px;
+            height: 28px;
+        }
+    }
+
+    b {
+        display: block;
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    p {
+        margin: 6px 0 0;
+        color: $ts-dim;
+        font-size: 14.5px;
+        line-height: 1.45;
+    }
+}

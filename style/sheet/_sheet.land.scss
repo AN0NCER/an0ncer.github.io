@@ -1,0 +1,391 @@
+// Телефон боком (data-view="land"). Положение одно: окно во весь экран (data-land корня):
+// full — шапка строкой, содержимое в две колонки; aside — шапка колонкой слева; side / video — панель справа.
+// Короткие окна — по центру, до 420 px. -ts-dockhead — нижняя панель переехала в шапку.
+
+.tsheet[data-view="land"] {
+    // Отступы от выреза и острова; фон окна идёт до краёв
+    --ts-sl: max(18px, var(--ts-safe-left, 0px));
+    --ts-sr: max(18px, var(--ts-safe-right, 0px));
+
+    .ts-panel {
+        border-radius: 0;
+        padding-top: 0;
+    }
+
+    .ts-grab {
+        display: none;
+    }
+
+    .ts-head {
+        padding-left: var(--ts-sl);
+        padding-right: var(--ts-sr);
+    }
+
+    .ts-body {
+        padding-left: var(--ts-sl);
+        padding-right: var(--ts-sr);
+    }
+
+    .ts-dock {
+        padding-left: var(--ts-sl);
+        padding-right: var(--ts-sr);
+    }
+}
+
+.tsheet.-tall[data-view="land"].-ts-dockhead .ts-body {
+    padding-bottom: max(16px, var(--ts-safe-bottom, 0px));
+}
+
+// Колонки содержимого: на телефоне одна под другой
+.ts-cols {
+    display: block;
+}
+
+.ts-col {
+    min-width: 0;
+}
+
+.tsheet[data-view="land"][data-land="full"] .ts-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 22px;
+    align-items: start;
+}
+
+// Шапка строкой
+.tsheet[data-view="land"] {
+    .ts-head:not(.-cover) {
+        padding-top: 9px;
+    }
+
+    .ts-head.-anime {
+        gap: 12px;
+        padding-bottom: 8px;
+
+        .ts-poster {
+            width: 30px;
+            height: 42px;
+            border-radius: 6px;
+        }
+
+        .ts-idt {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .ts-name {
+            flex: 0 1 auto;
+            min-width: 0;
+            font-size: 16px;
+        }
+
+        .ts-meta {
+            flex: none;
+            margin: 0;
+
+            .ts-tag {
+                display: none;
+            }
+
+            small {
+                font-size: 13px;
+            }
+        }
+
+        .ts-done {
+            width: 40px;
+            height: 40px;
+
+            svg {
+                width: 19px;
+                height: 19px;
+            }
+        }
+    }
+
+    .ts-head.-large .ts-title b {
+        font-size: 21px;
+    }
+
+    .ts-head.-cover {
+        height: 110px;
+
+        .ts-title {
+            left: var(--ts-sl);
+            right: calc(var(--ts-sr) + 50px);
+
+            b {
+                font-size: 21px;
+                margin-top: 4px;
+            }
+        }
+
+        .ts-x {
+            right: var(--ts-sr);
+            top: 12px;
+        }
+    }
+
+    // Поиск рядом с заголовком, чипы — второй строкой
+    .ts-head.-search {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 12px;
+        padding-bottom: 6px;
+
+        .ts-row {
+            display: contents;
+
+            b {
+                flex: none;
+            }
+
+            > .ts-x {
+                order: 3;
+            }
+
+            > .ts-dock {
+                order: 2;
+            }
+        }
+
+        .ts-search {
+            order: 1;
+            flex: 1;
+            margin: 0;
+            height: 38px;
+        }
+
+        .ts-chips {
+            order: 4;
+            flex-basis: 100%;
+            padding: 8px 0 2px;
+        }
+    }
+}
+
+// Панель в шапке: компактно, значками
+.tsheet.-tall .ts-head .ts-dock {
+    position: static;
+    flex: none;
+    display: flex;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: none;
+
+    .ts-cap {
+        padding: 4px;
+        gap: 2px;
+
+        button {
+            height: 38px;
+            min-width: 38px;
+            padding: 0 10px;
+            gap: 0;
+            font-size: 0;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+    }
+
+    .ts-rnd {
+        width: 42px;
+        height: 42px;
+
+        svg {
+            width: 19px;
+            height: 19px;
+        }
+    }
+
+    .ts-pri {
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
+        font-size: 14px;
+    }
+
+    .ts-sec {
+        height: 40px;
+        padding: 0 6px;
+        font-size: 14px;
+    }
+
+    .ts-two {
+        flex: none;
+        width: 240px;
+
+        button {
+            height: 38px;
+            font-size: 14px;
+        }
+    }
+
+    .ts-tabs {
+        width: auto;
+
+        button {
+            height: 36px;
+            padding: 0 12px;
+            font-size: 13px;
+        }
+    }
+
+    .ts-big {
+        flex: none;
+        height: 42px;
+        padding: 0 18px;
+        font-size: 14px;
+
+        small {
+            display: none;
+        }
+    }
+
+    .ts-menu {
+        left: auto;
+        right: var(--ts-sr, 18px);
+        top: calc(100% - 4px);
+        bottom: auto;
+        transform-origin: 100% 0;
+    }
+}
+
+// aside: шапка — колонка слева вместе с панелью, содержимое справа в одну колонку
+.tsheet.-tall[data-view="land"][data-land="aside"] {
+    .ts-panel {
+        display: grid;
+        grid-template-columns: calc(226px + var(--ts-sl)) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .ts-head {
+        grid-row: 1;
+        grid-column: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+        padding: 16px 16px max(16px, var(--ts-safe-bottom, 0px)) var(--ts-sl);
+        border-right: 1px solid $ts-line;
+
+        > .ts-done,
+        > .ts-x {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+        }
+
+        .ts-dock {
+            margin-top: auto;
+            flex-wrap: wrap;
+        }
+    }
+
+    .ts-head.-anime {
+        .ts-poster {
+            width: 76px;
+            height: 108px;
+            border-radius: 10px;
+        }
+
+        .ts-idt {
+            display: block;
+            flex: none;
+            width: 100%;
+        }
+
+        .ts-name {
+            white-space: normal;
+            font-size: 16.5px;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .ts-meta {
+            margin-top: 6px;
+
+            .ts-tag {
+                display: inline-flex;
+                height: 24px;
+                font-size: 12.5px;
+            }
+        }
+    }
+
+    .ts-title {
+        flex: none;
+        width: 100%;
+        padding-right: 44px;
+    }
+
+    .ts-body {
+        grid-row: 1;
+        grid-column: 2;
+        padding-left: 18px;
+    }
+
+    .ts-cols {
+        display: block;
+    }
+}
+
+// side / video: панель справа, страница или видео видны слева
+.tsheet.-tall[data-view="land"]:is([data-land="side"], [data-land="video"]) .ts-panel {
+    left: auto;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: calc(380px + var(--ts-safe-right, 0px));
+    max-width: 100%;
+    height: auto;
+    padding-right: var(--ts-safe-right, 0px);
+    border-radius: 28px 0 0 28px;
+    transform: translate3d(calc((1 - var(--ts-o, 0)) * 105%), 0, 0);
+}
+
+.tsheet.-tall[data-view="land"]:is([data-land="side"], [data-land="video"]) {
+    --ts-sr: 18px;
+
+    .ts-dock {
+        padding-bottom: max(14px, var(--ts-safe-bottom, 0px));
+    }
+}
+
+// Короткие окна — карточка по центру
+.tsheet.-fit[data-view="land"] {
+    .ts-panel {
+        left: calc(50% - min(210px, 50% - 10px));
+        right: auto;
+        width: min(420px, calc(100% - 20px));
+        max-height: calc(100% - 20px);
+        border-radius: 28px;
+    }
+
+    .ts-head,
+    .ts-body,
+    .ts-dock {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .ts-head:not(.-cover) {
+        padding-top: 18px;
+    }
+
+    .ts-dock {
+        padding-bottom: 14px;
+    }
+}

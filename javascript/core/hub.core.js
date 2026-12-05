@@ -847,7 +847,7 @@ const Api = new class {
             return null;
         }
 
-        const { data, shiki, certRequired, loginId } = response.value ?? {};
+        const { data, shiki, shikiUnlinked, certRequired, loginId } = response.value ?? {};
 
         if (!data?.did) return null;
 
@@ -864,6 +864,7 @@ const Api = new class {
             if (confirmed.data) {
                 this.session.access = confirmed.data.data;
                 if (confirmed.data.shiki) OAuth.access = confirmed.data.shiki;
+                else if (confirmed.data.shikiUnlinked) OAuth.events.forget();
                 meta.accept(confirmed.data);
                 return this.session.access;
             }
@@ -882,6 +883,7 @@ const Api = new class {
 
         this.session.access = data;
         if (shiki) OAuth.access = shiki;
+        else if (shikiUnlinked) OAuth.events.forget();
 
         return this.session.access;
     }
