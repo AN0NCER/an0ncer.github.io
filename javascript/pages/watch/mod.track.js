@@ -127,12 +127,31 @@ export const Tracker = new class extends TEvents {
     /** @type {Session | null} */
     #session = null;
 
+    /** @type {TrackState | null} */
+    #previous = null;
+
     /**
      * Состояние просмотра текущей серии
      * @returns {TrackState | null}
      */
     get state() {
         return this.#session?.state ?? null;
+    }
+
+    /**
+     * Состояние серии, которую смотрели перед текущей
+     * @returns {TrackState | null}
+     */
+    get previous() {
+        return this.#previous;
+    }
+
+    /** @param {number} episode */
+    #select(episode) {
+        if (this.#session?.episode === episode) return;
+
+        this.#previous = this.#session?.state ?? null;
+        this.#session = new Session(episode);
     }
 
     /**
@@ -148,9 +167,7 @@ export const Tracker = new class extends TEvents {
 
         if (!Number.isFinite(position) || !(duration > 0)) return;
 
-        if (this.#session?.episode !== episode) {
-            this.#session = new Session(episode);
-        }
+        this.#select(episode);
 
         const session = this.#session;
         const { started, done, ended } = session.tick(position, duration);
@@ -170,9 +187,7 @@ export const Tracker = new class extends TEvents {
         position = Number(position);
         if (!(position > 0)) return;
 
-        if (this.#session?.episode !== episode) {
-            this.#session = new Session(episode);
-        }
+        this.#select(episode);
 
         this.#session.seed(position);
     }

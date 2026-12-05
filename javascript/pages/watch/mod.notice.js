@@ -92,7 +92,7 @@ const N = {
         actions: [{ label: 'Отменить', quiet: true, run: h.undo }]
     }),
     episode: (ep, was, h) => ({
-        tone: 'ok', icon: 'check', title: `Серия ${ep} отмечена`, info: `Было ${was}, стало ${ep}`, timeout: TIMEOUT.UNDO,
+        tone: 'ok', icon: 'check', title: ep - was > 1 ? `Серии ${was + 1}–${ep} отмечены` : `Серия ${ep} отмечена`, info: `Было ${was}, стало ${ep}`, timeout: TIMEOUT.UNDO,
         actions: [{ label: 'Отменить', quiet: true, run: h.undo }]
     }),
     completed: (total, h) => ({
@@ -172,7 +172,18 @@ function finish(ep, was, title, info) {
 }
 
 /**
- * Серия идёт следующей по списку: отмечает и даёт отменить
+ * Предыдущая серия дошла до конца без отметки, сразу за ней идёт ep,
+ * а в списке — позапрошлая: предыдущая отмечается вместе с ep
+ * @param {number} ep
+ * @param {{episodes:number}} rate
+ */
+function chained(ep, rate) {
+    const prev = Tracker.previous;
+    return rate.episodes === ep - 2 && prev?.episode === ep - 1 && prev.started && prev.ended && !prev.done;
+}
+
+/**
+ * Серия идёт следующей по списку (или за незасчитанной, см. chained): отмечает и даёт отменить
  * @param {number} ep
  * @param {{episodes:number, status:string}} was
  */
@@ -213,7 +224,7 @@ function sync(state) {
     const ep = state.episode;
     if (rate.status === 'completed' || ep <= rate.episodes) return;
 
-    if (ep === rate.episodes + 1) return mark(ep, rate);
+    if (ep === rate.episodes + 1 || chained(ep, rate)) return mark(ep, rate);
 
     // Без плашек спросить нечем — в список уходит текущая серия
     if (!asks()) return URate.setEpisode(ep, statusFor(ep));
@@ -246,7 +257,7 @@ async function onStarted(state) {
         }));
     }
 
-    const gap = ep > rate.episodes + 1;
+    const gap = ep > rate.episodes + 1 && !chained(ep, rate);
 
     if (['planned', 'on_hold', 'dropped'].includes(rate.status)) {
         const was = rate.status;
