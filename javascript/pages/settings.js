@@ -140,6 +140,114 @@ const setup = [
         ]
     },
     {
+        name: 'Окна',
+        params: [
+            {
+                click: WindowSelector,
+                mode: 'single',
+                param: 'winstart',
+                type: 'btn.tip',
+                title: 'Начальная высота',
+                description: 'На какой высоте открывается длинное окно. Короткие окна всегда открываются по содержимому.',
+                variation: [
+                    { key: '120', val: '120 px от верха' },
+                    { key: 'half', val: 'Половина экрана' },
+                    { key: 'full', val: 'Во весь экран' }
+                ]
+            },
+            {
+                click: WindowSelector,
+                mode: 'single',
+                param: 'wintop',
+                type: 'btn.tip',
+                title: 'У верха',
+                description: 'Во весь экран — окно доходит до края, шапка опускается под строку с часами. Под строкой — окно останавливается ниже часов.',
+                variation: [
+                    { key: 'full', val: 'Во весь экран' },
+                    { key: 'under', val: 'Под строкой' }
+                ]
+            },
+            {
+                click: WindowSelector,
+                mode: 'multiple',
+                param: 'winfx',
+                type: 'btn.tip',
+                title: 'Эффекты',
+                description: 'Затемнение, страница позади, скругление, тень и размытие. Каждый можно выключить отдельно.',
+                variation: [
+                    { key: 'fadeClose', val: 'Затемнение тает при закрытии' },
+                    { key: 'dimUp', val: 'Затемнение густеет при подъёме' },
+                    { key: 'pageBack', val: 'Страница уходит назад' },
+                    { key: 'radius', val: 'Плавное скругление у верха' },
+                    { key: 'grabHide', val: 'Полоска пропадает у верха' },
+                    { key: 'shadow', val: 'Тень окна' },
+                    { key: 'blur', val: 'Размытие за окном' }
+                ]
+            },
+            {
+                param: 'winlite',
+                type: 'checkbox.tip',
+                title: 'Облегчённые окна',
+                description: 'Для слабых устройств и режима энергосбережения: без размытия, тени и «страница уходит назад», скругление без анимации, простая прокрутка, короткие анимации.'
+            },
+            {
+                param: 'winswipe',
+                type: 'checkbox.tip',
+                title: 'Закрывать смахиванием',
+                description: 'Выключите, если окна закрываются случайно. Останутся галочка, крестик и кнопки внизу.'
+            },
+            {
+                param: 'wintapout',
+                type: 'checkbox.tip',
+                title: 'Закрывать нажатием мимо',
+                description: 'Нажатие на затемнённую страницу закрывает окно. Если выключить, окно только вздрогнет.'
+            },
+            {
+                param: 'winhaptic',
+                type: 'checkbox.tip',
+                title: 'Отклик при защёлкивании',
+                description: 'Короткая вибрация, когда отпускаете окно и оно встаёт на место. Работает на Android и на iPhone с iOS 18 и новее.'
+            }
+        ]
+    },
+    {
+        name: 'Окна на компьютере и планшете',
+        params: [
+            {
+                click: WindowSelector,
+                mode: 'single',
+                param: 'winwide',
+                type: 'btn.tip',
+                title: 'Широкий экран',
+                description: 'Авто — на компьютере и планшете окна открываются сбоку или по центру. Выключено — везде лист снизу, как на телефоне: удобно для iPad mini и небольших экранов.',
+                variation: [
+                    { key: 'auto', val: 'Авто' },
+                    { key: 'off', val: 'Как на телефоне' }
+                ]
+            },
+            {
+                click: WindowSelector,
+                mode: 'single',
+                param: 'windesk',
+                type: 'btn.tip',
+                title: 'Вид окон',
+                description: 'Как окна выглядят на компьютере и планшете.',
+                variation: [
+                    { key: 'side', val: 'Панель справа' },
+                    { key: 'dialog', val: 'Диалог по центру' }
+                ],
+                dependsOn: { param: 'winwide', value: 'auto' }
+            },
+            {
+                param: 'winshift',
+                type: 'checkbox.tip',
+                title: 'Сдвигать страницу',
+                description: 'Панель справа сдвигает страницу, и плеер остаётся виден. Если выключить, панель ляжет поверх с затемнением. Работает при ширине экрана от 900 px.',
+                dependsOn: { param: 'windesk', value: 'side' }
+            }
+        ]
+    },
+    {
         name: 'Аниме',
         params: [
             {
