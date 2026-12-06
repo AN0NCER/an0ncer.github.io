@@ -54,6 +54,11 @@ const $LOADING_THEME = (ctx) => {
         c.beginPath(); path(); c.fillStyle = fill; c.fill();
         c.strokeStyle = stroke; c.lineWidth = width; c.lineJoin = 'round'; c.lineCap = 'round'; c.stroke();
     }
+    // ctx.roundRect есть не во всех браузерах (iOS 15)
+    const rrect = (x, y, w, h, r) => {
+        c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+    };
     const strokes = (lines, color, width) => {
         c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round'; c.lineJoin = 'round';
         for (const l of lines) { c.beginPath(); l.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); }
@@ -114,8 +119,8 @@ const $LOADING_THEME = (ctx) => {
     // шарф в красную полоску с бубенцом
     function scarf(flap) {
         c.save(); c.translate(62, 170); c.rotate(0.25 - flap);
-        outlined(() => c.roundRect(-22, 0, 22, 36, 5), RED);
-        c.beginPath(); c.roundRect(-22, 0, 22, 36, 5); c.clip(); c.fillStyle = FUR; c.fillRect(-22, 8, 22, 7); c.fillRect(-22, 23, 22, 7); c.restore();
+        outlined(() => rrect(-22, 0, 22, 36, 5), RED);
+        c.beginPath(); rrect(-22, 0, 22, 36, 5); c.clip(); c.fillStyle = FUR; c.fillRect(-22, 8, 22, 7); c.fillRect(-22, 23, 22, 7); c.restore();
         const band = () => { c.moveTo(52, 150); c.quadraticCurveTo(CX, 170, 148, 150); c.lineTo(152, 170); c.quadraticCurveTo(CX, 192, 48, 170); c.closePath(); };
         c.save(); c.beginPath(); band(); c.fillStyle = RED; c.fill(); c.clip();
         c.fillStyle = FUR;
@@ -246,11 +251,11 @@ const $LOADING_THEME = (ctx) => {
         const [off, sy] = drop(g, now), { w, h } = g, lid = h * .24;
         if (!off) { c.fillStyle = 'rgba(30,60,100,.2)'; c.beginPath(); c.ellipse(g.x, g.b, w * .58, 5, 0, 0, Math.PI * 2); c.fill(); }
         c.save(); c.translate(g.x, g.b + off); c.scale(1 + (1 - sy) * .6, sy);
-        outlined(() => c.roundRect(-w / 2, -h, w, h, 3), g.col, 2, BOX_OUT);
+        outlined(() => rrect(-w / 2, -h, w, h, 3), g.col, 2, BOX_OUT);
         if (g.dots) { c.fillStyle = 'rgba(255,255,255,.3)'; for (let y = -h + lid + 8; y < -4; y += 11) for (let x = -w / 2 + 7 + ((y / 11 | 0) % 2 ? 5 : 0); x < w / 2 - 4; x += 11) { c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); } }
         c.fillStyle = 'rgba(0,0,0,.13)'; c.fillRect(w / 2 - w * .2, -h + lid, w * .2 - 1, h - lid - 1);
         c.fillStyle = g.rib; c.fillRect(-w * .09, -h + 1, w * .18, h - 2);
-        outlined(() => c.roundRect(-w / 2 - 3, -h - 2, w + 6, lid + 2, 3), g.col, 2, BOX_OUT);
+        outlined(() => rrect(-w / 2 - 3, -h - 2, w + 6, lid + 2, 3), g.col, 2, BOX_OUT);
         c.fillStyle = g.rib; c.fillRect(-w * .09, -h - 1, w * .18, lid);
         const bow = g.bow || g.rib;
         for (const s of [-1, 1]) outlined(() => c.ellipse(s * w * .15, -h - 7, w * .15, 5.5, s * .45, 0, Math.PI * 2), bow, 1.6, BOX_OUT);
