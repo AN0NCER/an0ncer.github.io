@@ -177,7 +177,20 @@ const $LOADING = (() => {
     // Сезонная заставка (отдельный скрипт перед этим) задаёт $LOADING_THEME и заменяет орбиты.
     // hold — сколько мс сцена загрузки идёт хотя бы, даже если данные уже пришли;
     // full — заставка играет целиком при любом заходе, пропускается только нажатием
-    const theme = typeof $LOADING_THEME === 'function' ? $LOADING_THEME({ host, box, back, reduce }) : quiet;
+    // Тема, упавшая с ошибкой, заменяется орбитами: иначе не определится $LOADING и страница не откроется
+    let theme = quiet, inst;
+    const use = (next) => {
+        theme = next;
+        inst = next.mount();
+        inst.frame(r);
+    };
+    const fallback = (e) => {
+        if (theme === quiet) throw e;
+        console.error(e);
+        box.textContent = '';
+        back.style.opacity = '';
+        use(quiet);
+    };
 
     // ---------- ход загрузки и пропуск ----------
     // mode: load → wait (ждём, пока дуги замкнутся) → exit → done; fade и custom — выход без анимации заставки
@@ -237,8 +250,11 @@ const $LOADING = (() => {
     }
 
     tokens();
-    const inst = theme.mount();
-    inst.frame(r);
+    try {
+        use(typeof $LOADING_THEME === 'function' ? $LOADING_THEME({ host, box, back, reduce }) : quiet);
+    } catch (e) {
+        fallback(e);
+    }
 
     const tick = (now) => {
         if (r.mode === 'done') return;
@@ -260,7 +276,11 @@ const $LOADING = (() => {
         }
         else if ((r.mode === 'load' && !r.armed || r.mode === 'wait') && r.t > HINT) say('Нажмите, чтобы пропустить анимацию');
         if (r.mode === 'exit' && r.out >= theme.exit.open) open(r.speed > 1);
-        inst.frame(r);
+        try {
+            inst.frame(r);
+        } catch (e) {
+            fallback(e);
+        }
         const n = Math.round(r.p * 100);
         if (n !== shown) host.setAttribute('aria-valuenow', shown = n);
         if (r.mode === 'exit' && r.out >= theme.exit.duration) return done();

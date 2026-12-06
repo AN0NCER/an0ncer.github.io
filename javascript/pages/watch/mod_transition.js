@@ -17,14 +17,20 @@ function revisit() {
     }
 }
 
-// Скрипт заставки не загрузился — страница открывается без неё
-const Loading = typeof $LOADING !== 'undefined' ? $LOADING : {
-    step() { },
-    async finish() {
-        document.body.classList.remove('loading');
-        document.querySelector('.page-loading').style.display = 'none';
-    },
-};
+// Скрипт заставки не загрузился или упал — страница открывается без неё.
+// Упавший `const $LOADING` недоступен даже для typeof, поэтому обращение в try
+const Loading = (() => {
+    try {
+        if (typeof $LOADING !== 'undefined' && $LOADING) return $LOADING;
+    } catch { }
+    return {
+        step() { },
+        async finish() {
+            document.body.classList.remove('loading');
+            document.querySelector('.page-loading').style.display = 'none';
+        },
+    };
+})();
 
 class progress {
     #steps = 1

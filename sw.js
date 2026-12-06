@@ -1,5 +1,5 @@
 const version = /*@asm:version*/'3.4.4'/*@asm*/;
-const hash = /*@asm:hash*/"3de8b"/*@asm*/;
+const hash = /*@asm:hash*/"06476"/*@asm*/;
 
 const cacheName = `pwa-tunime-${hash}-v${version}`;
 const cachePrefix = 'pwa-tunime-';
@@ -237,8 +237,8 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/user/mod.stats.js", hash: "bdbd82df", size: 1309 },
     { path: "/javascript/pages/user/util.event.js", hash: "0e45b5a0", size: 3944 },
     // Директория: /javascript/pages/watch
-    { path: "/javascript/pages/watch/io.loading.js", hash: "ddb82b49", size: 17755 },
-    { path: "/javascript/pages/watch/io.loading.xmas.js", hash: "495c274b", size: 41017 },
+    { path: "/javascript/pages/watch/io.loading.js", hash: "b4c65155", size: 18333 },
+    { path: "/javascript/pages/watch/io.loading.xmas.js", hash: "94bbd0a8", size: 41295 },
     { path: "/javascript/pages/watch/mod.chronology.js", hash: "3f3c68b8", size: 8309 },
     { path: "/javascript/pages/watch/mod.cid.js", hash: "83620826", size: 7169 },
     { path: "/javascript/pages/watch/mod.collection.js", hash: "950c9a31", size: 1280 },
@@ -260,9 +260,9 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/watch/mod.watchlog.js", hash: "0631f4d3", size: 17722 },
     { path: "/javascript/pages/watch/mod_download.js", hash: "310b340e", size: 22904 },
     { path: "/javascript/pages/watch/mod_history.js", hash: "ee79d0cf", size: 4765 },
-    { path: "/javascript/pages/watch/mod_player.js", hash: "f360ea63", size: 25139 },
+    { path: "/javascript/pages/watch/mod_player.js", hash: "6255e4f2", size: 25145 },
     { path: "/javascript/pages/watch/mod_private.js", hash: "58bbf302", size: 313 },
-    { path: "/javascript/pages/watch/mod_transition.js", hash: "7125d3bc", size: 5979 },
+    { path: "/javascript/pages/watch/mod_transition.js", hash: "e81bb648", size: 6228 },
     { path: "/javascript/pages/watch/mod_ui.js", hash: "c603e09c", size: 16011 },
     { path: "/javascript/pages/watch/mod_wscore.js", hash: "31ae7149", size: 34857 },
     { path: "/javascript/pages/watch/room.guest.client.js", hash: "89ff47ec", size: 13010 },

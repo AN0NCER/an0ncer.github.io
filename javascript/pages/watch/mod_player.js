@@ -560,7 +560,7 @@ class Player {
                 // Плеер не появится — заглушка в iframe показывает причину
                 if (response.failed) this.#Stub('error');
                 else if (!response.results?.length) this.#Stub('empty');
-                this.#buildIndexes(response.results);
+                this.#buildIndexes(response.results ?? []);
                 this.CTranslation.Init(this.results, kodik_dub);
                 this.inited = true;
                 this.#Dispatch('inited', { results: this.results, resultsVoice: this.resultsVoice });
