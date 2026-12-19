@@ -93,6 +93,8 @@ export class TSheet {
         this.safe = { top: 0, right: 0, bottom: 0, left: 0 };
         /** @type {Record<TSheetState, number>} */
         this.points = { closed: 0, mid: 0, full: 0 };
+        /** Верх окна во весь экран. У fit points.full ниже, если окно короче экрана */
+        this.top = 0;
         /** Кнопка, от которой открыли окно: на ПК на неё возвращается фокус. Сбрасывается после закрытия.
          * @type {HTMLElement | null} */
         this.anchor = null;
@@ -400,6 +402,7 @@ export class TSheet {
         }
 
         const fit = this.opts.size === 'fit';
+        this.top = full;
         this.points = { closed: H, mid, full: fit ? mid : full };
 
         const s = this.root.style;

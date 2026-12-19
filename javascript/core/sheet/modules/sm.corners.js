@@ -16,7 +16,7 @@ const RANGE = 80;
 /**
  * Скругление для положения окна.
  * @param {number} y
- * @param {number} full верх полного положения
+ * @param {number} full верх окна во весь экран (TSheet.top)
  * @param {{ smooth: boolean, under: boolean }} o
  */
 export function radiusAt(y, full, { smooth, under }) {
@@ -67,7 +67,8 @@ export class Corners extends Module {
 
         const under = win.cfg.top === 'under';
         const smooth = win.cfg.fx.has('radius') && !win.cfg.lite;
-        const r = Math.round(radiusAt(y, win.points.full, { smooth, under }) * 10) / 10;
+        // От верха экрана, а не от points.full: короткое окно (fit) там стоит и должно быть скруглено
+        const r = Math.round(radiusAt(y, win.top, { smooth, under }) * 10) / 10;
         const pad = Math.round(Math.min(win.safe.top, Math.max(0, win.safe.top - y)));
 
         if (r !== this.#r) {
