@@ -362,12 +362,6 @@ const setup = [
                 description: 'Добавляет кнопку меню для удобного управления списком эпизодов, если их больше 40.'
             },
             {
-                param: 'dubanime',
-                type: 'checkbox.tip',
-                title: 'Озвучки по франшизам',
-                description: `Позволяет сохранять избранные озвучки отдельно для каждой франшизы аниме.`
-            },
-            {
                 param: 'dubbranches',
                 type: 'checkbox.tip',
                 title: 'Ветки озвучек',

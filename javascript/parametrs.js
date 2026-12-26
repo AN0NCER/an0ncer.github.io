@@ -17,7 +17,6 @@ const $PARAMETERS = {
         collectioninanime: true,
     },
     watch: {
-        dubanime: false,
         dubbranches: true,
         episrevers: 'left',
         epismenu: true,
