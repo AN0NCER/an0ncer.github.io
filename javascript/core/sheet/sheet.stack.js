@@ -72,6 +72,11 @@ export function top() {
     return stack[stack.length - 1] || null;
 }
 
+/** Поставить поверх открытых окон, не добавляя в стопку @param {import('./sheet.core.js').TSheet} win */
+export function lift(win) {
+    win.root.style.zIndex = String(BASE_Z + stack.length * 2);
+}
+
 /** @param {import('./sheet.core.js').TSheet} win */
 export function push(win) {
     remove(win, false);

@@ -14,7 +14,7 @@ let seq = 0;
 let ignore = 0;
 /** Окна ждут, пока пройдут свои history.back(), чтобы pushState не попал перед ними
  * @type {Function[]} */
-let waiting = [];
+const waiting = [];
 
 function current() {
     return history.state && typeof history.state === 'object' ? history.state[KEY] : undefined;
@@ -23,12 +23,8 @@ function current() {
 function onPop() {
     if (ignore > 0) {
         ignore--;
-        if (ignore === 0) {
-            const run = waiting;
-            waiting = [];
-            run.forEach(fn => fn());
-            if (entries.length === 0) listen(false);
-        }
+        while (ignore === 0 && waiting.length) waiting.shift()();
+        if (ignore === 0 && entries.length === 0) listen(false);
         return;
     }
 
@@ -93,11 +89,16 @@ export class History extends Module {
         if (entries.length === 0 && ignore === 0) listen(false);
 
         // Своя запись — текущая: убрать её из истории. Иначе (адрес меняли поверх) оставить как есть
-        if (current() === token) {
+        const back = () => {
+            if (current() !== token) return;
             if (entries.length === 0) listen(true);
             ignore++;
             history.back();
-        }
+        };
+
+        // Вместе с этим закрыли окно сверху: его запись ещё убирается
+        if (ignore > 0) waiting.push(back);
+        else back();
     }
 }
 
