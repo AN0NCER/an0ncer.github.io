@@ -170,7 +170,7 @@ export const ASynch = new class extends TEvents {
      * Запоминает выбранные серию и озвучку
      * @param {number} episode - Номер эпизода
      * @param {number} dubId - ID озвучки
-     * @param {{ep:number, pos:number, dur?:number}} [at] - секунда, если известна без плеера
+     * @param {{ep:number, pos:number, dur?:number} | null} [at] - секунда, если известна без плеера; null — неизвестна, в журнал не уходит
      */
     save(episode, dubId, at) {
         // Открыт момент из заметки: место остановки остаётся прежним
@@ -186,9 +186,21 @@ export const ASynch = new class extends TEvents {
         this.difference = DBAnime.get('anime', 'ldata');
         DBAnime.set('anime', 'ldata', data);
 
-        WatchLog.position({ select: true, at });
+        if (at !== null) WatchLog.position({ select: true, at });
         if (this.#byNote) this.#toNote(data);
         this.trigger('update', data);
+    }
+
+    /**
+     * Просмотр начался, а серию и озвучку никто не выбирал: запоминает их на устройстве
+     * @param {number} episode
+     * @param {number} dubId
+     */
+    begin(episode, dubId) {
+        if (Private.INCOGNITO || Detour.active || !dubId || DBAnime.get('anime', 'ldata')) return;
+
+        this.difference = { kodik_episode: episode, kodik_dub: dubId, date_update: new Date() };
+        DBAnime.set('anime', 'ldata', this.difference);
     }
 
     /** Забывает, на чём остановились на этом устройстве */

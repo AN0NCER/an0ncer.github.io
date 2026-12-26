@@ -4,6 +4,7 @@ import { DBAnime } from "./mod.db.js";
 import { Detour } from "./mod.detour.js";
 import { tAnime } from "./mod.resource.js";
 import { Tracker } from "./mod.track.js";
+import { Trial } from "./mod.trial.js";
 import { URate } from "./mod.urate.js";
 import { Private } from "./mod_private.js";
 import { TEvents } from "./utils/util.event.js";
@@ -385,6 +386,12 @@ export const WatchLog = {
         ]);
     },
 
+    /** Аниме уже начали на любом устройстве. Журнал не загружен — неизвестно, считаем, что начали */
+    begun() {
+        if (this.journal) return !!this.journal.last;
+        return URate.isLogged && !$PARAMETERS.anime.syncnote;
+    },
+
     /**
      * Журнал обновился или изменилась очередь отправки
      * @param {() => void} callback
@@ -414,7 +421,7 @@ export const WatchLog = {
      *  at — серия и секунда, известные без плеера: возврат к прежнему месту
      */
     position({ select = false, force = false, at } = {}) {
-        if (!URate.isLogged || Private.INCOGNITO || Detour.active) return;
+        if (!URate.isLogged || Private.INCOGNITO || Detour.active || Trial.active) return;
 
         if (at) {
             this.sent = { ep: at.ep, at: Date.now() };
@@ -442,20 +449,40 @@ export const WatchLog = {
         });
     },
 
+    /**
+     * Серию начали смотреть
+     * @param {TrackState} state
+     */
+    start(state) {
+        this.sent = { ep: state.episode, at: Date.now() };
+
+        send('start', state.episode, {
+            pos: Math.floor(state.position),
+            dur: seconds(state.duration),
+            fresh: this.fresh()
+        });
+    },
+
+    /**
+     * Место этой серии, если на странице её ещё не включали: выбор озвучки не должен обнулить секунду
+     * @param {number} ep
+     * @returns {{ep:number, pos:number, dur?:number} | null | undefined} undefined — секунду знает плеер, null — неизвестна
+     */
+    place(ep) {
+        const state = Tracker.state;
+        const last = this.journal?.last;
+
+        if (state?.episode === ep && state.watched > 0) return undefined;
+        if (!this.journal) return null;
+        return last?.ep === ep && !last.done && last.pos > 0 ? { ep, pos: last.pos, dur: last.dur } : undefined;
+    },
+
     init() {
         Outbox.flush();
 
         // Серия из момента заметки не двигает место остановки и не идёт в счётчики
         Tracker.on('started', (state) => {
-            if (Detour.active) return;
-
-            this.sent = { ep: state.episode, at: Date.now() };
-
-            send('start', state.episode, {
-                pos: Math.floor(state.position),
-                dur: seconds(state.duration),
-                fresh: this.fresh()
-            });
+            if (!Detour.active && !Trial.active) this.start(state);
         });
 
         Tracker.on('watched', (state) => {

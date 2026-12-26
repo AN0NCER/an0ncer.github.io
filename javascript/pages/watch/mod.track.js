@@ -6,6 +6,8 @@ const BUCKET = 10;
 const START_AFTER = 60;
 /** Для коротких серий: доля длины вместо START_AFTER */
 const START_SHARE = 0.25;
+/** На пробе первой серии: секунд подряд, без перемотки и смены озвучки */
+const TRIAL_AFTER = 180;
 /** Доля позиции, с которой серия может быть засчитана */
 const END_ZONE = 0.85;
 /** Минимальная показанная доля серии */
@@ -44,6 +46,8 @@ class Session {
         this.position = 0;
         this.duration = 0;
         this.watched = 0;
+        /** Секунд просмотра с последней перемотки */
+        this.streak = 0;
         this.started = false;
         this.done = false;
         this.ended = false;
@@ -81,9 +85,10 @@ class Session {
     /**
      * @param {number} position - текущая секунда серии
      * @param {number} duration - длина серии
+     * @param {boolean} trial - серию пробуют, см. mod.trial.js
      * @returns {{started:boolean, done:boolean, ended:boolean}} что сработало на этом тике
      */
-    tick(position, duration) {
+    tick(position, duration, trial) {
         const fired = { started: false, done: false, ended: false };
         const now = performance.now();
         const last = this.#last;
@@ -101,18 +106,26 @@ class Session {
         const step = position - last.position;
         const real = (now - last.at) / 1000;
 
+        // Перемотка; после смены озвучки серия идёт с начала — тоже она
+        if (step < -1 || step > MAX_STEP) this.streak = 0;
+
         // Перемотка, пауза или простой вкладки
         if (step < 0 || step > MAX_STEP || real > MAX_STEP) return fired;
 
         this.watched += real;
+        this.streak += real;
         this.#buckets.add(Math.floor(position / BUCKET));
-
-        if (!this.started && this.watched >= Math.min(START_AFTER, duration * START_SHARE)) {
-            this.started = fired.started = true;
-        }
 
         if (!this.done && position >= duration * END_ZONE && this.covered >= MIN_COVER) {
             this.done = fired.done = true;
+        }
+
+        const seen = trial ? this.streak : this.watched;
+        const after = Math.min(trial ? TRIAL_AFTER : START_AFTER, duration * START_SHARE);
+
+        // Досмотрели с перемотками — это тоже просмотр
+        if (!this.started && (seen >= after || (trial && fired.done))) {
+            this.started = fired.started = true;
         }
 
         if (!this.ended && position >= duration - END_TAIL) {
@@ -160,8 +173,9 @@ export const Tracker = new class extends TEvents {
      * @param {number} episode - выбранная серия
      * @param {number} position - текущая секунда серии
      * @param {number} duration - длина серии
+     * @param {boolean} [trial] - серию пробуют, см. mod.trial.js
      */
-    tick(episode, position, duration) {
+    tick(episode, position, duration, trial = false) {
         position = Number(position);
         duration = Number(duration);
 
@@ -170,7 +184,7 @@ export const Tracker = new class extends TEvents {
         this.#select(episode);
 
         const session = this.#session;
-        const { started, done, ended } = session.tick(position, duration);
+        const { started, done, ended } = session.tick(position, duration, trial);
 
         if (started) this.trigger('started', session.state);
         if (done) this.trigger('watched', session.state);

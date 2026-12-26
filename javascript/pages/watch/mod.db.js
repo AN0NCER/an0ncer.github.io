@@ -92,7 +92,8 @@ export const DBAnime = new class {
     set(provider, key, val) {
         if (key !== undefined && key !== null) {
             // Обновляем одно поле внутри провайдера
-            const data = { ...this.#cache.get(provider) }; // не мутируем кеш напрямую
+            // Остальные поля — из хранилища: их мог записать другой модуль или вкладка
+            const data = { ...(this.#providers.get(provider)?.read(this.id) ?? this.#cache.get(provider)) };
             data[key] = val;
             this.#cache.set(provider, data);
         } else {
