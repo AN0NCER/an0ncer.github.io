@@ -372,12 +372,14 @@ const showPlayer = () => {
 
 /**
  * Переключает плеер на озвучку из заметки
+ * @param {number} id
+ * @param {boolean} [chosen] - нажали на саму озвучку, а не на момент с ней
  * @returns {boolean} озвучка сменилась
  */
-function selectDub(id) {
+function selectDub(id, chosen = false) {
     if (!id || !Player.resultsVoice?.has(id) || Number(Player.CTranslation.id) === id) return false;
 
-    Player.CTranslation.Select({ id, user_handler: true });
+    Player.CTranslation.Select({ id, user_handler: true, chosen });
     return true;
 }
 
@@ -421,7 +423,7 @@ function openRef(chip) {
 
     if (kind === 'anime') location.href = `watch.html?id=${id}`;
     else if (kind === 'studio') location.href = `search.html?s=${id}`;
-    else if (Player.isOwner && selectDub(id)) showPlayer();
+    else if (Player.isOwner && selectDub(id, true)) showPlayer();
 }
 
 /** Нажатие на метку в готовой заметке */

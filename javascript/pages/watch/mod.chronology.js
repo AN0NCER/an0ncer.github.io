@@ -2,6 +2,7 @@ import tmpl from "../../library/tmpl.lib.js";
 import { Kodik } from "../../modules/api.kodik.js";
 import { getTitles } from "../../modules/dubs/api.dubs.js";
 import { $ID, $MOD, Player } from "../watch.js";
+import { franDub, onFranDub, startedParts } from "./mod.dub/mod.frandub.js";
 
 let inited = false;
 /**@type {Map<string, tmpl>} */
@@ -16,6 +17,10 @@ const allShow = false;
 
 /** @type {[] | [number]} Последовательность просмотра */
 export let watchSequence = [];
+
+const franchise = Promise.withResolvers();
+/** Части франшизы, которые видны в блоке (по типу и без скрытых системой), — для окна «Озвучки» */
+export const $FRANCHISE = franchise.promise;
 
 export const ChronologyBlock = new class {
     constructor() {
@@ -97,6 +102,9 @@ export async function tChronology(data) {
 
     listVoiceAnimeAvailble.delete($ID);
 
+    franchise.resolve(data.filter(({ id, kind }) =>
+        id === $ID || (chrType.includes(getLangKind(kind)) && !ChronologyBlock.blockList.has(id))));
+
     if (listChronology.size > 0) {
         $(`.list-franchise`).show();
         $(`.franchise-title`).show();
@@ -108,6 +116,7 @@ export async function tChronology(data) {
 
 export async function tChronologyVoice() {
     tUpdate()
+    onFranDub(() => updateDubUi(Player.CTranslation.id));
     Player.CTranslation.on("selected", () => {
         $('.container-l').show();
         $(`.icon-info > .voice`).addClass('none');
@@ -220,17 +229,23 @@ async function checkByKodik(ids, dubID) {
 function updateDubUi(dubID) {
     const className = '-availble';
 
-    listChronology.forEach((tpl, id) => {
-        const dub = tpl.el.querySelector('.--dub-status');
-        if (listVoiceAnimeAvailble.get(id)?.get(dubID))
-            dub.classList.add(className);
-        else
-            dub.classList.remove(className)
-    });
+    // Озвучка выбрана для всех частей: на карточке — та, что включится
+    const set = franDub($ID);
+    const started = set ? startedParts([...listChronology.keys()]) : null;
 
-    listChronology.get($ID)?.
-        el.querySelector('.--dub-status').
-        classList.add(className);
+    listChronology.forEach((tpl, id) => {
+        const cur = id === $ID;
+        const known = !!set && !cur && !started.has(id) && id in set.parts;
+        const part = known ? set.parts[id] : null;
+
+        tpl.el.querySelector('.--dub-status').classList
+            .toggle(className, cur || (known ? !!part : !!listVoiceAnimeAvailble.get(id)?.get(dubID)));
+
+        const name = tpl.el.querySelector('.--a-dub');
+        name.textContent = set && cur ? Player.CTranslation.name ?? '' : known ? part?.[1] ?? 'Озвучки нет' : '';
+        name.classList.toggle('-other', !!part && part[0] !== set.studio);
+        name.classList.toggle('-none', known && !part);
+    });
 }
 
 function hideLoad() {

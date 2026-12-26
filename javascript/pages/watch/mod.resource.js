@@ -307,8 +307,6 @@ async function Similiar(id) {
 }
 
 function Chronology(data) {
-    // const { dubanime } = $PARAMETERS.watch;
-
     if (!data || data.length == 0) return;
 
     tChronology(data);

@@ -1,0 +1,530 @@
+// Окно «Проблема с озвучкой» (TSheet, data-sheet="dub-report").
+// Каркас и нижняя панель — style/sheet/, аватар студии (.ds-av) — win.dub.scss.
+
+@import "../sheet/sheet.vars";
+
+// Сброс кнопок содержимого слабее любых классов
+:where(.rp-sheet .ts-body) button {
+    @include ts-btn;
+    box-sizing: border-box;
+}
+
+.rp-sheet {
+    .rp-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px 12px;
+    }
+
+    .rp-idt {
+        flex: 1;
+        min-width: 0;
+
+        b,
+        span {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        b {
+            font-size: 18px;
+            line-height: 1.2;
+        }
+
+        span {
+            margin-top: 2px;
+            font-size: 13px;
+            color: $ts-dim;
+        }
+    }
+
+    .rp-form {
+        padding: 16px 16px 12px;
+    }
+
+    // ─── Разделы ─────────────────────────────────────────────
+
+    .rp-sec + .rp-sec {
+        margin-top: 20px;
+    }
+
+    .rp-sh {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 0 2px 8px;
+
+        b {
+            font-size: 15px;
+        }
+
+        small {
+            font-size: 12.5px;
+            color: $ts-faint;
+        }
+
+        button {
+            margin: -8px -2px -8px auto;
+            padding: 8px 2px;
+            font-size: 13px;
+            font-weight: 700;
+            color: $ts-ink;
+        }
+    }
+
+    .rp-note {
+        margin: 8px 2px 0;
+        font-size: 12.5px;
+        line-height: 1.35;
+        color: $ts-faint;
+
+        i {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            margin-right: 6px;
+            border-radius: 50%;
+            background: $ts-green;
+            vertical-align: middle;
+        }
+    }
+
+    .rp-many {
+        margin-top: 0;
+    }
+
+    // Серии; -now — в плеере, -row — их много: одна строка с прокруткой
+    .rp-eps {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+        gap: 6px;
+
+        button {
+            position: relative;
+            height: 44px;
+            border-radius: 12px;
+            background: $ts-surface;
+            font-size: 15px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: $ts-dim;
+
+            &[aria-pressed="true"] {
+                background: $ts-accent;
+                color: #fff;
+            }
+        }
+
+        .-now::after {
+            content: '';
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: $ts-green;
+        }
+
+        &.-row {
+            position: relative;
+            display: flex;
+            margin: 0 -16px;
+            // Место под рамку фокуса: прокрутка её обрезает
+            padding: 4px 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+
+            button {
+                flex: none;
+                min-width: 48px;
+                padding: 0 8px;
+            }
+        }
+    }
+
+    .rp-types {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+
+        button {
+            min-height: 58px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: $ts-surface;
+            text-align: left;
+
+            &[aria-pressed="true"] {
+                background: $ts-soft;
+                box-shadow: inset 0 0 0 2px $ts-accent;
+            }
+
+            // Без пары — во всю ширину
+            &:last-child:nth-child(odd) {
+                grid-column: span 2;
+                min-height: 48px;
+            }
+        }
+
+        b,
+        small {
+            display: block;
+        }
+
+        b {
+            font-size: 14px;
+            line-height: 1.2;
+        }
+
+        small {
+            margin-top: 2px;
+            font-size: 12px;
+            line-height: 1.25;
+            color: $ts-faint;
+        }
+    }
+
+    // ─── Время ───────────────────────────────────────────────
+
+    .rp-time {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 48px;
+            padding: 0 14px;
+            box-sizing: border-box;
+            border-radius: 14px;
+            background: $ts-surface;
+
+            &:focus-within {
+                box-shadow: inset 0 0 0 2px $ts-ink;
+            }
+
+            &:has(:disabled) {
+                opacity: .4;
+            }
+        }
+
+        small {
+            font-size: 13px;
+            font-weight: 600;
+            color: $ts-faint;
+        }
+
+        input {
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            outline: none;
+            background: none;
+            font: 700 16px 'Manrope', sans-serif;
+            font-variant-numeric: tabular-nums;
+            color: #fff;
+
+            &::placeholder {
+                font-weight: 500;
+                color: $ts-faint;
+            }
+        }
+    }
+
+    .rp-quick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 999px;
+            background: $ts-surface;
+            font-size: 13.5px;
+            font-weight: 700;
+
+            &[aria-pressed="true"] {
+                background: #fff;
+                color: $ts-page;
+            }
+        }
+
+        svg {
+            width: 13px;
+            height: 13px;
+            color: $ts-ink;
+        }
+    }
+
+    // ─── Описание ────────────────────────────────────────────
+
+    // 16px: на меньшем шрифте iPhone приближает страницу
+    .rp-text {
+        display: block;
+        width: 100%;
+        min-height: 92px;
+        padding: 12px 14px;
+        box-sizing: border-box;
+        border: 0;
+        border-radius: 14px;
+        outline: none;
+        resize: none;
+        background: $ts-surface;
+        font: 500 16px/1.4 'Manrope', sans-serif;
+        color: #fff;
+
+        &::placeholder {
+            color: $ts-faint;
+        }
+
+        &:focus {
+            box-shadow: inset 0 0 0 2px $ts-ink;
+        }
+    }
+
+    .rp-count {
+        display: block;
+        margin-top: 4px;
+        text-align: right;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: $ts-faint;
+    }
+
+    // ─── «Что ещё отправится» ────────────────────────────────
+
+    .rp-info {
+        margin-top: 12px;
+        border-radius: 18px;
+        background: $ts-surface;
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 18px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: $ts-dim;
+        }
+
+        svg {
+            width: 20px;
+            height: 20px;
+            color: $ts-faint;
+
+            &:last-child {
+                width: 18px;
+                height: 18px;
+                margin-left: auto;
+                transition: transform .2s;
+            }
+        }
+
+        dl {
+            display: none;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 5px 12px;
+            margin: 0;
+            padding: 0 14px 13px 44px;
+            font-size: 13px;
+        }
+
+        dt {
+            color: $ts-faint;
+        }
+
+        dd {
+            margin: 0;
+        }
+
+        &.-open {
+            dl {
+                display: grid;
+            }
+
+            svg:last-child {
+                transform: rotate(180deg);
+            }
+        }
+    }
+
+    // ─── Отправить ───────────────────────────────────────────
+
+    // Чего не хватает; -ok — что отправится
+    .rp-hint {
+        overflow: hidden;
+        text-align: center;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-size: 12.5px;
+        color: $ts-faint;
+
+        &.-ok {
+            color: $ts-dim;
+        }
+    }
+
+    .ts-pri {
+        box-sizing: border-box;
+        width: 100%;
+        text-decoration: none;
+        box-shadow: $ts-gloss;
+
+        &:disabled {
+            background: $ts-raise;
+            box-shadow: none;
+            color: $ts-faint;
+            cursor: default;
+        }
+    }
+
+    // ─── «Войдите» и «Спасибо» ───────────────────────────────
+
+    .rp-end {
+        padding: 22px 20px calc(var(--ts-safe-bottom, 0px) + 14px);
+        text-align: center;
+
+        h3 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        p {
+            max-width: 330px;
+            margin: 6px auto 0;
+            font-size: 14px;
+            line-height: 1.4;
+            color: $ts-dim;
+        }
+
+        .ts-pri {
+            margin-top: 18px;
+        }
+
+        // Поле вокруг надписи заходит на безопасную зону: сверху и снизу поровну
+        .ts-sec {
+            display: block;
+            width: 100%;
+            margin-top: max(14px, calc(var(--ts-safe-bottom, 0px) - 14px));
+            margin-bottom: max(-28px, calc(var(--ts-safe-bottom, 0px) * -1));
+        }
+    }
+
+    .rp-big {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 12px;
+        border-radius: 50%;
+        background: $ts-soft;
+        color: $ts-ink;
+
+        svg {
+            width: 30px;
+            height: 30px;
+        }
+
+        &.-ok {
+            background: $ts-green-soft;
+            color: $ts-green;
+        }
+    }
+
+    // Озвучка на замену
+    .rp-alt {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 18px;
+        padding: 12px;
+        border-radius: 18px;
+        background: $ts-surface;
+        text-align: left;
+
+        > div {
+            flex: 1;
+            min-width: 0;
+        }
+
+        small {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: $ts-ink;
+        }
+
+        b {
+            display: block;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            font-size: 15px;
+        }
+
+        button {
+            flex: none;
+            height: 38px;
+            padding: 0 14px;
+            border-radius: 999px;
+            background: $ts-raise;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+    }
+}
+
+// Боком: карточка шире, нижняя панель — одной строкой
+.rp-sheet.tsheet.-fit[data-view="land"] {
+    .ts-panel {
+        left: calc(50% - min(320px, 50% - 10px));
+        width: min(640px, calc(100% - 20px));
+    }
+
+    // Отступы по бокам даёт само содержимое окна
+    .rp-form {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .rp-eps.-row {
+        margin: 0;
+        padding: 4px 2px;
+    }
+
+    .ts-dock {
+        grid-template-columns: minmax(0, 1fr) 200px;
+        align-items: center;
+        padding-top: 10px;
+    }
+
+    .rp-hint {
+        text-align: left;
+    }
+
+    .ts-pri {
+        height: 46px;
+    }
+}

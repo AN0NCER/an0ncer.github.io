@@ -378,7 +378,13 @@ $statuses: (
             border-radius: 50%;
 
             transform: translate(-50%, -50%);
-            animation: am-spin 0.7s linear infinite;
+            animation: am-spin 0.7s linear infinite paused;
         }
+    }
+
+    // Крутится, только пока грань видна: скрытая анимация не даёт экрану отдыхать
+    .am-btn[data-state="loading"] .icon.-spin::after,
+    .am-face.-current .icon.-spin::after {
+        animation-play-state: running;
     }
 }

@@ -1296,134 +1296,6 @@ body[angle="270"] iframe {
   padding: 0 15px;
 }
 
-.dub-controller {
-  background: rgba(0, 0, 0, 0.2);
-  padding: 5px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-}
-.dub-controller .dub-win-btn {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: #DADADA;
-  background: #191c21;
-  font-family: "Manrope", sans-serif;
-  width: 100%;
-  border-radius: 8px;
-  cursor: pointer;
-}
-.dub-controller .dub-win-btn .dub-name {
-  display: flex;
-  align-items: center;
-  font-size: 15px;
-  font-weight: bold;
-  line-height: 13px;
-  overflow: hidden;
-}
-.dub-controller .dub-win-btn .dub-name .name {
-  overflow: hidden;
-  text-wrap-mode: nowrap;
-  text-overflow: ellipsis;
-}
-.dub-controller .dub-win-btn .dub-episodes {
-  margin-right: 15px;
-  font-size: 13px;
-  text-wrap-mode: nowrap;
-}
-.dub-controller .dub-win-btn .dub-icon-wrapper {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 48px;
-}
-.dub-controller .dub-win-btn .dub-icon-wrapper svg {
-  height: 18px;
-  fill: #DADADA;
-}
-.dub-controller .dub-notify,
-.dub-controller .dub-favorite {
-  min-width: 45px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.dub-controller .dub-notify svg,
-.dub-controller .dub-favorite svg {
-  height: 18px;
-  fill: #DADADA;
-}
-.dub-controller .dub-notify svg .solid,
-.dub-controller .dub-favorite svg .solid {
-  display: none;
-}
-.dub-controller .dub-notify svg .loader,
-.dub-controller .dub-favorite svg .loader {
-  display: none;
-}
-.dub-controller .dub-favorite {
-  margin-left: 1px;
-}
-.dub-controller .line {
-  height: 25px;
-  width: 1px;
-  background: rgba(255, 255, 255, 0.1);
-}
-.dub-controller .dub-notify,
-.dub-controller .line {
-  display: none;
-}
-.dub-controller.-favor .dub-favorite svg {
-  fill: #FFFFFF;
-}
-.dub-controller.-favor .dub-favorite svg .regular {
-  display: none;
-}
-.dub-controller.-favor .dub-favorite svg .solid {
-  display: block;
-}
-.dub-controller.-notify .dub-notify,
-.dub-controller.-notify .line {
-  display: grid;
-}
-.dub-controller.-notify .dub-notify {
-  margin-left: 1px;
-}
-.dub-controller.-notify .dub-notify.-load .regular,
-.dub-controller.-notify .dub-notify.-load .solid {
-  display: none;
-}
-.dub-controller.-notify .dub-notify.-load svg {
-  fill: rgba(255, 255, 255, 0.3);
-}
-.dub-controller.-notify .dub-notify.-load .loader {
-  display: block;
-  transform-origin: 50% 50%;
-  animation: spin 1s cubic-bezier(0.7, 0.1, 0.5, 0.9) infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.dub-controller.-notify .dub-favorite {
-  margin-left: 0;
-}
-.dub-controller.-on-notify .dub-notify svg {
-  fill: #3C92ED;
-}
-.dub-controller.-on-notify .dub-notify svg .regular {
-  display: none;
-}
-.dub-controller.-on-notify .dub-notify svg .solid {
-  display: block;
-}
-.dub-controller.-no-select .dub-win-btn .dub-episodes {
-  display: none;
-}
-
 .card-anime {
   display: grid;
 }
@@ -2151,6 +2023,21 @@ main > .room-controller-wrapper.-hide {
 .list-franchise a.card-chronology .chronology-wrapper .anime-details .anime-details-wrapper .anime-year-score svg {
   height: 12px;
   fill: #f7d149;
+}
+.list-franchise a.card-chronology .chronology-wrapper .anime-details .anime-details-wrapper .--a-dub {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #4AA8F5;
+}
+.list-franchise a.card-chronology .chronology-wrapper .anime-details .anime-details-wrapper .--a-dub.-other {
+  color: #fff;
+}
+.list-franchise a.card-chronology .chronology-wrapper .anime-details .anime-details-wrapper .--a-dub.-none {
+  color: rgba(255, 255, 255, 0.5);
+}
+.list-franchise a.card-chronology .chronology-wrapper .anime-details .anime-details-wrapper .--a-dub:empty {
+  display: none;
 }
 .list-franchise a.card-chronology .chronology-wrapper .user-status {
   display: flex;
@@ -3071,7 +2958,11 @@ body.-noscrol {
   border-right-color: var(--loader-color);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  animation: am-spin 0.7s linear infinite;
+  animation: am-spin 0.7s linear infinite paused;
+}
+.page-controllers .am-btn[data-state=loading] .icon.-spin::after,
+.page-controllers .am-face.-current .icon.-spin::after {
+  animation-play-state: running;
 }
 
 .card-anime {

@@ -1,0 +1,1842 @@
+// Окно «Озвучки» на странице просмотра (TSheet, data-sheet="dub").
+// Каркас, шапки и панели — style/sheet/; здесь содержимое окна.
+
+@import "../sheet/sheet.vars";
+
+// Зажатие строки: 120 мс ничего не меняется, чтобы обычное нажатие не мигало, вместе — 600 мс, как HOLD в скрипте.
+// Отпустили раньше — вид на миг замирает и уходит назад
+$hold-in: 480ms cubic-bezier(.2, .44, .5, 1) 120ms;
+$hold-back: 300ms cubic-bezier(.4, 0, .4, 1) 70ms;
+
+/// Ждём ответ: вместо колокольчика — кольцо того же размера
+@mixin bell-wait($size) {
+    cursor: default;
+
+    svg {
+        display: none;
+    }
+
+    &::before {
+        content: '';
+        flex: none;
+        width: $size;
+        height: $size;
+        box-sizing: border-box;
+        border: 2px solid $ts-line2;
+        border-top-color: $ts-ink;
+        border-radius: 50%;
+        animation: dub-open-load .8s linear infinite;
+    }
+}
+
+.dub-sheet {
+    [hidden] {
+        display: none !important;
+    }
+
+    button:focus-visible {
+        outline: 2px solid $ts-ink;
+        outline-offset: 2px;
+    }
+
+    svg {
+        flex: none;
+        fill: currentColor;
+    }
+
+    // ─── Шапка ───────────────────────────────────────────────
+
+    .ts-head.-dub {
+        padding: 0 0 2px;
+    }
+
+    .ds-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+    }
+
+    // Выбранная озвучка: нажатие открывает её лист
+    .ds-cur {
+        @include ts-btn;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-align: left;
+        border-radius: 18px;
+    }
+
+    .ds-idt {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ds-lbl {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: $ts-ink;
+    }
+
+    .ds-name {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 1px;
+        font-size: 21px;
+        font-weight: 800;
+        line-height: 1;
+
+        span {
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+    }
+
+    // ─── Фильтры ─────────────────────────────────────────────
+
+    // Помещаются — по центру, не помещаются — прокрутка с начала.
+    // Автоотступы вместо justify-content: center: тот обрезает начало ряда без прокрутки
+    .ds-chips {
+        > :first-child {
+            margin-left: auto;
+        }
+
+        // Пара к отступу первого; -6px снимает gap перед ним
+        &::after {
+            content: "";
+            flex: none;
+            margin-left: -6px;
+            margin-right: auto;
+        }
+    }
+
+    .ds-chips .ts-chip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        i {
+            font-style: normal;
+            font-weight: 500;
+            color: $ts-faint;
+        }
+
+        &.-on i {
+            color: inherit;
+            opacity: .7;
+        }
+    }
+
+    // ─── Список ──────────────────────────────────────────────
+
+    .ds-main {
+        padding: 0 16px 20px;
+    }
+
+    .ds-grp {
+        margin-top: 20px;
+
+        &:first-child {
+            margin-top: 8px;
+        }
+    }
+
+    .ds-empty {
+        margin: 0;
+        padding: 40px 24px;
+        text-align: center;
+        font-size: 14px;
+        line-height: 1.4;
+        color: $ts-faint;
+    }
+
+    .ds-gh {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        width: 100%;
+        padding: 0 4px 6px;
+        box-sizing: border-box;
+
+        b {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        i {
+            font-style: normal;
+            font-weight: 600;
+            color: $ts-faint;
+        }
+
+        small {
+            margin-left: auto;
+            font-size: 13px;
+            color: $ts-faint;
+            text-align: right;
+        }
+
+        // Заголовок свёрнутой группы — кнопка
+        &.-fold {
+            @include ts-btn;
+            align-items: center;
+            min-height: 52px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: $ts-surface;
+            text-align: left;
+
+            svg {
+                width: 18px;
+                height: 18px;
+                color: $ts-faint;
+                transition: transform .25s;
+            }
+        }
+    }
+
+    .ds-rows {
+        background: $ts-surface;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    // Брошенные: строки видны, когда группа раскрыта
+    .ds-grp.-dead {
+        .ds-rows {
+            display: none;
+            border-radius: 0 0 18px 18px;
+            padding-bottom: 4px;
+        }
+
+        .ds-voice {
+            opacity: .72;
+        }
+
+        &.-open {
+            .ds-gh.-fold {
+                border-radius: 18px 18px 0 0;
+
+                svg {
+                    transform: rotate(180deg);
+                }
+            }
+
+            .ds-rows {
+                display: block;
+            }
+        }
+    }
+
+    .ds-voice {
+        position: relative;
+        display: flex;
+
+        // Разделитель от начала текста, а не от края
+        & + .ds-voice::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 66px;
+            right: 0;
+            height: 1px;
+            background: $ts-line;
+        }
+
+        &.-sel {
+            background: $ts-soft;
+
+            .ds-av {
+                background: $ts-accent;
+                color: #fff;
+            }
+
+            .ds-rt b {
+                color: #fff;
+            }
+
+            .ds-rt small {
+                color: $ts-ink;
+            }
+        }
+
+        // Предложена для этой части
+        &.-offer .ds-rt small {
+            color: $ts-ink;
+        }
+
+        // Подсветка зажатой строки
+        &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity $hold-back;
+        }
+
+        &.-hold::after {
+            opacity: .08;
+            transition: opacity $hold-in;
+        }
+
+        &.-hold .ds-pick {
+            transform: scale(.975);
+            transition: transform $hold-in;
+        }
+    }
+
+    .ds-pick {
+        @include ts-btn;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 64px;
+        padding: 10px 14px;
+        box-sizing: border-box;
+        text-align: left;
+        // Зажатие открывает лист озвучки: без выделения текста и меню системы
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+        transition: transform $hold-back;
+
+        // Внутри .ds-rows с overflow: hidden обычная рамка обрезается
+        &:focus-visible {
+            outline-offset: -2px;
+        }
+    }
+
+    .ds-rt {
+        flex: 1;
+        min-width: 0;
+
+        b {
+            display: flex;
+            align-items: center;
+            font-size: 15.5px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        small {
+            display: block;
+            margin-top: 0;
+            font-size: 11px;
+            line-height: 1.2;
+            color: $ts-faint;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    // Аватар со звездой избранного в углу
+    .ds-avw {
+        position: relative;
+        flex: none;
+        display: flex;
+    }
+
+    .ds-star {
+        --i-fill: currentColor;
+        position: absolute;
+        right: -4px;
+        bottom: -4px;
+        width: 12px;
+        height: 12px;
+        padding: 3px;
+        border-radius: 50%;
+        background: $ts-surface;
+        color: $ts-amber;
+    }
+
+    .ds-voice.-sel .ds-star {
+        background: #1B2F42;
+    }
+
+    .ds-nm {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    // Значки у названия: предложена для этой части, уведомления
+    .ds-mk {
+        display: inline-flex;
+        gap: 4px;
+        margin-left: 6px;
+
+        // --i-fill заливает контурный значок
+        svg {
+            --i-fill: currentColor;
+            width: 14px;
+            height: 14px;
+            color: $ts-amber;
+        }
+
+        .-bell,
+        .-offer {
+            color: $ts-ink;
+        }
+    }
+
+    // «⋯» — лист или меню озвучки
+    .ds-act {
+        @include ts-btn;
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        margin-left: -8px;
+        padding-right: 6px;
+        color: $ts-faint;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        &:hover {
+            color: #fff;
+        }
+
+        &:focus-visible {
+            outline-offset: -4px;
+        }
+    }
+
+    // ─── Нижняя панель ───────────────────────────────────────
+
+    .ds-cap button {
+        white-space: nowrap;
+    }
+
+    // Рядом с «Франшизой» у «Случайной» только значок
+    .ds-cap:has([data-ds="plan"]:not([hidden])) [data-ds="random"] span {
+        display: none;
+    }
+
+    // «Франшиза» — синяя, как основное действие панели
+    .ds-cap .ds-plan-btn.-on {
+        background: $ts-accent;
+        color: #fff;
+    }
+
+    .ds-plan-n {
+        opacity: .75;
+    }
+
+    // Выбирать не из чего; нет подписок на уведомления
+    .ds-cap button:disabled,
+    .ds-unbell:disabled {
+        opacity: .4;
+        cursor: default;
+    }
+}
+
+// ─── Лист озвучки (data-sheet="dub-voice") ───────────────────
+
+// Сброс кнопок содержимого слабее любых классов
+:where(.dv-sheet .ts-body) button {
+    @include ts-btn;
+    box-sizing: border-box;
+
+    &:disabled {
+        opacity: .35;
+        cursor: default;
+    }
+}
+
+.dv-sheet {
+    .dv-head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px 12px;
+    }
+
+    .dv-idt {
+        flex: 1;
+        min-width: 0;
+
+        b {
+            display: block;
+            font-size: 18px;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        span {
+            display: block;
+            margin-top: 2px;
+            font-size: 13px;
+            color: $ts-dim;
+        }
+    }
+
+    // --dv-gap — одинаковый отступ над «Сообщить о проблеме» и под ней: надпись посередине между плитками и краем.
+    // 14px безопасной зоны закрывает поле самой кнопки вокруг надписи
+    .dv-body {
+        --dv-gap: max(8px, calc(var(--ts-safe-bottom, 0px) - 14px));
+        padding: 0 16px var(--dv-gap);
+    }
+
+    // Главная кнопка; -cur — озвучка уже выбрана
+    .dv-go {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 52px;
+        border-radius: 18px;
+        background: $ts-accent;
+        color: #fff;
+        font-weight: 800;
+        font-size: 16px;
+        box-shadow: $ts-gloss;
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        &.-cur {
+            background: $ts-surface;
+            color: $ts-dim;
+            box-shadow: none;
+            cursor: default;
+
+            svg {
+                display: none;
+            }
+        }
+    }
+
+    // Избранное и уведомления
+    .dv-tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 8px;
+
+        button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 56px;
+            padding: 6px;
+            border-radius: 18px;
+            background: $ts-surface;
+            font-size: 13px;
+            font-weight: 700;
+
+            svg {
+                width: 22px;
+                height: 22px;
+                color: $ts-dim;
+            }
+
+            &:disabled {
+                opacity: .5;
+                cursor: default;
+            }
+        }
+
+        [data-dv="fav"][aria-pressed="true"] svg {
+            --i-fill: currentColor;
+            color: $ts-amber;
+        }
+
+        // Включены — синяя плитка с залитым колокольчиком
+        [data-dv="bell"] {
+            small {
+                display: block;
+                font-size: 12px;
+                font-weight: 500;
+                line-height: 1.25;
+                color: $ts-faint;
+            }
+
+            &[aria-pressed="true"] {
+                background: $ts-soft;
+
+                svg {
+                    --i-fill: currentColor;
+                    color: $ts-ink;
+                }
+
+                small {
+                    color: $ts-ink;
+                }
+            }
+
+            &[aria-busy="true"] {
+                @include bell-wait(22px);
+            }
+        }
+    }
+
+    // «Вы смотрели» и «Студия»
+    .dv-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 8px;
+
+        &:has(> :only-child),
+        &:has(> [hidden]) {
+            grid-template-columns: 1fr;
+        }
+
+        // Ни одного аниме — сведения, не блёклая кнопка
+        button:disabled {
+            opacity: 1;
+        }
+
+        > * {
+            @include ts-btn;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-height: 96px;
+            padding: 12px;
+            border-radius: 18px;
+            background: $ts-surface;
+            text-align: left;
+        }
+
+        b {
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        small {
+            font-size: 12.5px;
+            line-height: 1.3;
+            color: $ts-dim;
+        }
+    }
+
+    .dv-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        min-height: 31px;
+        margin-bottom: 6px;
+
+        > svg {
+            width: 16px;
+            height: 16px;
+            color: $ts-faint;
+        }
+    }
+
+    .dv-lab {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: $ts-ink;
+    }
+
+    // С обложками подпись не нужна
+    .dv-top:has(.dv-stack:not(:empty)) .dv-lab {
+        display: none;
+    }
+
+    .dv-stats .-load b {
+        color: $ts-faint;
+    }
+
+    // Ждём ответ или ни одного — без стрелки
+    [data-dv="watched"] {
+        &:disabled .dv-top > svg {
+            display: none;
+        }
+
+        &.-zero b {
+            font-size: 16px;
+            line-height: 1.375;
+        }
+    }
+
+    // Обложки аниме: картинка в --img
+    .dv-stack {
+        display: flex;
+        margin-right: auto;
+
+        &:empty {
+            display: none;
+        }
+
+        i {
+            width: 22px;
+            height: 31px;
+            margin-right: -7px;
+            border-radius: 5px;
+            background: $ts-raise var(--img, none) center / cover;
+            box-shadow: 0 0 0 2px $ts-surface;
+        }
+    }
+
+    // Озвучка в других частях → экран франшизы
+    .dv-fr {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        padding: 13px 14px 14px;
+        border-radius: 18px;
+        background: $ts-surface;
+        text-align: left;
+
+        b {
+            font-size: 15.5px;
+            font-weight: 700;
+        }
+
+        small {
+            font-size: 13px;
+            color: $ts-dim;
+        }
+    }
+
+    .dv-fn {
+        margin: 8px 0 0;
+        padding: 13px 14px;
+        border-radius: 18px;
+        box-shadow: inset 0 0 0 1px $ts-line;
+        font-size: 14px;
+        line-height: 1.4;
+        color: $ts-dim;
+    }
+
+    // «Сообщить о проблеме»: тихая строка, но нажимается вся полоса
+    .dv-rp {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        width: 100%;
+        height: 44px;
+        margin-top: var(--dv-gap);
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 600;
+        color: $ts-faint;
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        &:active {
+            color: #fff;
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                color: #fff;
+            }
+        }
+    }
+
+    // Шапка списка «Вы смотрели»: «‹ Назад», справа название
+    .ts-head.dv-lhead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px 10px;
+    }
+
+    .dv-lt {
+        flex: 1;
+        min-width: 0;
+
+        b {
+            display: block;
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        span {
+            display: block;
+            margin-top: 1px;
+            font-size: 12.5px;
+            color: $ts-dim;
+        }
+    }
+
+    .dv-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 0 14px;
+    }
+
+    .dv-ln {
+        margin: 24px 0;
+        text-align: center;
+        font-size: 13px;
+        color: $ts-dim;
+    }
+
+    .dv-li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px;
+        margin: 0 -8px;
+        border-radius: 14px;
+        color: inherit;
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+
+        &:hover,
+        &:focus-visible {
+            background: $ts-surface;
+            outline: none;
+        }
+
+        > i {
+            flex: none;
+            width: 40px;
+            height: 56px;
+            border-radius: 8px;
+            background: $ts-raise var(--img, none) center / cover;
+        }
+
+        > span {
+            flex: 1;
+            min-width: 0;
+        }
+
+        b {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        small {
+            display: block;
+            margin-top: 2px;
+            font-size: 12.5px;
+            color: $ts-dim;
+        }
+
+        em {
+            flex: none;
+            font-style: normal;
+            font-size: 12px;
+            color: $ts-faint;
+        }
+    }
+}
+
+// Строка и обложки кнопки «Смотреть с ней все части» — общие для листа и меню
+.dv-fr-h {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    > svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        color: $ts-faint;
+    }
+}
+
+.dv-fr-t {
+    flex: 1;
+    min-width: 0;
+
+    b,
+    small {
+        display: block;
+        line-height: 1.3;
+    }
+
+    small {
+        margin-top: 2px;
+    }
+}
+
+// Обложка в --img; data-n — «+N» поверх последней
+.dv-fc {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+
+    i {
+        display: grid;
+        place-items: center;
+        aspect-ratio: .7;
+        border-radius: 10px;
+        background: $ts-raise var(--img, none) center / cover;
+        overflow: hidden;
+        font-style: normal;
+        font-size: 16px;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    i[data-n]::after {
+        content: attr(data-n);
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        background: rgba(7, 9, 12, .68);
+    }
+}
+
+// ─── Меню озвучки на ПК (.dv-menu) ──────────────────────────
+// Позицию (left, top) и угол появления (transform-origin) ставит скрипт
+
+.dv-menu {
+    position: fixed;
+    z-index: 1000;
+    width: 300px;
+    padding: 6px;
+    box-sizing: border-box;
+    border-radius: 22px;
+    background: rgba(37, 41, 48, .97);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 0 0 1px $ts-line2, 0 20px 50px rgba(0, 0, 0, .55);
+    color: #fff;
+    font-family: 'Manrope', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    animation: dv-pop .14s $ts-ease;
+
+    :is(button, a) {
+        @include ts-btn;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 12px;
+        box-sizing: border-box;
+        border-radius: 14px;
+        text-align: left;
+        font-weight: 600;
+        font-size: 14.5px;
+
+        svg {
+            width: 18px;
+            height: 18px;
+            color: $ts-dim;
+        }
+
+        span {
+            flex: 1;
+            min-width: 0;
+        }
+
+        small {
+            font-size: 13px;
+            font-weight: 500;
+            color: $ts-faint;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background: rgba(255, 255, 255, .07);
+            outline: none;
+        }
+
+        &:disabled {
+            opacity: .4;
+            cursor: default;
+            background: none;
+        }
+
+        &[data-dv="fav"][aria-pressed="true"] svg {
+            --i-fill: currentColor;
+            color: $ts-amber;
+        }
+
+        &[data-dv="bell"][aria-checked="true"] {
+            svg {
+                --i-fill: currentColor;
+                color: $ts-ink;
+            }
+
+            small {
+                color: $ts-ink;
+            }
+        }
+
+        &[data-dv="bell"][aria-busy="true"] {
+            @include bell-wait(18px);
+        }
+    }
+
+    .dv-fr {
+        display: block;
+        padding: 9px 12px 12px;
+
+        b {
+            font-weight: 600;
+        }
+
+        small {
+            font-size: 12.5px;
+        }
+
+        .dv-fc {
+            gap: 6px;
+            margin-top: 9px;
+        }
+
+        .dv-fc i {
+            border-radius: 7px;
+            font-size: 14px;
+        }
+    }
+
+    // Подпись — на уровне текста пунктов
+    .dv-fn {
+        margin: 0;
+        padding: 4px 12px 9px 42px;
+        font-size: 12.5px;
+        line-height: 1.35;
+        color: $ts-faint;
+    }
+
+    hr {
+        height: 1px;
+        margin: 5px 10px;
+        border: 0;
+        background: $ts-line;
+    }
+}
+
+.dv-mh {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    padding: 8px 10px 10px;
+    border-bottom: 1px solid $ts-line;
+
+    > div {
+        min-width: 0;
+    }
+
+    b {
+        display: block;
+        font-size: 15px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    span {
+        display: block;
+        font-size: 12.5px;
+        color: $ts-faint;
+    }
+}
+
+@keyframes dv-pop {
+    from {
+        opacity: 0;
+        transform: scale(.96);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dv-menu {
+        animation: none;
+    }
+
+    .dub-sheet .ds-voice.-hold .ds-pick {
+        transform: none;
+    }
+}
+
+// ─── Блок «Ещё» и озвучка на всю франшизу ───────────────────
+
+.dub-sheet {
+    .ds-more {
+        margin-top: 28px;
+    }
+
+    // Выбранная озвучка во франшизе → окно франшизы: сверху обложки частей, под ними текст во всю ширину
+    .ds-tip {
+        @include ts-btn;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        padding: 14px 16px 16px;
+        box-sizing: border-box;
+        border-radius: 24px;
+        background: linear-gradient(120deg, rgba(35, 147, 241, .18), rgba(35, 147, 241, .05));
+        box-shadow: inset 0 0 0 1px rgba(74, 168, 245, .22);
+        text-align: left;
+    }
+
+    .ds-tph {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        small {
+            flex: 1;
+            min-width: 0;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: $ts-ink;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        > svg {
+            flex: none;
+            width: 18px;
+            height: 18px;
+            color: $ts-ink;
+        }
+    }
+
+    // Обложки частей со значком: -y целиком, -p частично, -n нет
+    .ds-tps {
+        flex: none;
+        display: flex;
+        gap: 7px;
+
+        i {
+            position: relative;
+            width: 30px;
+            height: 44px;
+            border-radius: 7px;
+            background: $ts-raise var(--img, none) center / cover;
+
+            &::after {
+                content: "";
+                position: absolute;
+                right: -5px;
+                bottom: -5px;
+                width: 15px;
+                height: 15px;
+                border-radius: 50%;
+                background: var(--k, #3a3f48) center / 10px no-repeat;
+                box-shadow: 0 0 0 2px #14202d;
+            }
+
+            &.-y::after {
+                --k: #{$ts-green};
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23062b1a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+            }
+
+            &.-p::after {
+                --k: #{$ts-amber};
+            }
+
+            &.-n::after {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aab' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M7 12h10'/%3E%3C/svg%3E");
+            }
+        }
+    }
+
+    .ds-tt {
+        min-width: 0;
+
+        b {
+            display: block;
+            font-size: 15.5px;
+            line-height: 1.3;
+        }
+
+        span {
+            display: block;
+            margin-top: 4px;
+            font-size: 13.5px;
+            line-height: 1.4;
+            color: $ts-dim;
+        }
+    }
+
+    // «Назад» в шапке второго экрана
+    .ds-back {
+        @include ts-btn;
+        justify-self: start;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 38px;
+        padding: 0 14px 0 8px;
+        border-radius: 999px;
+        background: $ts-raise;
+        font-weight: 700;
+        font-size: 14px;
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+    }
+
+    .ds-plan-body {
+        padding: 14px 16px 20px;
+    }
+
+    .ds-sum {
+        margin: 0 2px 12px;
+        font-size: 14px;
+        line-height: 1.4;
+        color: $ts-dim;
+
+        b {
+            color: #fff;
+        }
+
+        span {
+            display: block;
+        }
+    }
+
+    // Части франшизы: на телефоне одна целиком и края соседних
+    .ds-parts {
+        display: flex;
+        gap: 10px;
+        margin: 0 -16px;
+        padding: 0 16px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+
+        // Крутят колесом мыши
+        &.-glide {
+            scroll-snap-type: none;
+        }
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $ts-ink;
+            outline-offset: 3px;
+        }
+    }
+
+    // -cur — аниме, которое открыто; -no — часть никто не озвучил
+    .ds-part {
+        flex: 1 0 auto;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        width: 182px;
+        max-width: 220px;
+        padding: 8px 8px 12px;
+        border-radius: 22px;
+        background: $ts-surface;
+        scroll-snap-align: center;
+
+        > i {
+            display: block;
+            aspect-ratio: 1;
+            border-radius: 15px;
+            background: $ts-raise var(--img, none) center 25% / cover;
+        }
+
+        // Длинное название — две строки, полное в title
+        b {
+            display: -webkit-box;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.25;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        small {
+            display: block;
+            font-size: 12.5px;
+            line-height: 1.3;
+            color: $ts-faint;
+        }
+
+        &.-cur {
+            box-shadow: inset 0 0 0 2px $ts-accent;
+        }
+
+        &.-no {
+            > i {
+                opacity: .4;
+            }
+
+            b {
+                color: $ts-dim;
+            }
+
+            .ds-pd span {
+                color: $ts-faint;
+                font-weight: 600;
+            }
+        }
+    }
+
+    .ds-pt {
+        flex: 1;
+        min-width: 0;
+        padding: 9px 4px 8px;
+
+        small {
+            margin-top: 3px;
+        }
+    }
+
+    // Озвучка части: -mine — выбранная
+    .ds-pd {
+        min-width: 0;
+        padding: 0 4px;
+
+        span {
+            display: -webkit-box;
+            font-size: 13.5px;
+            font-weight: 700;
+            line-height: 1.3;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        &.-mine span {
+            color: $ts-ink;
+        }
+    }
+
+    .ds-ph {
+        margin: 20px 4px 9px;
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.25;
+    }
+
+    // Озвучка на выбор
+    .ds-prow {
+        @include ts-btn;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 60px;
+        padding: 8px 14px 8px 12px;
+        box-sizing: border-box;
+        text-align: left;
+
+        &:focus-visible {
+            outline-offset: -3px;
+            border-radius: 22px;
+        }
+
+        & + .ds-prow::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 64px;
+            right: 0;
+            height: 1px;
+            background: $ts-line;
+        }
+
+        .ds-rt b {
+            display: block;
+            font-size: 15px;
+            line-height: 1.25;
+        }
+
+        .ds-rt small {
+            display: block;
+            margin-top: 2px;
+            font-size: 12.5px;
+            line-height: 1.35;
+            color: $ts-faint;
+            white-space: normal;
+        }
+
+        &[aria-checked="true"] .ds-radio {
+            background: #fff;
+            box-shadow: inset 0 0 0 7px $ts-accent;
+        }
+    }
+
+    .ds-radio {
+        flex: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .28);
+    }
+
+    .ds-more-btn {
+        @include ts-btn;
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border-top: 1px solid $ts-line;
+        color: $ts-ink;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .ds-go {
+        @include ts-btn;
+        width: 100%;
+        min-height: 54px;
+        padding: 8px 18px;
+        box-sizing: border-box;
+        border-radius: 27px;
+        background: #fff;
+        color: $ts-sunken;
+        text-align: center;
+
+        span,
+        small {
+            display: block;
+        }
+
+        span {
+            font-size: 15.5px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        small {
+            margin-top: 3px;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            color: rgba(11, 13, 17, .66);
+        }
+    }
+
+    // Озвучка уже включена для всех частей
+    .ds-set {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 54px;
+        padding: 6px 6px 6px 20px;
+        box-sizing: border-box;
+        border-radius: 27px;
+        background: $ts-raise;
+
+        span {
+            flex: 1;
+            min-width: 0;
+            font-size: 14.5px;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        button {
+            @include ts-btn;
+            flex: none;
+            height: 42px;
+            padding: 0 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .1);
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+    }
+}
+
+// ─── Телефон боком (land: 'aside'): шапка — колонка слева, список справа ───
+
+.dub-sheet.tsheet[data-view="land"][data-land="aside"] {
+    .ts-head.-dub {
+        gap: 14px;
+        padding-top: 14px;
+    }
+
+    // Крестик — в углу колонки, как у остальных окон
+    .ds-row {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 46px 0 0;
+
+        > .ts-x {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 40px;
+            height: 40px;
+
+            svg {
+                width: 19px;
+                height: 19px;
+            }
+        }
+    }
+
+    .ds-av.-lg {
+        width: 40px;
+        height: 40px;
+        font-size: 13px;
+    }
+
+    .ds-name {
+        font-size: 18px;
+    }
+
+    // Фильтры — переносом, от левого края
+    .ds-chips {
+        flex-wrap: wrap;
+        padding: 0;
+        overflow: visible;
+
+        > :first-child {
+            margin-left: 0;
+        }
+
+        &::after {
+            display: none;
+        }
+    }
+
+    // Франшиза: кнопка под заголовком, во всю ширину колонки
+    .ds-phead .ds-plan-foot {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    // Части — строкой: маленькая обложка слева, подписи справа (высота экрана маленькая)
+    .ds-part {
+        width: 250px;
+        max-width: none;
+        display: grid;
+        grid-template-columns: 58px minmax(0, 1fr);
+        column-gap: 10px;
+        padding: 8px 10px 8px 8px;
+
+        > i {
+            grid-row: 1 / 3;
+            aspect-ratio: 58 / 84;
+            border-radius: 12px;
+        }
+
+        b {
+            font-size: 14px;
+        }
+    }
+
+    .ds-pt {
+        padding: 2px 0 4px;
+    }
+
+    .ds-pd {
+        padding: 0;
+    }
+
+    .ds-set {
+        flex-wrap: wrap;
+        padding: 12px;
+        border-radius: 20px;
+
+        span {
+            flex: 1 0 100%;
+        }
+    }
+}
+
+// Лист озвучки боком: карточка шире, действия в две колонки — помещается без прокрутки
+.dub-sheet.dv-sheet.tsheet.-fit[data-view="land"] {
+    .ts-panel {
+        left: calc(50% - min(320px, 50% - 10px));
+        width: min(640px, calc(100% - 20px));
+    }
+
+    .dv-body {
+        --dv-gap: 6px;
+    }
+
+    .dv-main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 8px;
+        align-content: start;
+
+        > * {
+            margin-top: 0;
+        }
+    }
+
+    // Слева — смотреть, справа — остальное
+    .dv-go {
+        grid-column: 1;
+        grid-row: 1;
+        height: 56px;
+    }
+
+    .dv-tiles {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .dv-fr,
+    .dv-fn {
+        grid-column: 1;
+        grid-row: 2;
+        margin-top: 8px;
+    }
+
+    .dv-fn {
+        align-self: start;
+    }
+
+    .dv-stats {
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: 8px;
+    }
+
+    .dv-rp {
+        grid-column: 1 / -1;
+        margin-top: var(--dv-gap);
+    }
+}
+
+// ─── Аватар студии (окно, лист, меню, кнопка под плеером) ───
+// Один тон у всех студий; --p — доля озвученного (0–100), без неё кольца нет; -dead — брошена
+
+.ds-av {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #1F3348;
+    color: #9FCDF7;
+    font-style: normal;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .02em;
+
+    &.-lg {
+        width: 48px;
+        height: 48px;
+        font-size: 15px;
+    }
+
+    &.-sm {
+        width: 28px;
+        height: 28px;
+        font-size: 10px;
+    }
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    &[style*="--p"]::before {
+        content: "";
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        background: conic-gradient(var(--rc, #{$ts-amber}) calc(var(--p) * 1%), rgba(255, 255, 255, .1) 0);
+        -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+        mask: radial-gradient(circle closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    }
+
+    &.-dead {
+        --rc: #{$ts-red};
+    }
+
+    // Субтитры
+    &.-sub {
+        background: $ts-raise;
+        color: $ts-dim;
+    }
+}
+
+// ─── Кнопка выбора озвучки под плеером (.dub-open) ──────────
+
+.dub-open-box {
+    display: flex;
+    align-items: center;
+    padding: 5px;
+    border-radius: 19px;
+    background: rgba(0, 0, 0, .2);
+}
+
+// Уведомления и избранное озвучки
+.dub-open-b {
+    @include ts-btn;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 52px;
+    color: $ts-dim;
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    // Вместе с колокольчиком скрывается и разделитель
+    &[hidden],
+    &[hidden] + .dub-open-sep {
+        display: none;
+    }
+
+    // Ждём ответ: вместо значка — кольцо
+    &[aria-busy="true"] {
+        cursor: default;
+
+        svg {
+            display: none;
+        }
+
+        &::after {
+            content: '';
+            width: 16px;
+            height: 16px;
+            border: 2px solid $ts-line2;
+            border-top-color: $ts-ink;
+            border-radius: 50%;
+            animation: dub-open-load .8s linear infinite;
+        }
+    }
+
+    &[data-dub="bell"][aria-pressed="true"] {
+        --i-fill: currentColor;
+        color: $ts-ink;
+    }
+
+    &[data-dub="fav"][aria-pressed="true"] {
+        --i-fill: currentColor;
+        color: $ts-amber;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $ts-ink;
+        outline-offset: -2px;
+        border-radius: 12px;
+    }
+}
+
+@keyframes dub-open-load {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.dub-open-sep {
+    flex: none;
+    width: 1px;
+    height: 22px;
+    background: $ts-line2;
+}
+
+.dub-open {
+    @include ts-btn;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    padding: 0 8px 0 9px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    background: $ts-surface;
+    color: #fff;
+    font-family: 'Manrope', sans-serif;
+    text-align: left;
+
+    .ds-av {
+        width: 30px;
+        height: 30px;
+        font-size: 11px;
+    }
+
+    &:focus-visible {
+        outline: 2px solid $ts-ink;
+        outline-offset: 2px;
+    }
+}
+
+.dub-open-t {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+// Сколько серий озвучено; -warn — не до конца
+.dub-open-n {
+    flex: none;
+    font-size: 12.5px;
+    color: $ts-dim;
+    white-space: nowrap;
+
+    &.-warn {
+        color: $ts-amber;
+    }
+}
+
+// Вид: DUB — озвучка, -sub — значок субтитров
+.dub-open-k {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-width: 36px;
+    height: 24px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 6px;
+    background: $ts-raise;
+    color: $ts-dim;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .06em;
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+}
