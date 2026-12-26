@@ -175,3 +175,7 @@
   display: grid;
   place-items: center;
 }
+
+.windowed.window-notification {
+  z-index: 500;
+}

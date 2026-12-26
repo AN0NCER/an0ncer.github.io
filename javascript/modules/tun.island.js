@@ -56,6 +56,7 @@ const ICONS = {
  * @property {string} info - До 24 знаков
  * @property {IslandAction[]} [actions] - Первое идёт на кнопку справа, от двух — все в раскрытый список
  * @property {number} [timeout] - Миллисекунд до скрытия, 0 — не скрывать
+ * @property {() => void} [onhide] - Плашка ушла, сменилась другой или так и не показалась
  */
 
 /** Плашка обновления сейчас на экране */
@@ -131,8 +132,11 @@ export const Island = new class {
      * @param {IslandConfig} cfg
      */
     show(cfg) {
+        const skipped = this.#pending;
+
         this.#serial++;
         this.#pending = cfg;
+        if (skipped !== cfg) skipped?.onhide?.();
         this.#flush();
     }
 
@@ -152,12 +156,15 @@ export const Island = new class {
         if (cfg && this.#pending === cfg) {
             this.#pending = null;
             clearTimeout(this.#timers.retry);
+            cfg.onhide?.();
             return;
         }
 
         if (cfg && this.#current !== cfg) return;
 
+        const gone = this.#current;
         this.#current = null;
+        gone?.onhide?.();
         cancelAnimationFrame(this.#raf);
         this.#ring.total = 0;
 
@@ -306,7 +313,9 @@ export const Island = new class {
         const root = this.#root;
         const timeout = cfg.timeout ?? TIMING.TIMEOUT;
 
+        const before = this.#current;
         this.#current = cfg;
+        if (before !== cfg) before?.onhide?.();
 
         const apply = () => {
             this.#fill(cfg);
