@@ -146,6 +146,31 @@ export const Tunime = new class {
          */
         seen: (dub) => {
             return this.fetch(`/dubs/seen/${dub}`, { method: 'GET' });
+        },
+
+        /**
+         * Сообщить о проблеме с озвучкой. Нужен вход через Shikimori
+         * @param {{aid:number|string, dub:number, kind:'voice'|'subs', type:string, eps:string, text:string,
+         *  title:string, name:string, player:string, nick:string, from?:number, to?:number}} body
+         *  eps — «1,2,5», у фильма пусто; from и to — секунды
+         */
+        report: (body) => {
+            return this.fetch('/dubs/report', { method: 'POST', body });
+        },
+
+        /** Избранные озвучки аккаунта. Оба запроса отвечают списком id целиком */
+        favorites: {
+            get: () => {
+                return this.fetch('/dubs/favorites', { method: 'GET' });
+            },
+
+            /**
+             * Добавить и убрать. Запрос переживает закрытие страницы
+             * @param {{id:number, on:boolean, age?:number}[]} items age — сколько миллисекунд назад; без него — неизвестно
+             */
+            update: (items) => {
+                return this.fetch('/dubs/favorites', { method: 'PATCH', body: { items: JSON.stringify(items) }, keepalive: true });
+            }
         }
     }
 

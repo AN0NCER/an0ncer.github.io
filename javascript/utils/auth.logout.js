@@ -1,4 +1,5 @@
-const local = ["anime-db", "access_token", "access_whoami"];
+import { clearLocal } from "./auth.local.js";
+
 const indexdb = ["tun-cache"];
 
 export async function logout() {
@@ -10,7 +11,7 @@ export async function logout() {
         console.log(`[auth.logout]: ${err}`);
     }
 
-    local.map(x => localStorage.removeItem(x));
+    clearLocal();
 
     const { TDatabase } = await import("../modules/TDatabase.js");
 

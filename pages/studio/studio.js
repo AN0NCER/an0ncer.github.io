@@ -2,7 +2,7 @@ import { TMenu } from "/javascript/core/menu.core.js";
 import { TScrollbar } from "/javascript/modules/tun.scrollbar.js";
 import { stickySide } from "/javascript/modules/dubs/dubs.sticky.js";
 import { getStudio } from "/javascript/modules/dubs/api.dubs.js";
-import { toggleFav } from "/javascript/modules/dubs/dubs.favorites.js";
+import { isFav, onFav, toggleFav } from "/javascript/modules/dubs/dubs.favorites.js";
 import { KIND_NAME } from "/javascript/modules/dubs/dubs.format.js";
 import { markBranch, markFav, profileSkeleton, renderBranches, renderGenres, renderHero, renderKinds, renderKpis, renderStates, renderTop, renderYears } from "./modules/mod.profile.js";
 import { focusSearch, initTitles, renderFresh, showBranch, showState } from "./modules/mod.titles.js";
@@ -74,6 +74,12 @@ async function load() {
 }
 
 /* ---------- обработчики ---------- */
+
+// Избранное поменяли здесь, в другой вкладке или на другом устройстве
+onFav(() => {
+    const fav = document.querySelector('.hero .fav-btn');
+    if (fav && profile) markFav(fav, isFav(profile));
+});
 
 // Шапка студии: избранное и «Искать в озвучке»
 document.querySelector('.hero').addEventListener('click', (e) => {

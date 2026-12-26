@@ -1,4 +1,5 @@
-const local = ["anime-db", "access_token", "access_whoami"];
+import { clearLocal } from "./auth.local.js";
+
 const indexdb = ["tun-cache"];
 
 const codes = {
@@ -12,7 +13,7 @@ export async function login(code) {
     const { OAuth } = await import("../core/main.core.js");
 
     OAuth.events.clear();
-    local.map(x => localStorage.removeItem(x));
+    clearLocal();
 
     for (let i = 0; i < indexdb.length; i++) {
         const name = indexdb[i];
