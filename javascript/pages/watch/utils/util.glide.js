@@ -44,6 +44,11 @@ export function createGlide(dom, { axis = 'x', ease = 0.18, wheel = true, busy =
     /** Куда едем: копится по щелчкам колеса, догоняется покадрово */
     let target = null;
     let frame = null;
+    /**
+     * Точное положение во время анимации. Браузер округляет прокрутку, и по прочитанному
+     * обратно значению последние пиксели не проехать: шаг меньше округления теряется
+     */
+    let pos = 0;
 
     const max = () => Math.max(dom[full] - dom[size], 0);
 
@@ -59,7 +64,7 @@ export function createGlide(dom, { axis = 'x', ease = 0.18, wheel = true, busy =
     };
 
     const tick = () => {
-        const diff = target - dom[prop];
+        const diff = target - pos;
 
         // Доехали — снимаем блокировку, и примагничивание (если оно есть)
         // доводит контейнер до ближайшего элемента
@@ -68,7 +73,8 @@ export function createGlide(dom, { axis = 'x', ease = 0.18, wheel = true, busy =
             return stop();
         }
 
-        dom[prop] += diff * ease;
+        pos += diff * ease;
+        dom[prop] = pos;
         frame = requestAnimationFrame(tick);
     };
 
@@ -88,6 +94,7 @@ export function createGlide(dom, { axis = 'x', ease = 0.18, wheel = true, busy =
         }
 
         target = next;
+        pos = dom[prop];
         if (busy) dom.classList.add(busy);
 
         frame = requestAnimationFrame(tick);
