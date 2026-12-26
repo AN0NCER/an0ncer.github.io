@@ -173,7 +173,8 @@
   cursor: grab;
   touch-action: pan-y;
   -webkit-user-select: none;
-  user-select: none;
+  -moz-user-select: none;
+       user-select: none;
 }
 .as-sheet .score-track .scroll-area:active {
   cursor: grabbing;
@@ -201,6 +202,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  width: -moz-max-content;
   width: max-content;
   height: 100%;
   gap: 10px;
@@ -332,7 +334,8 @@
   opacity: 0.5;
   pointer-events: none;
   -webkit-user-select: none;
-  user-select: none;
+  -moz-user-select: none;
+       user-select: none;
 }
 .as-sheet .sp-cover {
   position: absolute;
@@ -1116,7 +1119,8 @@
   height: 64px;
   flex: none;
   border-radius: 8px;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
   background: #252930;
 }
 .as-sheet .as-anime div {
@@ -1157,7 +1161,8 @@
   line-height: 1.9;
   caret-color: #4AA8F5;
   -webkit-user-select: text;
-  user-select: text;
+  -moz-user-select: text;
+       user-select: text;
 }
 .as-sheet .as-editor.-empty::before {
   content: attr(data-placeholder);
@@ -1408,8 +1413,10 @@
   height: 28px;
   flex: none;
   border-radius: 50%;
-  object-fit: cover;
-  object-position: 50% 12%;
+  -o-object-fit: cover;
+     object-fit: cover;
+  -o-object-position: 50% 12%;
+     object-position: 50% 12%;
   display: grid;
   place-items: center;
   background: #252930;
@@ -1425,7 +1432,8 @@
   height: 56px;
   flex: none;
   border-radius: 8px;
-  object-fit: cover;
+  -o-object-fit: cover;
+     object-fit: cover;
   display: grid;
   place-items: center;
   background: #252930;

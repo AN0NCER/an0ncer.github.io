@@ -22,6 +22,11 @@ const easeInOut = (p) => p * p * (3 - 2 * p);
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+/** Поставить переменную, если она изменилась @param {HTMLElement} el @param {string} name @param {string} value */
+const put = (el, name, value) => {
+    if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+};
+
 /**
  * @typedef {'closed' | 'mid' | 'full'} TSheetState
  *
@@ -57,6 +62,10 @@ export class TSheet {
     /** Край выглядывает, окно закрыто */
     #peeking = false;
     #unwatch = null;
+    /** Полоска сверху @type {HTMLElement | null} */
+    #grab = null;
+    /** Стоят у нижнего края экрана: панели окна и элементы с data-ts-dock @type {HTMLElement[]} */
+    #docked = [];
     /** @type {ResizeObserver | null} */
     #ro = null;
     /** Прокрутка содержимого на каждом экране @type {Record<string, number>} */
@@ -85,6 +94,8 @@ export class TSheet {
         this.head = this.panel.querySelector('.ts-head');
         this.body = this.panel.querySelector('.ts-body');
         this.dock = this.panel.querySelector('.ts-dock');
+        this.#grab = this.panel.querySelector('.ts-grab');
+        this.#docked = [...this.panel.querySelectorAll('.ts-dock, [data-ts-dock]')];
 
         this.opts = { size, desk, land, closable };
         this.verification = verification;
@@ -468,18 +479,21 @@ export class TSheet {
         this.top = full;
         this.points = { closed: H, mid, full: fit ? mid : full };
 
-        const s = this.root.style;
-        s.setProperty('--ts-full', `${full}px`);
-        s.setProperty('--ts-safe-top', `${this.safe.top}px`);
-        s.setProperty('--ts-safe-bottom', `${this.safe.bottom}px`);
-        s.setProperty('--ts-safe-left', `${this.safe.left}px`);
-        s.setProperty('--ts-safe-right', `${this.safe.right}px`);
-        s.setProperty('--ts-dock-h', `${this.dock && this.opts.size === 'tall' ? this.dock.offsetHeight : 0}px`);
+        const { root } = this;
+        put(root, '--ts-full', `${full}px`);
+        put(root, '--ts-safe-top', `${this.safe.top}px`);
+        put(root, '--ts-safe-bottom', `${this.safe.bottom}px`);
+        put(root, '--ts-safe-left', `${this.safe.left}px`);
+        put(root, '--ts-safe-right', `${this.safe.right}px`);
+        put(root, '--ts-dock-h', `${this.dock && this.opts.size === 'tall' ? this.dock.offsetHeight : 0}px`);
         // В среднем положении низ окна за экраном: на столько же больше отступ снизу у содержимого
-        s.setProperty('--ts-low', `${this.motion === 'y' ? mid - full : 0}px`);
+        put(root, '--ts-low', `${this.motion === 'y' ? mid - full : 0}px`);
     }
 
-    /** Один раз в кадр: сдвиг окна и переменные для стилей и модулей */
+    /**
+     * Один раз в кадр: сдвиг окна и переменные для стилей. Переменные — на тех элементах, которым нужны:
+     * с корня их наследует всё содержимое, и браузер пересчитывал бы его стили в каждом кадре
+     */
     #render() {
         const { closed, mid, full } = this.points;
         const y = this.y;
@@ -499,13 +513,12 @@ export class TSheet {
 
         this.panel.style.transform = this.motion === 'y' ? `translate3d(0, ${y}px, 0)` : '';
 
-        const s = this.root.style;
-        s.setProperty('--ts-y', `${y}px`);
-        s.setProperty('--ts-o', o.toFixed(4));
-        s.setProperty('--ts-p', p.toFixed(4));
-        s.setProperty('--ts-dock', `${dock}px`);
+        if (this.scrim) put(this.scrim, '--ts-o', o.toFixed(4));
+        if (this.motion === 'fade') put(this.root, '--ts-o', o.toFixed(4));
+        if (this.#grab) put(this.#grab, '--ts-p', p.toFixed(4));
+        for (const el of this.#docked) put(el, '--ts-dock', `${dock}px`);
         // Окно вытянули выше верхнего положения: под ним открылся бы низ экрана
-        s.setProperty('--ts-over', `${this.motion === 'y' ? Math.max(0, full - y) : 0}px`);
+        put(this.root, '--ts-over', `${this.motion === 'y' ? Math.max(0, full - y) : 0}px`);
 
         this.#emit('move', { y, o, p, v: this.v });
     }

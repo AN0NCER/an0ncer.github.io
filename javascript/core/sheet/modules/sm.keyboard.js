@@ -9,6 +9,8 @@ import { Module } from "../sheet.module.js";
 
 /** Видимая часть меньше экрана на столько — значит, открыта клавиатура, px */
 const KB_MIN = 80;
+/** Поля, к которым открывается клавиатура */
+const FIELD = 'input, textarea, select, [contenteditable]';
 
 export class Keyboard extends Module {
     #frame = 0;
@@ -96,7 +98,7 @@ export class Keyboard extends Module {
         this.#timer = setTimeout(() => {
             const el = document.activeElement;
             const body = this.win?.body;
-            if (!el || !body || !body.contains(el)) return;
+            if (!el?.matches(FIELD) || !body?.contains(el)) return;
             el.scrollIntoView({ block: 'nearest' });
         }, 300);
     }

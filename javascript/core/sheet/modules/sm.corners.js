@@ -44,24 +44,25 @@ export class Corners extends Module {
 
     off() {
         super.off();
-        const s = this.win?.root.style;
-        s?.removeProperty('--ts-r');
-        s?.removeProperty('--ts-pad');
+        if (this.win) this.#reset();
+    }
+
+    #reset() {
+        const { panel } = this.win;
+        panel.style.borderRadius = '';
+        panel.style.paddingTop = '';
+        panel.querySelector('.ts-grab')?.style.removeProperty('--ts-pad');
         this.#r = this.#pad = -1;
     }
 
-    /** @param {number} y */
+    /** Стили — на самой панели, а не переменными: переменную наследовало бы всё содержимое @param {number} y */
     #paint(y) {
         const win = this.win;
-        const s = win.root.style;
+        const s = win.panel.style;
 
         // Боком и на ПК скругление задают стили вида
         if (win.view !== 'phone') {
-            if (this.#r !== -1) {
-                s.removeProperty('--ts-r');
-                s.removeProperty('--ts-pad');
-                this.#r = this.#pad = -1;
-            }
+            if (this.#r !== -1) this.#reset();
             return;
         }
 
@@ -73,12 +74,14 @@ export class Corners extends Module {
 
         if (r !== this.#r) {
             this.#r = r;
-            s.setProperty('--ts-r', `${r}px`);
+            s.borderRadius = `${r}px ${r}px 0 0`;
         }
 
         if (pad !== this.#pad) {
             this.#pad = pad;
-            s.setProperty('--ts-pad', `${pad}px`);
+            s.paddingTop = `${pad}px`;
+            // У шапки с картинкой полоска лежит поверх неё и опускается сама
+            win.panel.querySelector('.ts-grab')?.style.setProperty('--ts-pad', `${pad}px`);
         }
     }
 }

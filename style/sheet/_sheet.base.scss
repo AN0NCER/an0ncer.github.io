@@ -1,8 +1,8 @@
-// Каркас окна. Положение пишет скрипт: transform у .ts-panel и переменные на корне:
-// --ts-y (сдвиг), --ts-o (0 закрыто → 1 открыто), --ts-p (0 начальная высота → 1 весь экран),
-// --ts-over (насколько окно вытянуто выше верхнего положения),
-// --ts-dock (сдвиг нижней панели), --ts-dock-h (её высота), --ts-full (верх полного положения), --ts-safe-top / --ts-safe-bottom.
-// Модули: --ts-r (скругление, Corners), --ts-pad (отступ под строку состояния, Corners), opacity затемнения (Backdrop).
+// Каркас окна. Положение пишет скрипт: transform у .ts-panel и переменные.
+// Каждый кадр — на тех элементах, которым нужны: --ts-o (0 закрыто → 1 открыто) — .ts-scrim, а при появлении стилями и корень;
+// --ts-p (0 начальная высота → 1 весь экран) — .ts-grab; --ts-dock (сдвиг нижней панели) — .ts-dock и [data-ts-dock].
+// На корне: --ts-over (насколько окно вытянуто выше верхнего положения), --ts-dock-h (её высота), --ts-low (насколько низ окна в середине за экраном), --ts-full (верх полного положения), --ts-safe-top / --ts-safe-bottom.
+// Модули: скругление и отступ под строку состояния у .ts-panel, --ts-pad у .ts-grab (Corners), opacity затемнения (Backdrop).
 // Включённые эффекты — в атрибуте data-fx корня.
 
 // Пока открыто окно, страница не прокручивается
@@ -82,9 +82,11 @@ html.-ts-pageback body {
     top: 0;
     display: flex;
     flex-direction: column;
+    // Отступ под строку состояния — внутри высоты, иначе низ окна уходит за экран
+    box-sizing: border-box;
     background: $ts-page;
-    border-radius: var(--ts-r, $ts-radius) var(--ts-r, $ts-radius) 0 0;
-    padding-top: var(--ts-pad, 0px);
+    // На телефоне скругление и отступ сверху пишет модуль Corners
+    border-radius: $ts-radius $ts-radius 0 0;
     box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.07);
     overflow: hidden;
     pointer-events: auto;
@@ -134,6 +136,11 @@ html.-ts-pageback body {
     padding-bottom: var(--ts-dock-h, 0px);
 }
 
+// Середина: панель у края экрана, а низ окна ниже — конец содержимого не должен уходить под панель
+.tsheet.-tall[data-state="mid"] .ts-body {
+    padding-bottom: calc(var(--ts-dock-h, 0px) + var(--ts-low, 0px));
+}
+
 .tsheet.-fit .ts-body {
     flex: 0 1 auto;
 }
@@ -144,6 +151,11 @@ html.-ts-pageback body {
     z-index: 2;
     padding-bottom: max(14px, var(--ts-safe-bottom, 0px));
     transform: translate3d(0, var(--ts-dock, 0px), 0);
+}
+
+// На телефоне кнопки не прижаты к безопасной зоне: одинаковый отступ от неё и от края экрана без неё
+:where(.tsheet[data-view="phone"]) .ts-dock {
+    padding-bottom: calc(var(--ts-safe-bottom, 0px) + 14px);
 }
 
 .tsheet.-ts-kb .ts-dock {
