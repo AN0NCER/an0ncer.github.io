@@ -139,6 +139,16 @@ export const Tunime = new class {
         }
     }
 
+    dubs = {
+        /**
+         * Аниме, которые пользователь смотрит с этой озвучкой
+         * @param {number} dub id перевода
+         */
+        seen: (dub) => {
+            return this.fetch(`/dubs/seen/${dub}`, { method: 'GET' });
+        }
+    }
+
     mark = {
         anime: (aid) => {
             return this.fetch(`/anime/${aid}`, { method: 'PUT' });

@@ -1,4 +1,4 @@
-/** API озвучек — каталог студий, страница студии, блок «Озвучки» на поиске, франшиза на странице просмотра */
+/** API озвучек — каталог студий, страница студии, блок «Озвучки» на поиске, франшиза и окно «Озвучки» на странице просмотра */
 const DEFAULT_BASE = 'https://dub.tunime.app/api/v1';
 
 /** Адрес API можно подменить через localStorage['tun-dub-api'] */
@@ -207,4 +207,62 @@ export async function getTitles(ids, studio, signal) {
  */
 export function getStudioGenres(id, signal) {
     return get(`/studios/${encodeURIComponent(id)}/genres`, signal);
+}
+
+/**
+ * Ветка Kodik на тайтле: студия и состояние озвучки (по студии целиком, лучшая ветка).
+ *
+ * @typedef {Object} TDubBranch
+ * @property {number} studio - id студии (ключ в `studios`)
+ * @property {string|null} role - main, subs, old, 18+, rebrand…
+ * @property {boolean} subs
+ * @property {'caught'|'behind'|'complete'|'inprogress'|'abandoned'|'unknown'|null} state
+ * @property {number|null} ep
+ * @property {number|null} season
+ * @property {string|null} progress - последнее движение студии на тайтле, ISO
+ * @property {boolean} exclusive
+ */
+
+/**
+ * @typedef {Object} TDubStudioInfo
+ * @property {string} name
+ * @property {string} short
+ * @property {string} kind
+ */
+
+/**
+ * Озвучки тайтла для окна «Озвучки»: translation.id → студия.
+ *
+ * @param {number|string} id - shikimori id
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<{id: string, inKodik: boolean, kind: string|null, status: string|null, aired: number|null,
+ *  total: number|null, studios: Record<string, TDubStudioInfo>, translations: Record<string, TDubBranch>}>}
+ */
+export function getAnimeDubs(id, signal) {
+    return get(`/anime/${encodeURIComponent(id)}/dubs`, signal);
+}
+
+/**
+ * Все студии на тайтлах списка (франшиза): `dubs` и `subs` — [студия, серия, состояние].
+ * id сортируются: у всех тайтлов одной франшизы адрес один и тот же — ответ берётся из кэша.
+ *
+ * @param {(number|string)[]} ids - shikimori id
+ * @param {AbortSignal} [signal]
+ * @returns {Promise<{studios: Record<string, TDubStudioInfo>, items: {id: string, inKodik: boolean, kind: string|null,
+ *  status: string|null, aired: number|null, total: number|null, dubs: [number, number|null, string|null][],
+ *  subs: [number, number|null, string|null][]}[]}>}
+ */
+export async function getTitlesDubs(ids, signal) {
+    const sorted = [...new Set(ids.map(Number))].sort((a, b) => a - b);
+    const chunks = [];
+    for (let i = 0; i < sorted.length; i += TITLES_IDS_LIMIT) {
+        chunks.push(sorted.slice(i, i + TITLES_IDS_LIMIT));
+    }
+    const pages = await Promise.all(chunks.map((part) => get(`/titles?ids=${part.join(',')}&dubs=1`, signal)));
+    // В ответе нет `dubs` — параметр не применился, ответ в другом виде
+    if (pages.some((page) => !page.dubs)) throw Object.assign(new Error('dub api: dubs=1 не поддерживается'), { status: 501 });
+    return {
+        studios: Object.assign({}, ...pages.map((page) => page.studios)),
+        items: pages.flatMap((page) => page.items || []),
+    };
 }
