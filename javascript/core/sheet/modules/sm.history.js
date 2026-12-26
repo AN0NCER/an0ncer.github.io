@@ -10,21 +10,41 @@ const KEY = 'tsheet';
 /** @type {{ win: TSheet, token: number }[]} */
 const entries = [];
 let seq = 0;
-/** Сколько popstate от своих history.back() ещё придёт */
+/** Сколько popstate от своих history.back() и go() ещё придёт */
 let ignore = 0;
-/** Окна ждут, пока пройдут свои history.back(), чтобы pushState не попал перед ними
+/** Ждут, пока пройдут свои history.back(): убрать записи окон, потом добавить новые
  * @type {Function[]} */
-const waiting = [];
+const backs = [];
+/** @type {Function[]} */
+const adds = [];
+/** @type {Function[]} */
+const settled = [];
+
+/** Сколько фреймов сейчас переходит — см. frameNavigate */
+let holds = 0;
+/** Записи открытых окон сняты на время перехода фрейма */
+let detached = false;
+/** @type {Promise<void> | null} */
+let detaching = null;
 
 function current() {
     return history.state && typeof history.state === 'object' ? history.state[KEY] : undefined;
 }
 
+const push = (token) => history.pushState({ ...(history.state || {}), [KEY]: token }, '');
+
+/** Свои переходы закончились — выполнить то, что их ждало */
+function flush() {
+    while (ignore === 0 && backs.length) backs.shift()();
+    if (ignore > 0) return;
+    settled.splice(0).forEach((fn) => fn());
+    while (ignore === 0 && holds === 0 && adds.length) adds.shift()();
+}
+
 function onPop() {
     if (ignore > 0) {
         ignore--;
-        while (ignore === 0 && waiting.length) waiting.shift()();
-        if (ignore === 0 && entries.length === 0) listen(false);
+        flush();
         return;
     }
 
@@ -33,12 +53,51 @@ function onPop() {
     const keep = entries.findIndex(e => e.token === now);
     const drop = entries.splice(keep + 1);
     drop.reverse().forEach(e => e.win.hide());
-    if (entries.length === 0) listen(false);
 }
 
-function listen(on) {
-    if (on) window.addEventListener('popstate', onPop);
-    else window.removeEventListener('popstate', onPop);
+window.addEventListener('popstate', onPop);
+
+/** Снять записи открытых окон */
+async function detach() {
+    const settle = () => new Promise((resolve) => settled.push(resolve));
+
+    while (ignore > 0) await settle();
+    // Адрес меняли поверх записи окна — историю не трогаем
+    if (!entries.length || current() !== entries[entries.length - 1].token) return;
+
+    ignore++;
+    history.go(-entries.length);
+    await settle();
+    detached = true;
+}
+
+/** Вернуть записи окон, которые ещё открыты */
+function release() {
+    if (--holds > 0) return;
+    if (detached) {
+        detached = false;
+        entries.forEach((e) => push(e.token));
+    }
+    flush();
+}
+
+/**
+ * Переход во фрейме страницы (location.replace). Адрес фрейма хранится в записи истории, и при закрытии окна
+ * браузер вернул бы фрейму тот, что был до открытия. Поэтому переход — без записей окон,
+ * а новые не добавляются, пока он не закончится. Окон нет — run вызывается сразу
+ * @param {() => Promise<any> | void} run начинает переход; промис — когда фрейм открыл новый адрес
+ */
+export async function frameNavigate(run) {
+    holds++;
+    try {
+        if (ignore > 0 || (entries.length && !detached)) {
+            detaching ??= detach().finally(() => { detaching = null; });
+            await detaching;
+        }
+        await run();
+    } finally {
+        release();
+    }
 }
 
 export class History extends Module {
@@ -67,12 +126,11 @@ export class History extends Module {
         const add = () => {
             // Окно успели закрыть, пока ждали
             if (this.#token !== token || !this.win?.showed) return;
-            if (entries.length === 0) listen(true);
             entries.push({ win: this.win, token });
-            history.pushState({ ...(history.state || {}), [KEY]: token }, '');
+            push(token);
         };
 
-        if (ignore > 0) waiting.push(add);
+        if (ignore > 0 || holds > 0) adds.push(add);
         else add();
     }
 
@@ -86,18 +144,16 @@ export class History extends Module {
         if (i === -1) return;
 
         entries.splice(i, 1);
-        if (entries.length === 0 && ignore === 0) listen(false);
 
         // Своя запись — текущая: убрать её из истории. Иначе (адрес меняли поверх) оставить как есть
         const back = () => {
             if (current() !== token) return;
-            if (entries.length === 0) listen(true);
             ignore++;
             history.back();
         };
 
         // Вместе с этим закрыли окно сверху: его запись ещё убирается
-        if (ignore > 0) waiting.push(back);
+        if (ignore > 0) backs.push(back);
         else back();
     }
 }
