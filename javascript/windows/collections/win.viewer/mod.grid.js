@@ -70,6 +70,17 @@ export function createGrid(dom, source, { cid = null, onMore = () => { } } = {})
     return {
         add,
 
+        /**
+         * Убрать карточки
+         * @param {number[]} ids
+         */
+        remove(ids = []) {
+            for (const id of ids) {
+                dom.querySelector(`.card-anime[data-id="${id}"]`)?.remove();
+            }
+            watchLast();
+        },
+
         clear() {
             observer.disconnect();
             dom.innerHTML = '';

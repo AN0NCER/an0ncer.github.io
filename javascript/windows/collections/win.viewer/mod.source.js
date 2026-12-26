@@ -19,8 +19,12 @@ const CHUNK = 50;
  *
  * Состав известен сразу, а карточек нет: коллекция бывает на сотни
  * аниме, поэтому тянем порциями по мере прокрутки.
+ *
+ * @param {{fields?: Array, logged?: boolean, onload?: (animes: Object[]) => void}} [opts]
+ *  fields — поля вместо обычных (обычные должны в них входить), logged —
+ *  запрос от имени пользователя, onload — пришла порция
  */
-export function createSource() {
+export function createSource({ fields = FIELDS, logged = false, onload = () => { } } = {}) {
     /** @type {Map<number, Object>} */
     const cache = new Map();
 
@@ -52,7 +56,7 @@ export function createSource() {
                     { ids: `"${chunk.join(',')}"`, limit: chunk.length },
                     () => { },
                     signal
-                ).POST(FIELDS);
+                ).POST(fields, logged);
 
                 // Shikimori режет частые обращения: одна попытка после паузы
                 if (response.failed && response.status === 429 && retry) {
@@ -70,9 +74,12 @@ export function createSource() {
                     if (signal.aborted) return { ok: false, missing: [] };
                     if (response.failed) return { ok: false, missing: [] };
 
-                    for (const anime of response.data?.animes ?? []) {
+                    const animes = response.data?.animes ?? [];
+
+                    for (const anime of animes) {
                         cache.set(Number(anime.id), anime);
                     }
+                    onload(animes);
                 }
             } catch (err) {
                 return { ok: signal.aborted, missing: [] };

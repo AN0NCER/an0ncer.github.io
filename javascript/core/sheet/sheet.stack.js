@@ -4,12 +4,16 @@
 const stack = [];
 const BASE_Z = 300;
 
+/** Открытые окна TWindow */
+const others = () => [...document.querySelectorAll('.windowed:not(.hide), .windowed-right:not(.hide)')];
+
 function onKey(e) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     const win = top();
     if (!win) return;
     // Поверх открыто окно TWindow
-    if (document.querySelector('.windowed:not(.hide), .windowed-right:not(.hide)')) return;
+    const z = Number(win.root.style.zIndex);
+    if (others().some((el) => Number(getComputedStyle(el).zIndex) >= z)) return;
     e.preventDefault();
     win.dismiss();
 }
@@ -49,7 +53,8 @@ export function scrollsX(el, stop) {
 
 function lock(on) {
     document.documentElement.classList.toggle('-ts-lock', on);
-    document.body.classList.toggle('-noscrol', on);
+    // Окно TWindow под последним закрытым ещё открыто — страница остаётся неподвижной
+    document.body.classList.toggle('-noscrol', on || others().length > 0);
 
     if (on) {
         document.addEventListener('keydown', onKey);
