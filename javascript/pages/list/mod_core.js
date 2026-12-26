@@ -1,7 +1,7 @@
 import { ACard } from "../../modules/AnimeCard.js";
 import { Sleep } from "../../modules/functions.js";
 import { GraphQl } from "../../modules/api.shiki.js"
-import { AList } from "./mod_alist.js";
+import { AList, ANIME, RATE, Rates, remember } from "./mod_alist.js";
 import { Carousel } from "./mod_carousel.js";
 import { AFilter } from "./mod_filter.js";
 
@@ -10,7 +10,12 @@ class CustomList extends AList {
         super({ core, status, dom });
 
         this.L = `"planned,watching,rewatching,completed,on_hold,dropped"`;
-        this.D = ["id", "russian", "name", "score", { airedOn: ["year"] }, { poster: ["mainUrl"] }, "kind", { userRate: ["id", "status", "score", "updatedAt"] }];
+        this.D = [...ANIME, { userRate: RATE }];
+    }
+
+    /** Здесь аниме с любым статусом, разделены они по типу */
+    Fits(rate) {
+        return (rate.anime.kind === "movie") === (this.status === "movie");
     }
 
     Load({ ins, sort } = { ins: "append", sort: undefined }) {
@@ -64,7 +69,7 @@ class CustomList extends AList {
                     if (response.failed) {
                         if (response.status == 429) {
                             await Sleep(1000);
-                            return load();
+                            return resolve(load());
                         }
                         resolve();
                         return console.log('Не удалось загрузить список аниме');
@@ -75,7 +80,7 @@ class CustomList extends AList {
                         return console.log('Не удалось загрузить список аниме');
                     }
 
-                    if (this.page === 1) {
+                    if (this.page === 1 && !this.shifted) {
                         this.Empty();
                     }
 
@@ -85,13 +90,15 @@ class CustomList extends AList {
                         this.loaded = true;
                     }
 
+                    response.data.animes = this.Fresh(response.data.animes);
+
                     for (let i = 0; i < response.data.animes.length; i++) {
                         const userRate = response.data.animes[i].userRate;
                         delete response.data.animes[i].userRate;
                         const anime = response.data.animes[i];
                         userRate.anime = anime;
 
-                        this.list.push(userRate);
+                        this.list.push(remember(userRate));
                         this.$element.append(ACard.GenV2({ anime, data: { score: userRate.score, kind: anime.kind }, exclude: ["score"] }));
                     }
 
@@ -239,6 +246,107 @@ const ICarousel = () => {
     });
 }
 
+/** Страница прокручена почти до конца */
+const AtEnd = () => {
+    const app = $('.app')[0];
+    return app.scrollTop + 200 + app.clientHeight >= app.scrollHeight;
+}
+
+/** Из списка убрали аниме: догрузить, если внизу стало пусто */
+const Refill = async () => {
+    const list = CORE.alist;
+    while (!SEARCH_ENABLE && list === CORE.alist && AtEnd() && !list.loaded && !LOADED) {
+        const page = list.page;
+        LOADED = true;
+        await CORE.Load("append");
+        LOADED = false;
+        // Страница не загрузилась
+        if (list.page === page) return;
+    }
+}
+
+/** Карточки аниме в списке и в поиске */
+const Cards = (id) => $(`.anime-content .card-anime[data-id="${id}"]`);
+
+/**
+ * Запись списка для карточки
+ * @param {string} id - id аниме
+ */
+export const FindRate = (id) => Rates.get(String(id));
+
+/**
+ * Запись изменили в окне: обновляет её во всех списках и на карточках
+ * @param {string} id - id аниме
+ * @param {object} fields
+ */
+export const PatchRate = (id, fields) => {
+    id = String(id);
+
+    for (const rate of new Set([Rates.get(id), ...CORE.list.flatMap(x => x.list.filter(y => String(y.anime.id) === id))])) {
+        if (rate) Object.assign(rate, fields);
+    }
+
+    const { score, status } = Rates.get(id);
+    Cards(id).each((_, card) => {
+        const box = card.querySelector('.card-content');
+        let badge = box.querySelector('.score');
+
+        if (!score) badge?.remove();
+        else {
+            if (!badge) {
+                badge = document.createElement('div');
+                badge.className = 'score';
+                box.append(badge);
+            }
+            badge.textContent = score;
+        }
+
+        // Есть только в поиске: по нему отбирают вкладки
+        if (card.dataset.status) card.dataset.status = status;
+    });
+}
+
+/** Карточки, убранные из результатов поиска: id аниме → карточка и следующая за ней */
+const FOUND = new Map();
+
+/**
+ * Аниме сменило статус, удалено или возвращено: раскладывает его по вкладкам
+ * @param {string} id - id аниме
+ * @param {boolean} [removed] - аниме больше нет в списке
+ */
+export const MoveRate = (id, removed = false) => {
+    id = String(id);
+    const rate = Rates.get(id);
+
+    for (const list of CORE.list) {
+        const here = list.Has(id), fits = !removed && list.Fits(rate);
+        if (here === fits) continue;
+
+        // Остальные вкладки загрузятся заново, когда их откроют
+        if (list !== CORE.alist) list.Reset();
+        else if (here) {
+            list.Drop(id);
+            // Список стал короче: прежней высоты прокрутка уже не достигнет
+            LAST_SCROLL_TOP = 0;
+        }
+        else list.Put(rate);
+    }
+
+    const found = $('.anime-search-result');
+    if (removed) {
+        const card = found.children(`.card-anime[data-id="${id}"]`);
+        if (card.length) FOUND.set(id, { card, next: card.next() });
+        card.detach();
+    } else if (FOUND.has(id)) {
+        const { card, next } = FOUND.get(id);
+        FOUND.delete(id);
+        if (next.parent().is(found)) next.before(card);
+        else found.append(card);
+    }
+
+    Refill();
+}
+
 const IScroll = () => {
     const $element = $('.app');
     $element.on('scroll', function () {
@@ -317,7 +425,7 @@ class Search {
                 if (response.failed) {
                     if (response.status == 429) {
                         await Sleep(1000);
-                        return this.#load();
+                        return resolve(this.#load());
                     }
                     resolve([]);
                     return console.log('Не удалось выполнить поиск');
@@ -334,8 +442,9 @@ class Search {
                 }
 
                 this.list = response.data.animes;
+                for (const { userRate, ...anime } of this.list) remember({ ...userRate, anime });
                 resolve(this.list);
-            }).POST(["id", "russian", "name", "score", { airedOn: ["year"] }, { poster: ["mainUrl"] }, "kind", { userRate: ["id", "status", "score", "updatedAt"] }], true);
+            }).POST([...ANIME, { userRate: RATE }], true);
         })
     }
 

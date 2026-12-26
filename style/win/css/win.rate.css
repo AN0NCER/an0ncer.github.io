@@ -1,0 +1,386 @@
+.rs-sheet[data-status=watching],
+.rs-sheet [data-v=watching] {
+  --s: #3DDC97;
+  --s-bg: rgba(61, 220, 151, 0.18);
+}
+.rs-sheet[data-status=rewatching],
+.rs-sheet [data-v=rewatching] {
+  --s: #3DDC97;
+  --s-bg: rgba(61, 220, 151, 0.18);
+}
+.rs-sheet[data-status=completed],
+.rs-sheet [data-v=completed] {
+  --s: #3DDC97;
+  --s-bg: rgba(61, 220, 151, 0.18);
+}
+.rs-sheet[data-status=planned],
+.rs-sheet [data-v=planned] {
+  --s: #2393F1;
+  --s-bg: rgba(35, 147, 241, 0.18);
+}
+.rs-sheet[data-status=on_hold],
+.rs-sheet [data-v=on_hold] {
+  --s: #E9AE52;
+  --s-bg: rgba(233, 174, 82, 0.18);
+}
+.rs-sheet[data-status=dropped],
+.rs-sheet [data-v=dropped] {
+  --s: #FF5A5E;
+  --s-bg: rgba(255, 90, 94, 0.18);
+}
+.rs-sheet .as-main {
+  padding-bottom: 10px;
+}
+.rs-sheet .rs-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.rs-sheet .rs-saved::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3DDC97;
+}
+.rs-sheet .rs-saved.-wait::before {
+  background: #E9AE52;
+}
+.rs-sheet .rs-saved.-tip::before {
+  content: none;
+}
+.rs-sheet .rs-sts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 16px 0;
+}
+.rs-sheet .rs-sts button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 78px;
+  border-radius: 12px;
+  background: #191C21;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.12s;
+}
+.rs-sheet .rs-sts button:active {
+  transform: scale(0.96);
+}
+.rs-sheet .rs-sts button svg {
+  width: 24px;
+  height: 24px;
+  color: rgba(255, 255, 255, 0.5);
+  transition: color 0.2s;
+}
+.rs-sheet .rs-sts button[aria-checked=true] {
+  background: var(--s-bg);
+  box-shadow: inset 0 0 0 1.5px var(--s);
+  color: #fff;
+  font-weight: 700;
+}
+.rs-sheet .rs-sts button[aria-checked=true] svg {
+  color: var(--s);
+}
+.rs-sheet[data-view=land] .rs-sts button {
+  gap: 4px;
+  height: 58px;
+}
+.rs-sheet[data-view=land] .rs-sts button svg {
+  width: 19px;
+  height: 19px;
+}
+.rs-sheet .rs-step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 66px;
+  margin: 10px 16px 0;
+  padding: 4px;
+  border-radius: 999px;
+  background: #0B0D11;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+.rs-sheet .rs-step button {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.12s, opacity 0.2s;
+}
+.rs-sheet .rs-step button:active:not(:disabled) {
+  transform: scale(0.92);
+}
+.rs-sheet .rs-step button svg {
+  width: 22px;
+  height: 22px;
+}
+.rs-sheet .rs-step button.-plus:not(:disabled) {
+  background: #2393F1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.rs-sheet .rs-eps {
+  margin-top: 20px;
+}
+.rs-sheet .rs-eps .as-head {
+  margin-top: 0;
+}
+.rs-sheet .rs-num {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+  cursor: text;
+}
+.rs-sheet .rs-num > span:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+}
+.rs-sheet .rs-num em {
+  font-style: normal;
+}
+.rs-sheet .rs-num input {
+  width: calc(var(--n, 1) * 1ch + 4px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  outline: none;
+  color: #fff;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 800;
+  text-align: center;
+}
+.rs-sheet .rs-num input:focus:not(:read-only) {
+  background: rgba(35, 147, 241, 0.3);
+}
+.rs-sheet .rs-bar {
+  position: relative;
+  display: block;
+  height: 5px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.rs-sheet .rs-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.rs-sheet .rs-bar i + i {
+  background: var(--s);
+  transition: width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.2s;
+}
+.rs-sheet .rs-anons {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 18px 16px 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+}
+.rs-sheet .rs-list {
+  margin: 18px 16px 0;
+  border-radius: 18px;
+  background: #191C21;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+.rs-sheet .rs-list > * {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+}
+.rs-sheet .rs-list > :not([hidden]) ~ * {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.rs-sheet .rs-list > button > svg:last-child {
+  width: 20px;
+  height: 20px;
+  color: rgba(255, 255, 255, 0.62);
+}
+.rs-sheet .rs-list > button:focus-visible {
+  outline-offset: -2px;
+}
+.rs-sheet .rs-ico {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #252930;
+}
+.rs-sheet .rs-ico svg {
+  width: 19px;
+  height: 19px;
+}
+.rs-sheet [aria-busy=true] .rs-ico svg {
+  opacity: 0;
+}
+.rs-sheet [aria-busy=true] .rs-ico::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(74, 168, 245, 0.25);
+  border-top-color: #4AA8F5;
+  animation: as-spin 0.8s linear infinite;
+}
+.rs-sheet .rs-tx {
+  flex: 1;
+  min-width: 0;
+}
+.rs-sheet .rs-tx b,
+.rs-sheet .rs-tx span {
+  display: block;
+  line-height: 1.35;
+}
+.rs-sheet .rs-tx b {
+  font-size: 15px;
+  font-weight: 700;
+}
+.rs-sheet .rs-tx span {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.62);
+}
+.rs-sheet .rs-list .rs-tx span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rs-sheet .rs-re > * {
+  transition: opacity 0.2s;
+}
+.rs-sheet .rs-re.-off > * {
+  opacity: 0.4;
+}
+.rs-sheet .rs-mini {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -4px;
+}
+.rs-sheet .rs-mini button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #252930;
+  touch-action: manipulation;
+  transition: opacity 0.2s;
+}
+.rs-sheet .rs-mini svg {
+  width: 18px;
+  height: 18px;
+}
+.rs-sheet .rs-mini b {
+  min-width: 30px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.rs-sheet .as-cap .rs-go {
+  padding: 0 20px 0 15px;
+  background: #2393F1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.rs-sheet .as-cap .rs-go svg {
+  width: 18px;
+  height: 18px;
+}
+.rs-sheet[data-view=desk] .rs-tx .rs-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  white-space: normal;
+}
+@media (hover: hover) {
+  .rs-sheet .rs-sts button:not([aria-checked=true]):hover,
+  .rs-sheet .rs-list > button:hover {
+    background: #20242A;
+  }
+}
+
+.anime-content .card-anime,
+.window-collection-viewer .viewer-list .card-anime {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  transition: transform 300ms cubic-bezier(0.4, 0, 0.4, 1) 70ms, filter 300ms cubic-bezier(0.4, 0, 0.4, 1) 70ms;
+}
+.anime-content .card-anime img,
+.window-collection-viewer .viewer-list .card-anime img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.anime-content .card-anime.-hold,
+.window-collection-viewer .viewer-list .card-anime.-hold {
+  transform: scale(0.955);
+  filter: brightness(1.18);
+  transition: transform 480ms cubic-bezier(0.2, 0.44, 0.5, 1) 120ms, filter 480ms cubic-bezier(0.2, 0.44, 0.5, 1) 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anime-content .card-anime, .anime-content .card-anime.-hold,
+  .window-collection-viewer .viewer-list .card-anime,
+  .window-collection-viewer .viewer-list .card-anime.-hold {
+    transition: none;
+    transform: none;
+  }
+}
+.windowed.window-collection-viewer {
+  z-index: 297;
+}
+
+body:has(> .window-collection-viewer) > .island-scrim {
+  z-index: 298;
+}
+body:has(> .window-collection-viewer) > .island-wrapper {
+  z-index: 299;
+}

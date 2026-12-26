@@ -1,0 +1,465 @@
+// Окно «Аниме» на странице списка (TSheet, data-sheet="rate") и зажатие карточки.
+// Шапка, оценка, панель и редактор заметки — общие с окном «Аниме» на странице просмотра (win.anime.scss).
+
+@import '../sheet/sheet.vars';
+
+// Зажатие карточки: 120 мс ничего не меняется, чтобы обычное нажатие не мигало, вместе — 600 мс, как HOLD в скрипте.
+// Отпустили раньше — вид на миг замирает и уходит назад
+$hold-in: 480ms cubic-bezier(.2, .44, .5, 1) 120ms;
+$hold-back: 300ms cubic-bezier(.4, 0, .4, 1) 70ms;
+
+$rs-side: 16px;
+$rs-colors: (watching: $ts-green, rewatching: $ts-green, completed: $ts-green, planned: $ts-accent, on_hold: $ts-amber, dropped: $ts-red);
+
+.rs-sheet {
+    @each $status, $color in $rs-colors {
+
+        &[data-status="#{$status}"],
+        [data-v="#{$status}"] {
+            --s: #{$color};
+            --s-bg: #{rgba($color, .18)};
+        }
+    }
+
+    .as-main {
+        padding-bottom: 10px;
+    }
+
+    .rs-saved {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+
+        &::before {
+            content: '';
+            flex: none;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: $ts-green;
+        }
+
+        &.-wait::before {
+            background: $ts-amber;
+        }
+
+        &.-tip::before {
+            content: none;
+        }
+    }
+
+    // ─── Статус ──────────────────────────────────────────────
+
+    .rs-sts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin: 10px $rs-side 0;
+
+        button {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 78px;
+            border-radius: 12px;
+            background: $ts-surface;
+            box-shadow: inset 0 0 0 1px $ts-line;
+            color: $ts-dim;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: -.015em;
+            transition: background .2s, color .2s, box-shadow .2s, transform .12s;
+
+            &:active {
+                transform: scale(.96);
+            }
+
+            svg {
+                width: 24px;
+                height: 24px;
+                color: $ts-faint;
+                transition: color .2s;
+            }
+
+            &[aria-checked="true"] {
+                background: var(--s-bg);
+                box-shadow: inset 0 0 0 1.5px var(--s);
+                color: #fff;
+                font-weight: 700;
+
+                svg {
+                    color: var(--s);
+                }
+            }
+        }
+    }
+
+    // Телефон боком: высоты мало
+    &[data-view="land"] .rs-sts button {
+        gap: 4px;
+        height: 58px;
+
+        svg {
+            width: 19px;
+            height: 19px;
+        }
+    }
+
+    // ─── Серии ───────────────────────────────────────────────
+
+    .rs-step {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 66px;
+        margin: 10px $rs-side 0;
+        padding: 4px;
+        border-radius: 999px;
+        background: $ts-sunken;
+        border: 1px solid $ts-line;
+        box-shadow: inset 0 2px 8px rgba(0, 0, 0, .35);
+
+        button {
+            flex: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, .08);
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            transition: transform .12s, opacity .2s;
+
+            &:active:not(:disabled) {
+                transform: scale(.92);
+            }
+
+            svg {
+                width: 22px;
+                height: 22px;
+            }
+
+            &.-plus:not(:disabled) {
+                background: $ts-accent;
+                box-shadow: $ts-gloss;
+            }
+        }
+    }
+
+    .rs-eps {
+        margin-top: 20px;
+
+        .as-head {
+            margin-top: 0;
+        }
+    }
+
+    .rs-num {
+        flex: 1;
+        min-width: 0;
+        padding: 0 14px;
+        cursor: text;
+
+        > span:first-child {
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            color: $ts-dim;
+            white-space: nowrap;
+        }
+
+        em {
+            font-style: normal;
+        }
+
+        input {
+            width: calc(var(--n, 1) * 1ch + 4px);
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 6px;
+            background: none;
+            outline: none;
+            color: #fff;
+            font: inherit;
+            font-size: 22px;
+            font-weight: 800;
+            text-align: center;
+
+            &:focus:not(:read-only) {
+                background: rgba($ts-accent, .3);
+            }
+        }
+    }
+
+    // Вышедшие — серым, просмотренные — цветом статуса
+    .rs-bar {
+        position: relative;
+        display: block;
+        height: 5px;
+        margin-top: 5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .1);
+        overflow: hidden;
+
+        i {
+            position: absolute;
+            inset: 0 auto 0 0;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .16);
+
+            + i {
+                background: var(--s);
+                transition: width .25s cubic-bezier(.2, .8, .2, 1), background .2s;
+            }
+        }
+    }
+
+    .rs-anons {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin: 18px $rs-side 0;
+        padding: 12px 14px;
+        border-radius: 18px;
+        border: 1.5px dashed rgba(255, 255, 255, .16);
+    }
+
+    // ─── Пересмотры, заметка, коллекции ──────────────────────
+
+    .rs-list {
+        margin: 18px $rs-side 0;
+        border-radius: 18px;
+        background: $ts-surface;
+        border: 1px solid $ts-line;
+        overflow: hidden;
+
+        > * {
+            width: 100%;
+            min-height: 64px;
+            padding: 10px 16px 10px 12px;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            text-align: left;
+        }
+
+        > :not([hidden]) ~ * {
+            box-shadow: inset 0 1px 0 $ts-line;
+        }
+
+        > button > svg:last-child {
+            width: 20px;
+            height: 20px;
+            color: $ts-dim;
+        }
+
+        // Рамку вокруг строки обрезал бы список
+        > button:focus-visible {
+            outline-offset: -2px;
+        }
+    }
+
+    .rs-ico {
+        position: relative;
+        flex: none;
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        background: $ts-raise;
+
+        svg {
+            width: 19px;
+            height: 19px;
+        }
+    }
+
+    // Окно коллекций загружается
+    [aria-busy="true"] .rs-ico {
+        svg {
+            opacity: 0;
+        }
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2.5px solid rgba($ts-ink, .25);
+            border-top-color: $ts-ink;
+            animation: as-spin .8s linear infinite;
+        }
+    }
+
+    .rs-tx {
+        flex: 1;
+        min-width: 0;
+
+        b,
+        span {
+            display: block;
+            line-height: 1.35;
+        }
+
+        b {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        span {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: $ts-dim;
+        }
+    }
+
+    .rs-list .rs-tx span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    // Счётчик пересмотров, пока аниме только в планах
+    .rs-re {
+        > * {
+            transition: opacity .2s;
+        }
+
+        &.-off > * {
+            opacity: .4;
+        }
+    }
+
+    .rs-mini {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-right: -4px;
+
+        button {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: $ts-raise;
+            touch-action: manipulation;
+            transition: opacity .2s;
+        }
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        b {
+            min-width: 30px;
+            text-align: center;
+            font-size: 17px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    // ─── Нижняя панель ───────────────────────────────────────
+
+    .as-cap .rs-go {
+        padding: 0 20px 0 15px;
+        background: $ts-accent;
+        box-shadow: $ts-gloss;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0;
+        white-space: nowrap;
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    // На ПК места хватает: заметка в несколько строк
+    &[data-view="desk"] .rs-tx .rs-note {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        white-space: normal;
+    }
+
+    @media (hover: hover) {
+
+        .rs-sts button:not([aria-checked="true"]):hover,
+        .rs-list > button:hover {
+            background: #20242A;
+        }
+    }
+}
+
+// ─── Карточка в списке и в коллекции ─────────────────────────
+
+.anime-content .card-anime,
+.window-collection-viewer .viewer-list .card-anime {
+    // Зажатие открывает окно: без выделения, меню системы и перетаскивания ссылки
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    transition: transform $hold-back, filter $hold-back;
+
+    img {
+        -webkit-user-drag: none;
+        pointer-events: none;
+    }
+
+    &.-hold {
+        transform: scale(.955);
+        filter: brightness(1.18);
+        transition: transform $hold-in, filter $hold-in;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .anime-content .card-anime,
+    .window-collection-viewer .viewer-list .card-anime {
+
+        &,
+        &.-hold {
+            transition: none;
+            transform: none;
+        }
+    }
+}
+
+// ─── Окно коллекции ──────────────────────────────────────────
+
+// Под окном «Аниме» ($ts-z), плашка «Вернуть» — между ними
+.windowed.window-collection-viewer {
+    z-index: $ts-z - 3;
+}
+
+body:has(> .window-collection-viewer) {
+    > .island-scrim {
+        z-index: $ts-z - 2;
+    }
+
+    > .island-wrapper {
+        z-index: $ts-z - 1;
+    }
+}
