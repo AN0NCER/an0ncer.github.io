@@ -1,5 +1,6 @@
 import { DBAnime } from "./mod.db.js";
 import { Detour } from "./mod.detour.js";
+import { NOTE_TAG } from "./mod.note.js";
 import { URate } from "./mod.urate.js";
 import { WatchLog } from "./mod.watchlog.js";
 import { Private } from "./mod_private.js";
@@ -20,9 +21,6 @@ import { TEvents } from "./utils/util.event.js";
  * @property {number} [kodik_dub]
  * @property {string | Date} date_update
  */
-
-/** Метка синхронизации в заметке списка */
-export const NOTE_TAG = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
 
 /** Сколько ждать место остановки перед запуском плеера, мс */
 const WAIT = 1500;

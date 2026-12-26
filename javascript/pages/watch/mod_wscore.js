@@ -3,11 +3,11 @@ import { OAuth } from "../../core/main.core.js";
 import { Private } from "./mod_private.js";
 import { IPlayer } from "./mod_player.js";
 import { DBAnime } from "./mod.db.js";
-import { ASynch, NOTE_TAG } from "./mod.synch.js";
+import { ASynch } from "./mod.synch.js";
 import { URate } from "./mod.urate.js";
 import { UIScore } from "./mod.score.js";
 import { tAnime } from "./mod.resource.js";
-import { NOTE_LIMIT, cleanName, formatTime, parseNote, refChip, renderNote, setNoteNames, timeChip } from "./mod.note.js";
+import { NOTE_LIMIT, cleanName, formatTime, joinNote, parseNote, refChip, renderNote, setNoteNames, splitNote, timeChip } from "./mod.note.js";
 import { NoteEditor } from "./mod.note.editor.js";
 import { WatchLog } from "./mod.watchlog.js";
 import { Detour } from "./mod.detour.js";
@@ -30,22 +30,6 @@ const Note = { text: '', footer: '' };
 let locked = false;
 
 const pad = (n) => String(n).padStart(2, '0');
-
-/** @param {string | null | undefined} raw */
-function splitNote(raw) {
-    let text = String(raw ?? '').replace(/\r\n?/g, '\n');
-    let footer = '';
-
-    const match = text.match(NOTE_TAG);
-    if (match) {
-        footer = match[0];
-        text = text.replace(match[0], '');
-    }
-
-    return { text: text.trim(), footer };
-}
-
-const joinNote = (text, footer) => footer ? `${text}\r\n${footer}`.trim() : text;
 
 /** Строка с озвучкой, которую окно дописывает в заметку */
 const DUB_LINE = /^Озвучка: .* - \d+$/;

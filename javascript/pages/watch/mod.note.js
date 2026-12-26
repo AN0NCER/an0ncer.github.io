@@ -13,6 +13,28 @@
 /** Сколько знаков текста можно сохранить */
 export const NOTE_LIMIT = 2000;
 
+/** Метка синхронизации в заметке списка */
+export const NOTE_TAG = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
+
+/**
+ * Отделяет от заметки метку синхронизации
+ * @param {string | null | undefined} raw
+ */
+export function splitNote(raw) {
+    let text = String(raw ?? '').replace(/\r\n?/g, '\n');
+    let footer = '';
+
+    const match = text.match(NOTE_TAG);
+    if (match) {
+        footer = match[0];
+        text = text.replace(match[0], '');
+    }
+
+    return { text: text.trim(), footer };
+}
+
+export const joinNote = (text, footer) => footer ? `${text}\r\n${footer}`.trim() : text;
+
 /**
  * @typedef {'dub' | 'anime' | 'studio'} RefKind
  *

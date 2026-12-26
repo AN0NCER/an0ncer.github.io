@@ -37,7 +37,8 @@ class NotificationsProvider extends StorageProvider {
     }
 }
 
-export const DBAnime = new class {
+/** Данные аниме на устройстве: место остановки, синхронизация, замок, уведомления */
+export class AnimeDB {
     #providers = new Map();
     /**@type {Map<string, StorageProvider>} - кэш каждого **provider** */
     #cache;
@@ -103,4 +104,6 @@ export const DBAnime = new class {
 
         this.#providers.get(provider)?.write(this.id, this.#cache.get(provider));
     }
-}(new URLSearchParams(window.location.search).get("id"));
+}
+
+export const DBAnime = new AnimeDB(new URLSearchParams(window.location.search).get("id"));

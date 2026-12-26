@@ -153,6 +153,8 @@ export const UIScore = new class extends TEvents {
         on('pointermove', this.#onPointerMove);
         on('pointerup', this.#onPointerUp);
         on('pointercancel', this.#onPointerCancel);
+        // Палец повёл окно
+        on('ts-drag', this.#onPointerCancel);
 
         this.#track.addEventListener('keydown', this.#onKey.bind(this));
     }

@@ -32,6 +32,7 @@ const put = (el, name, value) => {
  *
  * @typedef {Object} TSheetOptions
  * @property {'tall' | 'fit'} [size] tall — от начальной высоты до полного, fit — по содержимому
+ * @property {(() => Element) | null} [start] для tall на телефоне: по какой элемент содержимого окно открыто сначала; null — высота из настроек
  * @property {'side' | 'dialog' | null} [desk] вид на ПК и планшете; null — из настроек
  * @property {'full' | 'aside' | 'side' | 'video'} [land] вид, когда телефон боком
  * @property {boolean} [closable] false — не закрывается смахиванием, нажатием мимо и Esc
@@ -77,6 +78,7 @@ export class TSheet {
      */
     constructor(el, {
         size = 'tall',
+        start = null,
         desk = null,
         land = 'full',
         closable = true,
@@ -97,7 +99,7 @@ export class TSheet {
         this.#grab = this.panel.querySelector('.ts-grab');
         this.#docked = [...this.panel.querySelectorAll('.ts-dock, [data-ts-dock]')];
 
-        this.opts = { size, desk, land, closable };
+        this.opts = { size, start, desk, land, closable };
         this.verification = verification;
 
         this.showed = false;
@@ -458,10 +460,26 @@ export class TSheet {
     }
 
     /** Высота экрана, отступы и положения */
+    /** Высота окна, при которой видно всё по этот элемент и нижнюю панель @param {Element} el */
+    #heightTo(el) {
+        // В начальном положении полоска целая, а отступа под строку состояния нет
+        if (this.#grab) put(this.#grab, '--ts-p', '0');
+        const pad = parseFloat(this.panel.style.paddingTop) || 0;
+        const h = el.getBoundingClientRect().bottom - this.panel.getBoundingClientRect().top - pad;
+        return Math.round(h + (this.body?.scrollTop ?? 0) + (this.dock?.offsetHeight ?? 0));
+    }
+
     #measure() {
         const H = this.root.clientHeight || window.innerHeight;
         this.H = H;
         this.safe = safeArea();
+
+        // До расчёта высоты: от этих отступов зависит высота нижней панели
+        const { root } = this;
+        put(root, '--ts-safe-top', `${this.safe.top}px`);
+        put(root, '--ts-safe-bottom', `${this.safe.bottom}px`);
+        put(root, '--ts-safe-left', `${this.safe.left}px`);
+        put(root, '--ts-safe-right', `${this.safe.right}px`);
 
         const full = this.view === 'phone' && this.cfg.top === 'under' ? this.safe.top : 0;
         let mid = full;
@@ -470,6 +488,8 @@ export class TSheet {
             const h = this.panel.offsetHeight;
             // Боком короткое окно — по центру экрана
             mid = this.view === 'land' ? Math.max(0, Math.round((H - h) / 2)) : Math.max(full, H - h);
+        } else if (this.view === 'phone' && this.opts.start) {
+            mid = Math.max(full, H - this.#heightTo(this.opts.start()));
         } else if (this.view === 'phone' && this.cfg.start !== 'full') {
             mid = this.cfg.start === 'half' ? Math.round(H / 2) : 120;
             mid = clamp(mid, full, Math.round(H / 2));
@@ -479,12 +499,7 @@ export class TSheet {
         this.top = full;
         this.points = { closed: H, mid, full: fit ? mid : full };
 
-        const { root } = this;
         put(root, '--ts-full', `${full}px`);
-        put(root, '--ts-safe-top', `${this.safe.top}px`);
-        put(root, '--ts-safe-bottom', `${this.safe.bottom}px`);
-        put(root, '--ts-safe-left', `${this.safe.left}px`);
-        put(root, '--ts-safe-right', `${this.safe.right}px`);
         put(root, '--ts-dock-h', `${this.dock && this.opts.size === 'tall' ? this.dock.offsetHeight : 0}px`);
         // В среднем положении низ окна за экраном: на столько же больше отступ снизу у содержимого
         put(root, '--ts-low', `${this.motion === 'y' ? mid - full : 0}px`);
