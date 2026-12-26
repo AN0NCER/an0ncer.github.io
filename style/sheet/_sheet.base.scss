@@ -153,9 +153,9 @@ html.-ts-pageback body {
     transform: translate3d(0, var(--ts-dock, 0px), 0);
 }
 
-// На телефоне кнопки не прижаты к безопасной зоне: одинаковый отступ от неё и от края экрана без неё
+// На телефоне кнопки заходят на безопасную зону, но не на полоску «Домой»: на iPhone до края 24px
 :where(.tsheet[data-view="phone"]) .ts-dock {
-    padding-bottom: calc(var(--ts-safe-bottom, 0px) + 14px);
+    padding-bottom: max(14px, calc(var(--ts-safe-bottom, 0px) - 10px));
 }
 
 .tsheet.-ts-kb .ts-dock {

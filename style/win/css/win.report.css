@@ -327,7 +327,7 @@
   cursor: default;
 }
 .rp-sheet .rp-end {
-  padding: 22px 20px calc(var(--ts-safe-bottom, 0px) + 14px);
+  padding: 22px 20px max(14px, var(--ts-safe-bottom, 0px) - 10px);
   text-align: center;
 }
 .rp-sheet .rp-end h3 {
@@ -349,7 +349,7 @@
   display: block;
   width: 100%;
   margin-top: max(14px, var(--ts-safe-bottom, 0px) - 14px);
-  margin-bottom: max(-28px, var(--ts-safe-bottom, 0px) * -1);
+  margin-bottom: max(-4px, var(--ts-safe-bottom, 0px) * -1);
 }
 .rp-sheet .rp-big {
   display: grid;

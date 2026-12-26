@@ -138,7 +138,7 @@ html.-ts-pageback body {
 }
 
 :where(.tsheet[data-view=phone]) .ts-dock {
-  padding-bottom: calc(var(--ts-safe-bottom, 0px) + 14px);
+  padding-bottom: max(14px, calc(var(--ts-safe-bottom, 0px) - 10px));
 }
 
 .tsheet.-ts-kb .ts-dock {
