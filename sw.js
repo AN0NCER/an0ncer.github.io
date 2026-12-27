@@ -1,5 +1,5 @@
 const version = /*@asm:version*/'3.4.4'/*@asm*/;
-const hash = /*@asm:hash*/"1247a"/*@asm*/;
+const hash = /*@asm:hash*/"d6474"/*@asm*/;
 
 const cacheName = `pwa-tunime-${hash}-v${version}`;
 const cachePrefix = 'pwa-tunime-';
@@ -189,7 +189,7 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/list/mod.rate/mod.extra.js", hash: "e159e5dd", size: 3224 },
     { path: "/javascript/pages/list/mod.rate/mod.hold.js", hash: "ab7ed76d", size: 3874 },
     { path: "/javascript/pages/list/mod.rate/mod.note.win.js", hash: "69b8800b", size: 11109 },
-    { path: "/javascript/pages/list/mod.rate/mod.record.js", hash: "1018933d", size: 8878 },
+    { path: "/javascript/pages/list/mod.rate/mod.record.js", hash: "0ee43422", size: 10401 },
     { path: "/javascript/pages/list/mod.rate/mod.window.js", hash: "24fe9724", size: 20500 },
     // Директория: /javascript/pages/login
     { path: "/javascript/pages/login/mod.page.js", hash: "e4de02f7", size: 1669 },
@@ -253,14 +253,14 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/watch/mod.episode.win.js", hash: "d85e18bf", size: 5087 },
     { path: "/javascript/pages/watch/mod.note.editor.js", hash: "77aaa68e", size: 50525 },
     { path: "/javascript/pages/watch/mod.note.js", hash: "e8a3d999", size: 10679 },
-    { path: "/javascript/pages/watch/mod.notice.js", hash: "1b835154", size: 13008 },
+    { path: "/javascript/pages/watch/mod.notice.js", hash: "b886bdb5", size: 12984 },
     { path: "/javascript/pages/watch/mod.notifi.js", hash: "9de8db6a", size: 4691 },
     { path: "/javascript/pages/watch/mod.resource.js", hash: "7cf9fd95", size: 26457 },
     { path: "/javascript/pages/watch/mod.score.js", hash: "d3649c6c", size: 7794 },
     { path: "/javascript/pages/watch/mod.synch.js", hash: "74b8beda", size: 8073 },
     { path: "/javascript/pages/watch/mod.track.js", hash: "b70ccbd0", size: 7745 },
     { path: "/javascript/pages/watch/mod.trial.js", hash: "031dfa6f", size: 4757 },
-    { path: "/javascript/pages/watch/mod.urate.js", hash: "f4444e6a", size: 5309 },
+    { path: "/javascript/pages/watch/mod.urate.js", hash: "e34aac6f", size: 5980 },
     { path: "/javascript/pages/watch/mod.viewtime.js", hash: "8a9cad2a", size: 14222 },
     { path: "/javascript/pages/watch/mod.watchlog.js", hash: "c19277e0", size: 18930 },
     { path: "/javascript/pages/watch/mod_download.js", hash: "310b340e", size: 22904 },
