@@ -1,5 +1,5 @@
 const version = /*@asm:version*/'3.4.4'/*@asm*/;
-const hash = /*@asm:hash*/"3c551"/*@asm*/;
+const hash = /*@asm:hash*/"1247a"/*@asm*/;
 
 const cacheName = `pwa-tunime-${hash}-v${version}`;
 const cachePrefix = 'pwa-tunime-';
@@ -73,7 +73,7 @@ const appShellFilesToCache = [
     // Директория: /javascript/auto
     { path: "/javascript/auto/download_a.js", hash: "7c6b60bd", size: 6866 },
     // Директория: /javascript/core
-    { path: "/javascript/core/hub.core.js", hash: "b0e58725", size: 40671 },
+    { path: "/javascript/core/hub.core.js", hash: "c2e62d64", size: 40668 },
     { path: "/javascript/core/main.core.js", hash: "482d64f5", size: 15727 },
     { path: "/javascript/core/menu.core.js", hash: "6053760f", size: 20564 },
     { path: "/javascript/core/menu.help.js", hash: "80cca79a", size: 8314 },
