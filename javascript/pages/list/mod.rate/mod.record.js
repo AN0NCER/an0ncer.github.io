@@ -50,6 +50,10 @@ export class Rate extends TEvents {
     #sending = null;
     /** Записи ещё нет: её создаст первое изменение */
     #fresh = false;
+    /** Серии до «Просмотрено», которое прибавило пересмотр: передумали — вернётся и то и другое @type {number | null} */
+    #counted = null;
+    /** Серии до «Пересматриваю», нажатого у просмотренного: передумали — пересмотра не было @type {number | null} */
+    #restarted = null;
 
     /** @param {object} item запись из списка страницы, с полем anime */
     constructor(item) {
@@ -84,6 +88,9 @@ export class Rate extends TEvents {
         // Оценили или написали заметку, не выбрав статус
         if (!this.data.status) fields = { status: 'planned', ...fields };
 
+        // Счётчик поправили вручную
+        if ('rewatches' in fields && !('status' in fields)) this.#counted = null;
+
         for (const key of Object.keys(fields)) {
             if (this.data[key] === fields[key]) continue;
             this.data[key] = fields[key];
@@ -111,8 +118,9 @@ export class Rate extends TEvents {
         const fields = { episodes: n };
         if (total && n === total) {
             fields.status = 'completed';
-            // Пересмотр прибавляет сервер, здесь — только чтобы сразу показать
-            if (status === 'rewatching') this.data.rewatches++;
+            if (status === 'rewatching') Object.assign(fields, this.#count());
+        } else if (status === 'completed' && this.#counted !== null) {
+            Object.assign(fields, this.#uncount(), { status: 'rewatching' });
         } else if (status === 'completed' || ((status === 'planned' || !status) && n > 0)) {
             fields.status = 'watching';
         }
@@ -127,10 +135,35 @@ export class Rate extends TEvents {
         if (was === status) return;
 
         const fields = { status };
-        if (status === 'completed') fields.episodes = this.aired;
-        else if (status === 'rewatching' && was === 'completed') fields.episodes = 0;
+        if (status === 'completed') {
+            fields.episodes = this.aired;
+            if (was === 'rewatching') Object.assign(fields, this.#count());
+        } else if (was === 'completed') {
+            const back = this.#counted;
+            if (back !== null) Object.assign(fields, this.#uncount(), { episodes: back });
+            else if (status === 'rewatching') {
+                this.#restarted = this.data.episodes;
+                fields.episodes = 0;
+            }
+        }
 
         this.change(fields);
+    }
+
+    /** Пересмотр закончен. Вместе со статусом сервер счётчик не меняет, поэтому отправляем сами */
+    #count() {
+        const { episodes, rewatches } = this.data;
+        const undone = this.#restarted !== null && episodes === 0;
+        this.#restarted = null;
+        if (undone) return {};
+
+        this.#counted = episodes;
+        return { rewatches: rewatches + 1 };
+    }
+
+    #uncount() {
+        this.#counted = null;
+        return { rewatches: Math.max(0, this.data.rewatches - 1) };
     }
 
     /**
