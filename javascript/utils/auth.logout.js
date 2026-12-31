@@ -5,12 +5,6 @@ const indexdb = ["tun-cache"];
 export async function logout() {
     (await import("../core/main.core.js")).OAuth.events.clear();
 
-    try {
-        setParameter('autologin', false);
-    } catch (err) {
-        console.log(`[auth.logout]: ${err}`);
-    }
-
     clearLocal();
 
     const { TDatabase } = await import("../modules/TDatabase.js");

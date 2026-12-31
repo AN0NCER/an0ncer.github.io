@@ -26,12 +26,6 @@ const setup = [
                 description: 'Включает или выключает фильтрацию нежелательного контента.'
             },
             {
-                param: 'autologin',
-                type: 'checkbox.tip',
-                title: 'Авто-Вход',
-                description: 'После истечения срока действия ключа приложение автоматически перейдёт к авторизации через Shikimori.'
-            },
-            {
                 enable: () => true,
                 value: () => {
                     return '→'
