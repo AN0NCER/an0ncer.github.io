@@ -1,0 +1,56 @@
+// Страница входа (login.html): страница манги на весь экран и плашка входа поверх неё.
+// Состояние — .login[data-state], ошибки — класс -err, загрузка — html.-boot.
+
+$accent: #2393f1;
+$screen: #101318;
+$muted: #a4abb5;
+$line: rgba(255, 255, 255, .1);
+$glass: rgba(17, 20, 26, .92);
+$font: Manrope, system-ui, 'Segoe UI', sans-serif;
+
+// Телефон стоя — по умолчанию; дальше маленький телефон, планшет, лёжа и ПК, узкое окно, телефон боком
+@mixin small { @media (orientation: portrait) and (max-height: 700px) { @content; } }
+@mixin tablet { @media (orientation: portrait) and (min-width: 600px) { @content; } }
+@mixin wide { @media (orientation: landscape) { @content; } }
+@mixin narrow { @media (orientation: landscape) and (max-width: 1100px) { @content; } }
+@mixin low { @media (orientation: landscape) and (max-height: 540px) { @content; } }
+
+@font-face {
+    font-family: 'Manrope';
+    src: url('/style/fonts/Manrope.ttf') format('truetype');
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+:root { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+
+body {
+    margin: 0;
+    background: $screen;
+    color: #fff;
+    font: 500 15px/1.45 $font;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+h1, p { margin: 0; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; -webkit-user-drag: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid #7bc0f7; outline-offset: 2px; }
+
+@import 'scene';
+@import 'panel';
+@import 'boot';
+
+@media (prefers-reduced-motion: reduce) {
+    .run i, .ava, .say { animation: none !important; }
+    .spin { animation-duration: 3s !important; }
+}

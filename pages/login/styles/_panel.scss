@@ -1,0 +1,238 @@
+// Плашка входа. --x и --b — поля: нижняя полоса заходит на них до краёв
+.panel {
+    --x: 18px;
+    --b: 16px;
+    --r: 30px;
+
+    grid-area: 1 / 1;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    align-self: end;
+    margin: 10px;
+    margin-bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 10px));
+    padding: 18px var(--x) var(--b);
+    border-radius: var(--r);
+    background: $glass;
+    box-shadow: inset 0 0 0 1px $line, 0 20px 60px rgba(0, 0, 0, .45);
+    text-align: center;
+
+    @include small { --x: 16px; --b: 10px; padding-top: 12px; }
+    @include tablet { --x: 32px; --b: 26px; width: min(460px, 100%); justify-self: center; margin-bottom: 56px; padding-top: 30px; }
+
+    @include wide {
+        --x: 34px;
+        --b: 28px;
+        --r: 34px;
+        align-self: center;
+        justify-self: end;
+        width: 440px;
+        margin: 0 clamp(28px, 8vw, 240px) 0 0;
+        padding-top: 32px;
+    }
+
+    @include narrow { --x: 24px; width: min(440px, 46vw); margin-right: 24px; }
+
+    @include low {
+        --x: 18px;
+        --b: 10px;
+        --r: 26px;
+        width: min(350px, 50vw);
+        margin-right: max(14px, env(safe-area-inset-right, 0px));
+        padding-top: 12px;
+    }
+}
+
+.logo {
+    font-size: 44px;
+    font-weight: 800;
+    font-kerning: none;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+
+    b { font-weight: inherit; color: #4aa3f5; }
+
+    @include small { font-size: 34px; }
+    @include tablet { font-size: 56px; }
+    @include wide { font-size: 58px; }
+    @include low { font-size: 34px; }
+}
+
+.ava {
+    width: 92px;
+    margin-bottom: 6px;
+    animation: ava-rise .5s both;
+
+    @include low { width: 66px; margin-bottom: 0; }
+}
+
+@keyframes ava-rise { from { opacity: 0; transform: translateY(12px) scale(.92); } }
+
+.msg {
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 74px;
+    margin: 6px 0 16px;
+
+    h1 { font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+    p { color: #c3c9d1; text-wrap: balance; }
+
+    .-err & h1 { color: #ff938a; }
+
+    @include small {
+        min-height: 67px;
+        margin: 2px 0 8px;
+        gap: 2px;
+        h1 { font-size: 18px; }
+        p { font-size: 14px; }
+    }
+
+    @include tablet {
+        min-height: 84px;
+        margin: 10px 0 20px;
+        h1 { font-size: 24px; }
+        p { font-size: 16.5px; }
+    }
+
+    @include wide {
+        min-height: 86px;
+        margin: 12px 0 22px;
+        h1 { font-size: 24px; }
+        p { font-size: 16.5px; }
+    }
+
+    @include narrow {
+        h1 { font-size: 21px; }
+        p { font-size: 15px; }
+    }
+
+    @include low {
+        min-height: 65px;
+        margin: 0 0 8px;
+        gap: 2px;
+        h1 { font-size: 17.5px; }
+        p { font-size: 14px; }
+    }
+
+    [data-state=done] & h1 { font-size: 25px; font-weight: 800; }
+}
+
+.acts { width: 100%; }
+
+.button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 0 12px;
+    border-radius: 18px;
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.2;
+    transition: transform .15s, background-color .2s;
+
+    svg, .spin { flex: none; width: 21px; height: 21px; }
+    svg { fill: currentColor; }
+    &:active { transform: scale(.98); }
+
+    &.-main {
+        min-height: 54px;
+        background: $accent;
+        font-weight: 800;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 24px rgba(35, 147, 241, .3);
+
+        &:hover { background: #3a9ff4; }
+        &:disabled { background: $accent; cursor: default; transform: none; }
+        &:disabled svg, &:enabled .spin { display: none; }
+        @include small { min-height: 50px; }
+        @include wide { min-height: 58px; }
+        @include low { min-height: 48px; font-size: 15px; }
+    }
+
+    &.-plain {
+        min-height: 50px;
+        background: rgba(255, 255, 255, .09);
+
+        &:hover { background: rgba(255, 255, 255, .15); }
+        @include small { min-height: 46px; }
+        @include wide { min-height: 54px; }
+        @include low { min-height: 44px; font-size: 15px; }
+    }
+}
+
+.spin {
+    border-radius: 50%;
+    border: 2.5px solid rgba(255, 255, 255, .35);
+    border-top-color: #fff;
+    animation: spin .8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(1turn); } }
+
+.or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 32px;
+    color: $muted;
+    font-size: 13.5px;
+
+    &::before, &::after { content: ''; flex: 1; height: 1px; background: $line; }
+
+    @include small { height: 24px; }
+    @include wide { height: 40px; }
+    @include low { height: 24px; }
+}
+
+// Нижняя полоса плашки во всю ширину, нажимается целиком
+.foot {
+    justify-self: stretch;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 52px;
+    margin: 18px calc(var(--x) * -1) calc(var(--b) * -1);
+    padding: 0 14px;
+    border-top: 1px solid $line;
+    border-radius: 0 0 var(--r) var(--r);
+    background: rgba(255, 255, 255, .05);
+    color: $muted;
+    font-size: 14px;
+    transition: background-color .2s;
+
+    b { color: #7bc0f7; font-weight: 700; }
+    svg { flex: none; width: 15px; height: 15px; fill: none; stroke: #7bc0f7; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    &:hover { background: rgba(255, 255, 255, .1); }
+    &:active { background: rgba(255, 255, 255, .14); }
+
+    @include small { margin-top: 12px; min-height: 44px; }
+    @include wide { margin-top: 26px; min-height: 58px; font-size: 15px; }
+    @include low { margin-top: 12px; min-height: 44px; font-size: 13.5px; }
+}
+
+.run {
+    width: min(260px, 100%);
+    height: 6px;
+    margin: 8px 0 14px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .14);
+    overflow: hidden;
+
+    i { display: block; height: 100%; width: 35%; border-radius: 3px; background: $accent; animation: run 1s ease-in-out infinite alternate; }
+    [data-state=done] & i { width: 100%; transform-origin: 0 0; animation: run-fill 1.2s ease-out both; }
+}
+
+@keyframes run { to { transform: translateX(186%); } }
+@keyframes run-fill { from { transform: scaleX(0); } }
+
+// Что видно в каком состоянии
+.login {
+    &:not([data-state=done]) .ava,
+    &[data-state=done] .logo,
+    &:not([data-state=enter], [data-state=done]) .run,
+    &:is([data-state=enter], [data-state=done]) :is(.acts, .foot) { display: none; }
+}

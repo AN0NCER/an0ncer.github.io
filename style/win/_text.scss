@@ -1,0 +1,118 @@
+// Окно, где пишут текст: «Порекомендовать аниме», «О себе». Поле, подпись со счётчиком, капсула внизу
+
+$text-surface: #191c21;
+$text-line: rgba(255, 255, 255, .09);
+$text-accent: #2393f1;
+
+.tip-sheet {
+    color: #fff;
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    button, textarea { font-family: inherit; }
+    button:focus-visible { outline: 2px solid #4aa8f5; outline-offset: 2px; }
+
+    .ts-body {
+        // Снизу отступ даёт сама панель
+        padding: 10px 16px 0;
+        font-family: Manrope, sans-serif;
+    }
+
+    /* ---------- нижняя панель ---------- */
+
+    // Ширину капсулы при смене кнопок анимирует скрипт по offsetWidth
+    .ts-cap {
+        min-width: 0;
+        max-width: 100%;
+        padding: 4px;
+
+        button {
+            flex: none;
+            height: 44px;
+            min-width: 44px;
+            padding: 0 18px;
+            font-size: 13px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            transition: background .2s, color .2s, opacity .2s;
+        }
+
+        > span {
+            min-width: 0;
+            padding: 0 8px 0 16px;
+            overflow: hidden;
+            font-size: 14px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tip-drop { width: 44px; padding: 0; color: #fff; svg { width: 24px; height: 24px; } }
+        .tip-go { padding: 0 24px; background: $text-accent; color: #fff; }
+        button:disabled { opacity: .45; cursor: default; }
+
+        &.-morph { overflow: hidden; }
+
+        &.-swap > * {
+            animation: tip-item .3s cubic-bezier(.2, .9, .3, 1.25) both;
+
+            &:nth-child(2) { animation-delay: .05s; }
+            &:nth-child(3) { animation-delay: .1s; }
+        }
+
+        @media (max-width: 480px) {
+            > span { padding: 0 4px 0 10px; font-size: 13px; }
+            > span ~ button { padding: 0 13px; font-size: 12px; }
+        }
+    }
+}
+
+.tip-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 20px;
+
+    b { font-size: 17px; font-weight: 700; }
+    span { color: rgba(255, 255, 255, .48); font-size: 14px; font-weight: 500; &.-over { color: #ff8a8d; } }
+}
+
+.tip-sheet textarea {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 12px 0 0;
+    padding: 12px 14px;
+    overflow: hidden;
+    border: 1px solid $text-line;
+    border-radius: 14px;
+    outline: 0;
+    background: $text-surface;
+    color: #fff;
+    caret-color: #4aa8f5;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22px;
+    resize: none;
+    transition: border-color .2s;
+
+    &::placeholder { color: rgba(255, 255, 255, .45); }
+    &:focus { border-color: $text-accent; outline: 0; }
+}
+
+.tip-note {
+    margin: 0;
+    color: #ff8a8d;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+
+    &:not(:empty) { margin-top: 14px; }
+}
+
+@keyframes tip-item { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .tip-sheet .ts-cap.-swap > * { animation: none; }
+}

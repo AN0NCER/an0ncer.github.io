@@ -1,0 +1,65 @@
+.login { position: fixed; inset: 0; display: grid; }
+
+.scene {
+    grid-area: 1 / 1;
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+}
+
+.close {
+    position: absolute;
+    z-index: 2;
+    left: max(16px, env(safe-area-inset-left, 0px));
+    top: max(16px, env(safe-area-inset-top, 0px));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: $glass;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+    transition: background-color .2s, opacity .25s, visibility .25s;
+
+    svg { width: 17px; height: 17px; fill: #fff; }
+    &:hover { background: #2a2f38; }
+
+    // Пока идёт вход, уходить некуда
+    :is([data-state=enter], [data-state=done]) > & { opacity: 0; visibility: hidden; }
+
+    @include wide { left: max(28px, env(safe-area-inset-left, 0px)); top: 28px; }
+    @include low { left: max(14px, env(safe-area-inset-left, 0px)); top: 14px; }
+}
+
+// Облачко со слоганом: место и форму задаёт mod.say.js
+.say {
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: max(12px, calc(env(safe-area-inset-top, 0px) + 4px));
+    padding: 15px 14px;
+    background: none;
+    color: #12131a;
+    font-size: 13px;
+    line-height: 1.25;
+    font-weight: 800;
+    text-align: center;
+    transition: opacity .25s, visibility .25s;
+
+    span { position: relative; display: block; text-wrap: balance; }
+    svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+    path { fill: #fff; stroke: #12131a; stroke-width: 2.5; stroke-linejoin: round; }
+
+    &.-pop { animation: say-pop .3s cubic-bezier(.3, 1.5, .5, 1); }
+    :is(.-err, [data-state=done]) > & { opacity: 0; visibility: hidden; }
+
+    @include small { font-size: 12px; padding: 12px 11px; }
+    @include tablet { font-size: 19px; padding: 26px 28px; top: 28px; }
+    @include wide { font-size: 17px; padding: 26px 30px; top: 28px; }
+    @include narrow { font-size: 12.5px; padding: 16px 10px; }
+    @include low { font-size: 12px; padding: 12px 10px; top: 10px; }
+}
+
+@keyframes say-pop { from { transform: scale(.86); } }
