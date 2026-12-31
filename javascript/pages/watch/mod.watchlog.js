@@ -22,6 +22,7 @@ import { TEvents } from "./utils/util.event.js";
  * @property {number} [dub]
  * @property {number} [pos] - секунда серии
  * @property {number} [dur] - длина серии, секунд
+ * @property {boolean} [live] - видео идёт; нет — остановилось
  * @property {boolean} [manual] - серия отмечена вручную, а не досмотрена
  * @property {boolean} [final] - последняя серия вышедшего аниме
  * @property {boolean} [fresh] - до этого серий в списке не было
@@ -67,6 +68,15 @@ const KEEP = new Set([0, 401, 429, 600]);
 const POS_GAP = 15 * 1000;
 /** Меньше этого просмотра — позицию ещё рано сохранять, секунд */
 const POS_MIN_WATCHED = 5;
+
+/** Пока видео идёт, это подтверждается с таким шагом, мс */
+const LIVE_EVERY = 5 * 60 * 1000;
+/** Столько видео должно идти после остановки, чтобы просмотр считался продолженным, мс */
+const LIVE_AFTER = 10 * 1000;
+/** То же на скрытой странице: видео может остановиться сразу вслед за ней */
+const LIVE_AFTER_HIDDEN = 30 * 1000;
+/** Плеер молчит дольше — видео не идёт, мс */
+const TICK_GAP = 5 * 1000;
 
 /** События: 'update' — журнал или очередь отправки изменились, 'remove' — аниме убрали из списка */
 const events = new TEvents();
@@ -240,8 +250,11 @@ export const WatchLog = {
      */
     journal: undefined,
 
-    /** Какая позиция ушла последней */
-    sent: { ep: 0, at: 0 },
+    /** Какая позиция ушла последней и шло ли тогда видео */
+    sent: { ep: 0, at: 0, live: false },
+
+    /** Воспроизведение без остановок: с какого времени, последний тик и его секунда серии */
+    run: { since: 0, at: 0, time: -1 },
 
     /** Серия шла, когда аниме убрали из списка: её позиция больше не нужна */
     muted: 0,
@@ -415,16 +428,17 @@ export const WatchLog = {
 
     /**
      * Сообщает, на какой серии и секунде остановились
-     * @param {{select?: boolean, force?: boolean, at?: {ep:number, pos:number, dur?:number}}} [options]
+     * @param {{select?: boolean, force?: boolean, live?: boolean, at?: {ep:number, pos:number, dur?:number}}} [options]
      *  select — серию или озвучку только что выбрали, позиция может быть нулевой;
      *  force — отправить, даже если позиция недавно уходила;
+     *  live — видео идёт;
      *  at — серия и секунда, известные без плеера: возврат к прежнему месту
      */
-    position({ select = false, force = false, at } = {}) {
+    position({ select = false, force = false, live = false, at } = {}) {
         if (!URate.isLogged || Private.INCOGNITO || Detour.active || Trial.active) return;
 
         if (at) {
-            this.sent = { ep: at.ep, at: Date.now() };
+            this.sent = { ep: at.ep, at: Date.now(), live: false };
             send('pos', at.ep, { pos: Math.floor(at.pos) || 0, dur: seconds(at.dur) });
             return;
         }
@@ -438,15 +452,53 @@ export const WatchLog = {
 
         if (!select && this.muted === ep && !URate.uRate) return;
 
+        // Остановку после «видео идёт» сообщаем всегда
         const now = Date.now();
-        if (!select && !force && this.sent.ep === ep && now - this.sent.at < POS_GAP) return;
+        if (!select && !force && !this.sent.live && this.sent.ep === ep && now - this.sent.at < POS_GAP) return;
 
-        this.sent = { ep, at: now };
+        // Следующая серия включилась сама — просмотр не прерывался
+        if (select) live = this.sent.live && this.playing();
+
+        this.sent = { ep, at: now, live };
 
         send('pos', ep, {
             pos: playing ? Math.floor(state.position) : 0,
-            dur: playing ? seconds(state.duration) : undefined
+            dur: playing ? seconds(state.duration) : undefined,
+            live: live || undefined
         });
+    },
+
+    /** Видео идёт прямо сейчас */
+    playing() {
+        return this.run.since > 0 && Date.now() - this.run.at < TICK_GAP;
+    },
+
+    /**
+     * Тик плеера: сообщает, что видео снова идёт, и подтверждает это во время просмотра.
+     * Заблокированный телефон останавливает страницу, и подтверждения прекращаются сами
+     * @param {number} time - секунда серии
+     */
+    tick(time) {
+        const now = Date.now();
+        const { run, sent } = this;
+        if (time === run.time) return;
+
+        // Перемотка или простой — отсчёт заново
+        if (!run.since || now - run.at > TICK_GAP || Math.abs(time - run.time) > TICK_GAP / 1000) run.since = now;
+        run.at = now;
+        run.time = time;
+
+        // Досмотренную серию отмечает done: позиция его затёрла бы
+        const state = Tracker.state;
+        if (!state?.started || state.done || state.episode !== Player.CEpisodes.selected) return;
+
+        const after = document.visibilityState === 'hidden' ? LIVE_AFTER_HIDDEN : LIVE_AFTER;
+        if (sent.live ? now - sent.at >= LIVE_EVERY : now - run.since >= after) this.position({ force: true, live: true });
+    },
+
+    /** Видео остановилось или может остановиться вместе со страницей */
+    halt() {
+        this.run.since = 0;
     },
 
     /**
@@ -454,11 +506,13 @@ export const WatchLog = {
      * @param {TrackState} state
      */
     start(state) {
-        this.sent = { ep: state.episode, at: Date.now() };
+        const live = this.playing();
+        this.sent = { ep: state.episode, at: Date.now(), live };
 
         send('start', state.episode, {
             pos: Math.floor(state.position),
             dur: seconds(state.duration),
+            live: live || undefined,
             fresh: this.fresh()
         });
     },
@@ -488,12 +542,20 @@ export const WatchLog = {
         Tracker.on('watched', (state) => {
             if (Detour.active) return;
 
-            send('done', state.episode, { final: isLast(state.episode), fresh: this.fresh() });
+            const live = this.playing();
+            this.sent.live = live;
+            send('done', state.episode, { final: isLast(state.episode), fresh: this.fresh(), live: live || undefined });
         });
+
+        Player.CMessage.on('tick', ({ time }) => this.tick(Number(time)));
+        Player.CMessage.on('pause', () => this.halt());
 
         // Где остановились — при уходе со страницы
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') this.position({ force: true });
+            if (document.visibilityState !== 'hidden') return;
+
+            this.halt();
+            this.position({ force: true });
         });
 
         URate.on('update', (rate, { changed, user_handler }) => {
