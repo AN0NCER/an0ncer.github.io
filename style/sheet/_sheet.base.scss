@@ -132,13 +132,14 @@ html.-ts-pageback body {
     }
 }
 
+// --ts-end задаёт окно: отступ под концом содержимого
 .tsheet.-tall .ts-body {
-    padding-bottom: var(--ts-dock-h, 0px);
+    padding-bottom: calc(var(--ts-dock-h, 0px) + var(--ts-end, 0px));
 }
 
 // Середина: панель у края экрана, а низ окна ниже — конец содержимого не должен уходить под панель
 .tsheet.-tall[data-state="mid"] .ts-body {
-    padding-bottom: calc(var(--ts-dock-h, 0px) + var(--ts-low, 0px));
+    padding-bottom: calc(var(--ts-dock-h, 0px) + var(--ts-end, 0px) + var(--ts-low, 0px));
 }
 
 .tsheet.-fit .ts-body {

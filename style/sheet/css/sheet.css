@@ -23,8 +23,7 @@ html.-ts-pageback body {
 }
 .tsheet.-ts-dragging {
   -webkit-user-select: none;
-  -moz-user-select: none;
-       user-select: none;
+  user-select: none;
   cursor: grabbing;
 }
 
@@ -118,11 +117,11 @@ html.-ts-pageback body {
 }
 
 .tsheet.-tall .ts-body {
-  padding-bottom: var(--ts-dock-h, 0px);
+  padding-bottom: calc(var(--ts-dock-h, 0px) + var(--ts-end, 0px));
 }
 
 .tsheet.-tall[data-state=mid] .ts-body {
-  padding-bottom: calc(var(--ts-dock-h, 0px) + var(--ts-low, 0px));
+  padding-bottom: calc(var(--ts-dock-h, 0px) + var(--ts-end, 0px) + var(--ts-low, 0px));
 }
 
 .tsheet.-fit .ts-body {
@@ -138,7 +137,7 @@ html.-ts-pageback body {
 }
 
 :where(.tsheet[data-view=phone]) .ts-dock {
-  padding-bottom: max(14px, calc(var(--ts-safe-bottom, 0px) - 10px));
+  padding-bottom: max(14px, var(--ts-safe-bottom, 0px) - 10px);
 }
 
 .tsheet.-ts-kb .ts-dock {
@@ -157,6 +156,7 @@ html.-ts-pageback body {
 }
 
 .tsheet[data-fx~=blur] .ts-scrim {
+  -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
 
@@ -213,6 +213,7 @@ html.-ts-pageback body {
 .ts-x.-glass {
   background: rgba(10, 12, 16, 0.45);
   color: #fff;
+  -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
 
@@ -655,9 +656,6 @@ html.-ts-pageback body {
   color: #fff;
   font: inherit;
   font-size: 16px;
-}
-.ts-search input::-moz-placeholder {
-  color: rgba(255, 255, 255, 0.5);
 }
 .ts-search input::placeholder {
   color: rgba(255, 255, 255, 0.5);
@@ -1141,7 +1139,6 @@ html.-ts-lock.-ts-shift body {
   inset: 0;
   margin: auto;
   width: min(600px, 100% - 64px);
-  height: -moz-fit-content;
   height: fit-content;
   max-height: calc(100% - 64px);
   border-radius: 28px;
@@ -1208,8 +1205,7 @@ html.-ts-lock.-ts-shift body {
 .tsheet[data-view=land][data-land=full] .ts-cols {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  -moz-column-gap: 22px;
-       column-gap: 22px;
+  column-gap: 22px;
   align-items: start;
 }
 
@@ -1275,8 +1271,7 @@ html.-ts-lock.-ts-shift body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  -moz-column-gap: 12px;
-       column-gap: 12px;
+  column-gap: 12px;
   padding-bottom: 6px;
 }
 .tsheet[data-view=land] .ts-head.-search .ts-row {

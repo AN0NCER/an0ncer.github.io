@@ -32,7 +32,9 @@ const put = (el, name, value) => {
  *
  * @typedef {Object} TSheetOptions
  * @property {'tall' | 'fit'} [size] tall — от начальной высоты до полного, fit — по содержимому
- * @property {(() => Element) | null} [start] для tall на телефоне: по какой элемент содержимого окно открыто сначала; null — высота из настроек
+ * @property {(() => Element | number) | null} [start] для tall на телефоне: по какой элемент содержимого окно открыто сначала или высота в px; null — высота из настроек
+ * @property {'any' | 'head'} [grow] за что окно растягивается до полного: any — и прокруткой содержимого, head — за полоску, шапку и панель,
+ *   а содержимое прокручивается при любой высоте (окну нужна видимая страница над ним)
  * @property {'side' | 'dialog' | null} [desk] вид на ПК и планшете; null — из настроек
  * @property {'full' | 'aside' | 'side' | 'video'} [land] вид, когда телефон боком
  * @property {boolean} [closable] false — не закрывается смахиванием, нажатием мимо и Esc
@@ -79,6 +81,7 @@ export class TSheet {
     constructor(el, {
         size = 'tall',
         start = null,
+        grow = 'any',
         desk = null,
         land = 'full',
         closable = true,
@@ -99,7 +102,7 @@ export class TSheet {
         this.#grab = this.panel.querySelector('.ts-grab');
         this.#docked = [...this.panel.querySelectorAll('.ts-dock, [data-ts-dock]')];
 
-        this.opts = { size, start, desk, land, closable };
+        this.opts = { size, start, grow, desk, land, closable };
         this.verification = verification;
 
         this.showed = false;
@@ -489,7 +492,8 @@ export class TSheet {
             // Боком короткое окно — по центру экрана
             mid = this.view === 'land' ? Math.max(0, Math.round((H - h) / 2)) : Math.max(full, H - h);
         } else if (this.view === 'phone' && this.opts.start) {
-            mid = Math.max(full, H - this.#heightTo(this.opts.start()));
+            const start = this.opts.start();
+            mid = Math.max(full, H - (typeof start === 'number' ? Math.round(start) : this.#heightTo(start)));
         } else if (this.view === 'phone' && this.cfg.start !== 'full') {
             mid = this.cfg.start === 'half' ? Math.round(H / 2) : 120;
             mid = clamp(mid, full, Math.round(H / 2));

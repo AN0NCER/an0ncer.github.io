@@ -1,7 +1,7 @@
 // Keyboard — окно над клавиатурой.
 // iOS не уменьшает экран под клавиатуру: уменьшается только visualViewport, а fixed-элементы остаются
 // под клавиатурой. Пока клавиатура открыта, корень окна занимает видимую часть экрана: окно и его
-// нижняя панель встают над клавиатурой. Длинное окно с клавиатурой — во весь экран.
+// нижняя панель встают над клавиатурой. Длинное окно с клавиатурой — во весь экран (кроме grow: 'head').
 // Android по умолчанию уменьшает сам экран — там срабатывает обычный resize, модуль ничего не делает.
 
 import { TSheet } from "../sheet.core.js";
@@ -88,7 +88,7 @@ export class Keyboard extends Module {
         if (!win.showed) return;
 
         win.refresh();
-        if (box && !prev && win.opts.size === 'tall' && win.state !== 'full') win.snapTo('full');
+        if (box && !prev && win.opts.size === 'tall' && win.opts.grow === 'any' && win.state !== 'full') win.snapTo('full');
         if (box) this.#reveal();
     }
 

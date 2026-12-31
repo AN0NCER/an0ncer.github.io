@@ -214,13 +214,13 @@ export class Drag extends Module {
         if (g.kind === 'mouse' || !g.inBody) return 'sheet';
 
         // Окно не во весь экран — сначала поднимается само окно
-        if (win.y > win.points.full + 0.5) return 'sheet';
+        if (win.y > win.points.full + 0.5 && win.opts.grow === 'any') return 'sheet';
 
         const b = win.body;
         // Содержимому некуда прокручиваться — иначе iOS прокрутит страницу под окном
         if (b.scrollHeight <= b.clientHeight) return 'sheet';
 
-        // Во весь экран и содержимое в начале — вниз тянется окно
+        // Содержимое в начале — вниз тянется окно
         if (dir > 0 && b.scrollTop <= 0) return 'sheet';
 
         // Содержимое в конце, палец вверх — то же самое
@@ -385,7 +385,7 @@ export class Drag extends Module {
         const { full, mid } = win.points;
         let y = null;
 
-        if (dy > 0 && win.y > full + 0.5) {
+        if (dy > 0 && win.y > full + 0.5 && (win.opts.grow === 'any' || !inBody)) {
             y = Math.max(full, win.y - dy);
         } else if (dy < 0 && w.canPull && (!inBody || b.scrollTop <= 0)) {
             y = win.y - dy;
