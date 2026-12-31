@@ -305,6 +305,119 @@ $as-side: 16px;
         }
     }
 
+    // ─── Совет ───────────────────────────────────────────────
+
+    // Выезжает из-под оценки
+    .rcm {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition: grid-template-rows .38s cubic-bezier(.2, .85, .25, 1), opacity .25s;
+
+        &.-on {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+    }
+
+    .rcm-in {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .rcm-go {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: calc(100% - #{$as-side * 2});
+        height: 70px;
+        margin: 10px $as-side 0;
+        padding: 0 20px 0 5px;
+        border: 1px solid $as-line;
+        border-radius: 999px;
+        background: $as-surface;
+        color: #fff;
+        text-align: left;
+        cursor: pointer;
+        transition: background .2s ease, opacity .2s ease;
+
+        &:focus-visible {
+            outline: 2px solid $as-accent-ink;
+            outline-offset: -2px;
+        }
+
+        &[aria-busy="true"] {
+            opacity: .6;
+        }
+
+        >svg {
+            flex: none;
+            width: 22px;
+            height: 22px;
+            fill: rgba(255, 255, 255, 0.55);
+        }
+
+        @media (hover: hover) {
+            &:hover {
+                background: #20242b;
+            }
+        }
+    }
+
+    .rcm-ico {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: $as-raise;
+
+        svg {
+            width: 27px;
+            height: 27px;
+            fill: currentColor;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        &.-poster img {
+            object-position: 50% 25%;
+        }
+    }
+
+    .rcm-text {
+        flex: 1;
+        min-width: 0;
+
+        b,
+        span {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        b {
+            font-size: 17px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        span {
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 14.5px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+    }
+
     // ─── Заметка ─────────────────────────────────────────────
 
     .as-note {

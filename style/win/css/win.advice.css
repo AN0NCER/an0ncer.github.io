@@ -1,0 +1,417 @@
+@charset "UTF-8";
+.tip-sheet {
+  color: #fff;
+  /* ---------- нижняя панель ---------- */
+}
+.tip-sheet *, .tip-sheet *::before, .tip-sheet *::after {
+  box-sizing: border-box;
+}
+.tip-sheet [hidden] {
+  display: none !important;
+}
+.tip-sheet button, .tip-sheet textarea {
+  font-family: inherit;
+}
+.tip-sheet button:focus-visible {
+  outline: 2px solid #4aa8f5;
+  outline-offset: 2px;
+}
+.tip-sheet .ts-body {
+  padding: 10px 16px 0;
+  font-family: Manrope, sans-serif;
+}
+.tip-sheet .ts-cap {
+  min-width: 0;
+  max-width: 100%;
+  padding: 4px;
+}
+.tip-sheet .ts-cap button {
+  flex: none;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  font-size: 13px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s, opacity 0.2s;
+}
+.tip-sheet .ts-cap > span {
+  min-width: 0;
+  padding: 0 8px 0 16px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tip-sheet .ts-cap .tip-drop {
+  width: 44px;
+  padding: 0;
+  color: #fff;
+}
+.tip-sheet .ts-cap .tip-drop svg {
+  width: 24px;
+  height: 24px;
+}
+.tip-sheet .ts-cap .tip-go {
+  padding: 0 24px;
+  background: #2393f1;
+  color: #fff;
+}
+.tip-sheet .ts-cap button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.tip-sheet .ts-cap.-morph {
+  overflow: hidden;
+}
+.tip-sheet .ts-cap.-swap > * {
+  animation: tip-item 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.tip-sheet .ts-cap.-swap > *:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.tip-sheet .ts-cap.-swap > *:nth-child(3) {
+  animation-delay: 0.1s;
+}
+@media (max-width: 480px) {
+  .tip-sheet .ts-cap > span {
+    padding: 0 4px 0 10px;
+    font-size: 13px;
+  }
+  .tip-sheet .ts-cap > span ~ button {
+    padding: 0 13px;
+    font-size: 12px;
+  }
+}
+
+.tip-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+}
+.tip-label b {
+  font-size: 17px;
+  font-weight: 700;
+}
+.tip-label span {
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 14px;
+  font-weight: 500;
+}
+.tip-label span.-over {
+  color: #ff8a8d;
+}
+
+.tip-sheet textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  outline: 0;
+  background: #191c21;
+  color: #fff;
+  caret-color: #4aa8f5;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  resize: none;
+  transition: border-color 0.2s;
+}
+.tip-sheet textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+.tip-sheet textarea:focus {
+  border-color: #2393f1;
+  outline: 0;
+}
+
+.tip-note {
+  margin: 0;
+  color: #ff8a8d;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.tip-note:not(:empty) {
+  margin-top: 14px;
+}
+
+@keyframes tip-item {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip-sheet .ts-cap.-swap > * {
+    animation: none;
+  }
+}
+/* ---------- карточка ---------- */
+.tip-card {
+  position: relative;
+  display: grid;
+  grid-template: "frame" auto "name" auto "words" auto/minmax(0, 1fr);
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  background: #191c21;
+}
+.tip-card > b {
+  grid-area: name;
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.tip-card > p {
+  position: relative;
+  grid-area: words;
+  min-height: 1.4em;
+  margin: 5px 0 0;
+  color: #dfe3e8;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.tip-card > p:empty::before, .tip-card > p:empty::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: min(230px, 78%);
+  height: 12px;
+  margin-top: -6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.tip-card > p:empty::after {
+  background: rgba(255, 255, 255, 0.13);
+  animation: tip-fill 2.8s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+.tip-card.-row {
+  grid-template: "frame name" 1fr "frame words" auto "frame score" 1fr/84px minmax(0, 1fr);
+  column-gap: 14px;
+}
+.tip-card.-row .tip-frame {
+  align-self: center;
+  aspect-ratio: 5/7;
+  border-radius: 12px;
+}
+.tip-card.-row > b {
+  align-self: end;
+  margin-top: 0;
+}
+.tip-card.-row .tip-score {
+  grid-area: score;
+  place-self: start;
+  max-width: 100%;
+  margin: 9px 0 0;
+  padding: 0;
+  background: none;
+  color: #9aa1ab;
+}
+@media (max-height: 520px) {
+  .tip-card:not(.-row) {
+    grid-template: "frame name" auto "frame words" 1fr/minmax(0, 200px) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .tip-card:not(.-row) > b {
+    margin-top: 0;
+  }
+  .tip-card:not(.-row) .tip-frame {
+    aspect-ratio: auto;
+    min-height: 112px;
+  }
+}
+
+.tip-frame {
+  grid-area: frame;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #252930 center/cover;
+}
+.tip-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tip-score {
+  z-index: 1;
+  grid-area: frame;
+  place-self: end start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 16px);
+  margin: 8px;
+  padding: 4px 11px 4px 4px;
+  border-radius: 11px;
+  background: rgba(16, 19, 24, 0.78);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tip-score i {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: linear-gradient(98deg, #51b2ff, #2672da);
+  color: #fff;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 800;
+}
+.tip-score svg {
+  width: 12px;
+  height: 12px;
+}
+.tip-score span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tsheet[data-view=desk] .tip-card:not(.-row) {
+  max-width: 450px;
+  margin: 0 auto;
+}
+
+/* ---------- кадр ---------- */
+.tip-row {
+  position: relative;
+  margin: 10px -16px 0;
+}
+
+.tip-strip {
+  --h: 84px;
+  display: flex;
+  gap: 10px;
+  padding: 4px 16px;
+  overflow-x: auto;
+  scroll-padding: 16px;
+  scrollbar-width: none;
+}
+.tip-strip::-webkit-scrollbar {
+  display: none;
+}
+.tip-strip > * {
+  flex: none;
+  width: calc(var(--h) * 16 / 9);
+  height: var(--h);
+  border-radius: 14px;
+}
+.tip-strip > span {
+  background: rgba(255, 255, 255, 0.06);
+}
+.tip-strip button {
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #252930;
+  opacity: 0.62;
+  cursor: pointer;
+  transition: opacity 0.2s, box-shadow 0.2s;
+}
+.tip-strip button.-poster {
+  width: calc(var(--h) * 5 / 7);
+}
+.tip-strip button[aria-pressed=true] {
+  opacity: 1;
+  box-shadow: 0 0 0 2px #101318, 0 0 0 4px #2393f1;
+}
+@media (hover: hover) {
+  .tip-strip button:hover {
+    opacity: 1;
+  }
+}
+.tip-strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tip-strip.-pull {
+  cursor: grabbing;
+}
+.tip-strip.-pull button {
+  cursor: inherit;
+}
+
+.tsheet[data-view=desk] .tip-strip {
+  --h: 104px;
+}
+
+.tip-step {
+  position: absolute;
+  top: 50%;
+  display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(16, 19, 24, 0.86);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.2s;
+}
+.tip-step.-prev {
+  left: 10px;
+}
+.tip-step.-next {
+  right: 10px;
+}
+.tip-step:hover {
+  background: #2393f1;
+}
+.tip-step svg {
+  width: 18px;
+  height: 18px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tip-step {
+    display: grid;
+  }
+}
+
+@keyframes tip-fill {
+  0% {
+    clip-path: inset(0 100% 0 0 round 6px);
+    opacity: 1;
+  }
+  60%, 75% {
+    clip-path: inset(0 0 0 0 round 6px);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0 round 6px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip-card > p:empty::after {
+    animation: none;
+    opacity: 0;
+  }
+}

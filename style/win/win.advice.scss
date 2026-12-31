@@ -1,0 +1,181 @@
+// Окно «Порекомендовать аниме» (javascript/windows/advice/): карточка, как в профиле, слова и кадр
+// Собирается в css/win.advice.css, подключается вместе с окном
+
+$surface: #191c21;
+$line: rgba(255, 255, 255, .09);
+$accent: #2393f1;
+
+@import "text";
+
+/* ---------- карточка ---------- */
+
+.tip-card {
+    position: relative;
+    display: grid;
+    grid-template: "frame" auto "name" auto "words" auto / minmax(0, 1fr);
+    padding: 12px;
+    border: 1px solid $line;
+    border-radius: 18px;
+    background: $surface;
+
+    > b {
+        grid-area: name;
+        margin-top: 12px;
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.25;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
+
+    > p {
+        position: relative;
+        grid-area: words;
+        min-height: 1.4em;
+        margin: 5px 0 0;
+        color: #dfe3e8;
+        font-size: 14.5px;
+        font-weight: 500;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    // Слов ещё нет: полоска на месте строки заполняется, будто её пишут
+    > p:empty::before, > p:empty::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: min(230px, 78%);
+        height: 12px;
+        margin-top: -6px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, .08);
+    }
+
+    > p:empty::after { background: rgba(255, 255, 255, .13); animation: tip-fill 2.8s cubic-bezier(.4, 0, .3, 1) infinite; }
+
+    // Без кадра — строка: обложка, название, слова, оценка
+    &.-row {
+        grid-template: "frame name" 1fr "frame words" auto "frame score" 1fr / 84px minmax(0, 1fr);
+        column-gap: 14px;
+
+        .tip-frame { align-self: center; aspect-ratio: 5 / 7; border-radius: 12px; }
+        > b { align-self: end; margin-top: 0; }
+        .tip-score { grid-area: score; place-self: start; max-width: 100%; margin: 9px 0 0; padding: 0; background: none; color: #9aa1ab; }
+    }
+
+    // Телефон боком: кадр сбоку, чтобы было видно поле
+    @media (max-height: 520px) {
+        &:not(.-row) { grid-template: "frame name" auto "frame words" 1fr / minmax(0, 200px) minmax(0, 1fr); column-gap: 14px; > b { margin-top: 0; } .tip-frame { aspect-ratio: auto; min-height: 112px; } }
+    }
+}
+
+.tip-frame {
+    grid-area: frame;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #252930 center / cover;
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+}
+
+.tip-score {
+    z-index: 1;
+    grid-area: frame;
+    place-self: end start;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 16px);
+    margin: 8px;
+    padding: 4px 11px 4px 4px;
+    border-radius: 11px;
+    background: rgba(16, 19, 24, .78);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+
+    i { display: flex; flex: none; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px; border-radius: 8px; background: linear-gradient(98deg, #51b2ff, #2672da); color: #fff; font-size: 14px; font-style: normal; font-weight: 800; }
+    svg { width: 12px; height: 12px; }
+    span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.tsheet[data-view="desk"] .tip-card:not(.-row) { max-width: 450px; margin: 0 auto; }
+
+/* ---------- кадр ---------- */
+
+.tip-row { position: relative; margin: 10px -16px 0; }
+
+.tip-strip {
+    --h: 84px;
+
+    display: flex;
+    gap: 10px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    scroll-padding: 16px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    > * { flex: none; width: calc(var(--h) * 16 / 9); height: var(--h); border-radius: 14px; }
+    > span { background: rgba(255, 255, 255, .06); }
+
+    button {
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        background: #252930;
+        opacity: .62;
+        cursor: pointer;
+        transition: opacity .2s, box-shadow .2s;
+
+        &.-poster { width: calc(var(--h) * 5 / 7); }
+        &[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px #101318, 0 0 0 4px $accent; }
+        @media (hover: hover) { &:hover { opacity: 1; } }
+    }
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    &.-pull { cursor: grabbing; button { cursor: inherit; } }
+}
+
+.tsheet[data-view="desk"] .tip-strip { --h: 104px; }
+
+// Стрелки по краям ряда: только для мыши
+.tip-step {
+    position: absolute;
+    top: 50%;
+    display: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(16, 19, 24, .86);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .5);
+    color: #fff;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background .2s;
+
+    &.-prev { left: 10px; }
+    &.-next { right: 10px; }
+    &:hover { background: $accent; }
+    svg { width: 18px; height: 18px; }
+
+    @media (hover: hover) and (pointer: fine) { display: grid; }
+}
+
+@keyframes tip-fill {
+    0% { clip-path: inset(0 100% 0 0 round 6px); opacity: 1; }
+    60%, 75% { clip-path: inset(0 0 0 0 round 6px); opacity: 1; }
+    100% { clip-path: inset(0 0 0 0 round 6px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tip-card > p:empty::after { animation: none; opacity: 0; }
+}

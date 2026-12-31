@@ -232,7 +232,7 @@ export function NoteWindow({ onsave, onfail }) {
 
             q('.as-anime img').src = anime.poster?.mainUrl || '/images/noanime.png';
             q('.as-anime b').textContent = anime.russian || anime.name;
-            q('.as-anime span').textContent = 'Видите только вы';
+            q('.as-anime span').textContent = 'Видишь только ты';
 
             // Без названий метки тоже читаются, поэтому долго не ждём
             await Promise.race([loadNames(parseNote(text), id), new Promise(r => setTimeout(r, NAMES_WAIT))]);

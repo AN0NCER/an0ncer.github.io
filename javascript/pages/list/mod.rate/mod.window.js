@@ -1,4 +1,4 @@
-// Окно «Аниме» на странице списка: статус, серии, оценка, пересмотры, заметка, коллекции.
+// Окно «Аниме» на странице списка: статус, серии, оценка, совет, пересмотры, заметка, коллекции.
 // Открывается зажатием карточки в списке, поиске и открытой коллекции, на ПК — правой кнопкой.
 // Аниме, которого нет в списке, добавляется первым изменением.
 
@@ -8,6 +8,7 @@ import { ACard } from "../../../modules/AnimeCard.js";
 import { plural } from "../../../modules/dubs/dubs.format.js";
 import Collections from "../../../modules/tun.collections.js";
 import { Island } from "../../../modules/tun.island.js";
+import { adviceRow } from "../../../windows/advice/mod.row.js";
 import { AnimeDB } from "../../watch/mod.db.js";
 import { parseNote, splitNote, timeLabel } from "../../watch/mod.note.js";
 import { UIScore } from "../../watch/mod.score.js";
@@ -68,12 +69,17 @@ export function InitRate() {
     let was = null;
     let locked = false;
 
+    const advice = adviceRow(q('.rcm'), () => {
+        const { id, russian, name, poster } = rate.anime;
+        return { id: Number(id), title: russian || name, poster: poster?.mainUrl ?? null };
+    });
+
     // ─── Содержимое ──────────────────────────────────────
 
     const paintSaved = (text, wait = false) => {
         const el = q('.rs-saved');
         const tip = !text && !rate.data.status;
-        if (tip) text = 'Выберите, чтобы добавить';
+        if (tip) text = 'Выбери, чтобы добавить';
         el.classList.toggle('-tip', tip);
         el.classList.toggle('-wait', wait);
         el.hidden = !text;
@@ -134,7 +140,8 @@ export function InitRate() {
         q('[data-re="-1"]').disabled = planned || !data.rewatches;
         q('[data-re="1"]').disabled = planned;
 
-        q('.rs-note').textContent = noteLine(splitNote(data.text).text) || 'Пока пусто. Видите только вы';
+        advice.rate(data.score);
+        q('.rs-note').textContent = noteLine(splitNote(data.text).text) || 'Пока пусто. Видишь только ты';
         q('.rs-go span').textContent = !aired ? 'Открыть страницу' : anime.kind === 'movie' ? 'Смотреть фильм' : 'Смотреть аниме';
     };
 
@@ -213,7 +220,7 @@ export function InitRate() {
     /** Вернуть запись как была @param {Rate} rec @param {object} fields @param {() => void} [done] */
     const undo = async (rec, fields, done) => {
         const { id } = rec.anime;
-        if (!await rec.restore(fields)) return warn('Не удалось вернуть', 'Попробуйте ещё раз');
+        if (!await rec.restore(fields)) return warn('Не удалось вернуть', 'Попробуй ещё раз');
         PatchRate(id, { ...rec.data, id: rec.id, updatedAt: rec.updatedAt });
         MoveRate(id);
         done?.();
@@ -233,7 +240,7 @@ export function InitRate() {
                 rec.gone = true;
                 if (!await rec.remove()) {
                     rec.gone = false;
-                    return warn('Не удалось удалить', 'Попробуйте ещё раз');
+                    return warn('Не удалось удалить', 'Попробуй ещё раз');
                 }
                 drop(rec);
                 if (rec.data.status === 'completed') journal('reopen', rec);
@@ -413,6 +420,7 @@ export function InitRate() {
         start: () => [...root.querySelectorAll('.rs-eps, .rs-anons, .score-track')].find(e => e.offsetHeight),
         onhide: () => {
             if (root.contains(document.activeElement)) /** @type {HTMLElement} */ (document.activeElement).blur();
+            advice.hide();
             leave(rate, was);
         }
     });
@@ -436,6 +444,7 @@ export function InitRate() {
         href = card.getAttribute('href') || ACard.Url(id);
         win.anchor = card;
         win.show();
+        advice.show();
 
         rate.refresh();
         loadNames(parseNote(splitNote(rate.data.text).text), id).then(() => rate && paint());
