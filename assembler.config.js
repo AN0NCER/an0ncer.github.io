@@ -24,6 +24,14 @@ module.exports = {
         'javascript/modules/install',
         'style/css/pop.install.css',
         'images/install',
+
+        // ключ авторизации вставляют только на тестовом адресе
+        'pages/login/windows/win.key.js',
+        'pages/login/styles/css/win.key.css',
+
+        // рамки аватара и шрифты ника: сохраняются, когда их впервые открыли
+        'images/profile',
+        'style/fonts/nick',
     ],
 
     include: [
