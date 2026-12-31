@@ -36,9 +36,45 @@ $statuses: (
     -webkit-backdrop-filter: blur(3px);
 }
 
+$gap: 16px;
+$btn-size: 50px;
+// Кнопка, отступы 5px и рамка панели
+$panel-height: $btn-size + 14px;
+
+// Места под кнопки в конце страницы: панель встаёт в них и ничего не закрывает
+.controllers-place {
+    --around: 5px;
+
+    position: relative;
+    z-index: 1;
+    // Отступы те же, что у панели, поэтому места совпадают с кнопками
+    margin-inline: calc(50% - 50vw);
+    padding: $gap max(#{$gap}, var(--sar, 0px)) $gap max(#{$gap}, var(--sal, 0px));
+
+    .controllers-place-wrapper {
+        display: flex;
+        justify-content: space-between;
+        max-width: $max-width;
+        height: $panel-height;
+        margin: 0 auto;
+    }
+
+    i {
+        width: $btn-size + 12px;
+        border-radius: 100px;
+        background: #20252E;
+        box-shadow: 0 0 0 var(--around) #20252E;
+
+        // Ширина правой группы кнопок, меняется вместе со статусом
+        &:last-child {
+            width: var(--group, 220px);
+        }
+    }
+}
+
 .page-controllers {
-    --gap: 16px;
-    --btn-size: 50px;
+    --gap: #{$gap};
+    --btn-size: #{$btn-size};
     --btn-radius: calc(var(--btn-size) / 2);
 
     position: fixed;
@@ -52,13 +88,19 @@ $statuses: (
 
     z-index: 20;
 
+    // Нажатия мимо кнопок достаются странице
+    pointer-events: none;
+
     transition: transform .6s cubic-bezier(.22, 1, .36, 1);
 
     // Плашка стоит поверх плеера, эпизодов или озвучек — уезжает вниз
     // целиком: своя высота + отступ снизу + запас под тень
     &.-hidden {
         transform: translateY(calc(100% + var(--gap) + 12px));
-        pointer-events: none;
+
+        .data-controller {
+            pointer-events: none;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -80,6 +122,7 @@ $statuses: (
     .data-controller {
         display: flex;
         position: relative;
+        pointer-events: auto;
         padding: 5px;
         border-radius: 30px;
         background: rgba(0, 0, 0, 0.2);

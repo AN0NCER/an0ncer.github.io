@@ -96,7 +96,8 @@ export function InitRate() {
     const hintText = () => {
         const { data, aired, anime } = rate;
         const at = anime.nextEpisodeAt ? new Date(anime.nextEpisodeAt) : null;
-        if (at && at > new Date()) return `${aired + 1}-я выйдет ${at.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`;
+        // У завершённых аниме Shikimori тоже присылает дату следующей серии
+        if (anime.status !== 'released' && at && at > new Date()) return `${aired + 1}-я выйдет ${at.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`;
         if (anime.status !== 'released') return 'Ещё выходит';
         if (data.episodes >= aired) return 'Просмотрены все';
         return data.episodes ? `Осталось ${aired - data.episodes}` : 'Вышли все';
