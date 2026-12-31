@@ -11,6 +11,7 @@ import { NOTE_LIMIT, cleanName, formatTime, joinNote, parseNote, refChip, render
 import { NoteEditor } from "./mod.note.editor.js";
 import { WatchLog } from "./mod.watchlog.js";
 import { Detour } from "./mod.detour.js";
+import { adviceRow } from "../../windows/advice/mod.row.js";
 import { pastView, renderPast, renderViewTime, viewTime } from "./mod.viewtime.js";
 import { $ID } from "../watch.js";
 
@@ -222,6 +223,10 @@ function renderHead() {
     state.textContent = STATE[rate?.status] ?? 'Не в списке';
 }
 
+// ─── Совет ───────────────────────────────────────────────
+
+const Advice = adviceRow(q('.rcm'), () => ({ id: Number($ID), title: animeTitle(), poster: animePoster() || null }));
+
 // ─── Время просмотра ─────────────────────────────────────
 
 /** Журнал запрошен, ответа ещё нет */
@@ -341,8 +346,8 @@ async function openCharacter(chip) {
     chip.classList.add('-load');
 
     try {
-        const { WCharacter } = await import("../../windows/win.character.js");
-        await WCharacter(id);
+        const { openCharacter: open } = await import("../../windows/character/win.character.js");
+        await open(id, { title: chip.textContent.trim() });
     } finally {
         chip.classList.remove('-load');
         characterLoading = false;
@@ -742,6 +747,7 @@ function close() {
 /** @param {object | null} rate - запись списка */
 function applyRate(rate) {
     UIScore.setScore(rate?.score ?? 0);
+    Advice.rate(rate?.score ?? 0);
     ({ text: Note.text, footer: Note.footer } = splitNote(rate?.text));
 
     q('[data-as="delete"]').disabled = !rate;
@@ -900,6 +906,7 @@ function init() {
     UIScore.on('score', async (value) => {
         const rate = URate.uRate;
 
+        Advice.rate(value);
         if ((rate?.score ?? 0) === value) return;
 
         await URate.setScore(value, true);
@@ -949,10 +956,12 @@ function show() {
     renderSync();
     renderPlace();
     renderNoteCard();
+    Advice.show();
     loadTime();
 }
 
 function hide() {
+    Advice.hide();
     if (!editing()) return;
 
     flush();

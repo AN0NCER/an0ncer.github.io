@@ -94,13 +94,18 @@ export function Functional() {
         if (typeof id === "undefined" || onload) return;
         onload = true;
 
-        e.currentTarget.classList.add('-load');
+        const link = e.currentTarget;
+        const name = (link.querySelector('.name') ?? link).textContent.trim();
+        const image = link.querySelector('img')?.src ?? null;
+        link.classList.add('-load');
 
-        const { WCharacter } = await import("../../windows/win.character.js");
-        await WCharacter(id);
-
-        e.currentTarget.classList.remove('-load');
-        onload = false;
+        try {
+            const { openCharacter } = await import("../../windows/character/win.character.js");
+            await openCharacter(id, { title: name, image });
+        } finally {
+            link.classList.remove('-load');
+            onload = false;
+        }
     }
 
     $('.hero-anime').on('click', 'a', handle);

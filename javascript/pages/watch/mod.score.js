@@ -120,7 +120,7 @@ export const UIScore = new class extends TEvents {
 
         this.#lbl.classList.toggle('-set', val !== null);
         this.#lbl.style.setProperty('--c', color);
-        this.#lbl.textContent = val === null ? 'Проведите для выбора оценки' : this.#labels[val];
+        this.#lbl.textContent = val === null ? 'Проведи для выбора оценки' : this.#labels[val];
 
         [...this.#row.children].forEach((el, i) => el.classList.toggle('active', i === idx));
 

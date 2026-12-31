@@ -238,7 +238,7 @@ export function spoilerBlock(node, edit, open = false) {
     el.dataset.open = open ? '1' : '0';
     if (edit) el.contentEditable = 'false';
 
-    el.innerHTML = `<button type="button" class="sp-cover">${icon('i-eye-slash')}<span>Спойлер - нажмите, чтобы показать</span></button>`
+    el.innerHTML = `<button type="button" class="sp-cover">${icon('i-eye-slash')}<span>Спойлер - нажми, чтобы показать</span></button>`
         + `<div class="sp-head"><span class="sp-title">${icon('i-eye')}Спойлер</span><span class="sp-actions">`
         + (edit ? '<button type="button" class="sp-pill" data-act="unwrap">Убрать</button>' : '')
         + '<button type="button" class="sp-pill" data-act="hide">Скрыть</button></span></div><div class="sp-body"></div>';
