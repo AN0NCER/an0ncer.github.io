@@ -26,12 +26,6 @@ const setup = [
                 description: 'Включает или выключает фильтрацию нежелательного контента.'
             },
             {
-                param: 'autologin',
-                type: 'checkbox.tip',
-                title: 'Авто-Вход',
-                description: 'После истечения срока действия ключа приложение автоматически перейдёт к авторизации через Shikimori.'
-            },
-            {
                 enable: () => true,
                 value: () => {
                     return '→'
@@ -360,12 +354,6 @@ const setup = [
                 type: 'checkbox.tip',
                 title: 'Меню эпизодов',
                 description: 'Добавляет кнопку меню для удобного управления списком эпизодов, если их больше 40.'
-            },
-            {
-                param: 'dubanime',
-                type: 'checkbox.tip',
-                title: 'Озвучки по франшизам',
-                description: `Позволяет сохранять избранные озвучки отдельно для каждой франшизы аниме.`
             },
             {
                 param: 'dubbranches',

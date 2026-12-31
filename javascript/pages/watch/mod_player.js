@@ -1,8 +1,8 @@
+import { frameNavigate } from "../../core/sheet/modules/sm.history.js";
 import { Kodik } from "../../modules/api.kodik.js";
+import { favIds, onFav, setFav } from "../../modules/dubs/dubs.favorites.js";
 import { AutoScrollEpisodes } from "./utils/util.scroll.js";
 import { $ID } from "../watch.js";
-import { watchSequence } from "./mod.chronology.js";
-import { DUB } from "./mod.dubs.js";
 import { WEpisodes } from "./mod.episode.win.js";
 
 let _player = undefined;
@@ -260,31 +260,41 @@ class Translation {
     constructor(Player) {
         this.Player = Player;
 
-        this.lskey = "save-translations";
         this.saved = new Set(); //Сохранненые ID озвучек (Избранное)
         this.selected = false; //Выбрана ли озвучка
         this.id = undefined; //ID Выбранной озвучки
         this.name = undefined; // Название выбранной озвучки
+
+        // Избранное поменяли в другой вкладке или на другом устройстве
+        onFav((changes) => {
+            for (const { id, on } of changes) {
+                if (this.saved.has(id) === on) continue;
+                this.saved[on ? 'add' : 'delete'](id);
+                this.#Dispatch('favorite', { type: on ? 'save' : 'remove', id });
+            }
+        });
+    }
+
+    /** Загружает избранное */
+    Restore() {
+        this.saved = new Set(favIds());
     }
 
     /**
      * Инициализация озвучек
      * @param {Map<string, {translation:{id:number, title:string},last_episode:number}>} data 
-     * @param {number} [dubId] - Выбранна определенная озвучка 
+     * @param {number | number[]} [dubId] - Выбранна определенная озвучка; из нескольких — где больше серий
      */
     Init(data, dubId) {
+        if (Array.isArray(dubId)) {
+            const ep = (id) => this.Player.resultsVoice.get(id).last_episode ?? 0;
+            dubId = dubId.filter((id) => this.Player.resultsVoice.has(id)).sort((a, b) => ep(b) - ep(a))[0];
+        }
+
         // Озвучки нет у этого аниме — выбираем как без неё: избранная или первая
         if (dubId !== undefined && !this.Player.resultsVoice.has(dubId)) dubId = undefined;
 
-        if ($PARAMETERS.watch.dubanime) this.lskey = "save-translations-" + $ID;
-        this.saved = new Set((JSON.parse(localStorage.getItem(this.lskey)) ?? []))
-
-        if ($PARAMETERS.watch.dubanime) {
-            for (let i = 0; i < watchSequence.length; i++) {
-                const fid = watchSequence[i];
-                (JSON.parse(localStorage.getItem(`save-translations-${fid}`)) || []).forEach(x => this.saved.add(x));
-            }
-        }
+        this.Restore();
 
         for (const [id, item] of data) {
             const translation = item.translation;
@@ -322,15 +332,16 @@ class Translation {
         }
 
         //Сохраняем избранное
-        localStorage.setItem(this.lskey, JSON.stringify([...this.saved]));
+        setFav([id], type === 'save');
+
         this.#Dispatch('favorite', { type, id });
     }
 
     /**
      * Выберает озвучку для аниме
-     * @param {{id: number, user_handler:boolean}} param0 
+     * @param {{id: number, user_handler?: boolean, chosen?: boolean}} param0 chosen — человек выбрал саму озвучку, а не момент с ней
      */
-    Select({ id, user_handler = false }) {
+    Select({ id, user_handler = false, chosen = false }) {
         if (this.id == id || id === undefined) return;
 
         const data = this.Player.resultsVoice.get(id);
@@ -341,8 +352,7 @@ class Translation {
         this.selected = true;
         this.name = data.translation.title; //Название озвучки
 
-        DUB.select(data, this.saved.has(id));
-        this.#Dispatch('selected', { id: this.id, user_handler });
+        this.#Dispatch('selected', { id: this.id, user_handler, chosen });
     }
 
     /**
@@ -599,8 +609,31 @@ class Player {
         if (this.name === "tunime") {
             url = `tplayer.html?id=${this.selected.id}&e=${episode}`
         }
-        document.querySelector("#kodik-player").contentWindow.location.replace(url);
-        this.#Loading();
+        this.#Open(url, () => this.#Loading());
+    }
+
+    #opening = 0;
+
+    /**
+     * Открывает адрес во фрейме плеера
+     * @param {string} url
+     * @param {() => void} [begun] - переход начался
+     */
+    #Open(url, begun = () => { }) {
+        const n = ++this.#opening;
+
+        frameNavigate(() => {
+            // Пока закрывалось окно, выбрали другое
+            if (n !== this.#opening) return;
+
+            /** @type {HTMLIFrameElement} */
+            const frame = document.querySelector("#kodik-player");
+            const opened = FrameOpened(frame, new URL(url, location.href).href);
+
+            frame.contentWindow.location.replace(url);
+            begun();
+            return opened;
+        });
     }
 
     /**
@@ -608,7 +641,7 @@ class Player {
      * @param {'loading' | 'empty' | 'error'} state
      */
     #Stub(state) {
-        document.querySelector("#kodik-player").contentWindow.location.replace(`404.html#${state}`);
+        this.#Open(`404.html#${state}`);
     }
 
     #loadCount = 0;
@@ -689,6 +722,32 @@ class Player {
         if (this.#callbacks[event] === undefined) return;
         this.#callbacks[event].forEach(callback => callback(data));
     }
+}
+
+/**
+ * Фрейм открыл адрес. Чужой домен виден только по load; если не ответил — дальше не ждём
+ * @param {HTMLIFrameElement} frame
+ * @param {string} href
+ * @returns {Promise<void>}
+ */
+function FrameOpened(frame, href) {
+    return new Promise((resolve) => {
+        const done = () => {
+            clearInterval(poll);
+            clearTimeout(timer);
+            frame.removeEventListener('load', done);
+            resolve();
+        };
+
+        const poll = setInterval(() => {
+            try {
+                if (frame.contentWindow.location.href === href) done();
+            } catch { }
+        }, 50);
+        const timer = setTimeout(done, 8000);
+
+        frame.addEventListener('load', done);
+    });
 }
 
 export const IPlayer = Player;

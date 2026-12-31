@@ -73,14 +73,15 @@ const idsOf = (collection) => {
  * вернёт существующий промис, с другой — отклонится.
  *
  * @param {string} cid
- * @param {{collection?: Object}} [opts] - коллекция целиком, если она
- *  уже есть на руках: тогда окно не пойдёт за ней на сервер
+ * @param {{collection?: Object, request?: Object}} [opts] - `collection` —
+ *  коллекция целиком, если она уже есть на руках: тогда окно не пойдёт за
+ *  ней на сервер; `request` — что и как запрашивать об аниме (`createSource`)
  * @returns {Promise<TViewerResult>}
  *
  * @example
  * const { copied, cid } = await WCollectionViewer('AbC123');
  */
-export function WCollectionViewer(cid, { collection = null } = {}) {
+export function WCollectionViewer(cid, { collection = null, request } = {}) {
     if (!cid) {
         return Promise.reject({ code: 'CID_REQUIRED', msg: 'Нужен cid коллекции' });
     }
@@ -103,7 +104,7 @@ export function WCollectionViewer(cid, { collection = null } = {}) {
     // До первого await: иначе два синхронных вызова создали бы два окна
     instance = { promise, resolve: settle, cid: target, win: null };
 
-    open(target, collection).catch((err) => {
+    open(target, collection, request).catch((err) => {
         instance = null;
         settle(empty());
         console.error('[win.viewer] не удалось открыть окно', err);
@@ -115,8 +116,9 @@ export function WCollectionViewer(cid, { collection = null } = {}) {
 /**
  * @param {string} cid
  * @param {Object | null} collection
+ * @param {Object} [request]
  */
-async function open(cid, collection) {
+async function open(cid, collection, request) {
     const html = (await Template(config.tpl)).css(config.css, config.cssPath).text();
     $('body').append(html);
 
@@ -144,7 +146,7 @@ async function open(cid, collection) {
     // него, и переменная win там ещё недоступна
     const wrapper = win.$win[0];
 
-    detach = bind(wrapper, cid, collection);
+    detach = bind(wrapper, cid, collection, request);
 
     win.show();
 
@@ -159,9 +161,10 @@ async function open(cid, collection) {
  * @param {HTMLElement} wrapper
  * @param {string} cid
  * @param {Object | null} known - коллекция, переданная снаружи
+ * @param {Object} [request] - настройки `createSource`
  * @returns {() => void} отписка
  */
-function bind(wrapper, cid, known) {
+function bind(wrapper, cid, known, request) {
     const title = wrapper.querySelector('.window-title');
     const counter = wrapper.querySelector('.window-subtitle .count');
     const icon = wrapper.querySelector('.name-wrapper .icon');
@@ -172,7 +175,7 @@ function bind(wrapper, cid, known) {
     const close = wrapper.querySelector('.window-close');
     const state = wrapper.querySelector('.viewer-empty-wrapper');
 
-    const source = createSource();
+    const source = createSource(request);
     const owner = createOwner(wrapper);
 
     const view = { collection: null, ids: [], shown: 0, loading: false, failed: false, busy: false };
@@ -339,6 +342,25 @@ function bind(wrapper, cid, known) {
         more();
     };
 
+    /** Состав изменили в другом окне: лишние карточки убрать, новые дописать */
+    const onChange = () => {
+        const collection = Collections.get(cid);
+        if (view.busy || view.loading || !view.collection || !collection || !mine()) return;
+
+        const ids = idsOf(collection);
+        const gone = view.ids.filter(id => !ids.includes(id));
+        const added = ids.filter(id => !view.ids.includes(id));
+        if (gone.length === 0 && added.length === 0) return;
+
+        view.shown -= view.ids.slice(0, view.shown).filter(id => gone.includes(id)).length;
+        view.ids = [...view.ids.filter(id => !gone.includes(id)), ...added];
+        view.collection = collection;
+
+        grid.remove(gone);
+        refresh();
+        if (added.length > 0) more();
+    };
+
     const onEdit = async () => {
         if (view.busy || !editable()) return;
 
@@ -417,6 +439,7 @@ function bind(wrapper, cid, known) {
     addanime?.addEventListener('click', onAddAnime);
     share?.addEventListener('click', onShare);
     close?.addEventListener('click', onClose);
+    Collections.on('change', onChange);
 
     // Крестик в шапке без отклика: там кнопки бара со своим оформлением,
     // а вот «поделиться» — действие, и нажатие должно отзываться
@@ -430,6 +453,7 @@ function bind(wrapper, cid, known) {
         addanime?.removeEventListener('click', onAddAnime);
         share?.removeEventListener('click', onShare);
         close?.removeEventListener('click', onClose);
+        Collections.off('change', onChange);
 
         grid.destroy();
         source.destroy();

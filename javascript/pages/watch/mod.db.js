@@ -37,7 +37,8 @@ class NotificationsProvider extends StorageProvider {
     }
 }
 
-export const DBAnime = new class {
+/** Данные аниме на устройстве: место остановки, синхронизация, замок, уведомления */
+export class AnimeDB {
     #providers = new Map();
     /**@type {Map<string, StorageProvider>} - кэш каждого **provider** */
     #cache;
@@ -92,7 +93,8 @@ export const DBAnime = new class {
     set(provider, key, val) {
         if (key !== undefined && key !== null) {
             // Обновляем одно поле внутри провайдера
-            const data = { ...this.#cache.get(provider) }; // не мутируем кеш напрямую
+            // Остальные поля — из хранилища: их мог записать другой модуль или вкладка
+            const data = { ...(this.#providers.get(provider)?.read(this.id) ?? this.#cache.get(provider)) };
             data[key] = val;
             this.#cache.set(provider, data);
         } else {
@@ -102,4 +104,6 @@ export const DBAnime = new class {
 
         this.#providers.get(provider)?.write(this.id, this.#cache.get(provider));
     }
-}(new URLSearchParams(window.location.search).get("id"));
+}
+
+export const DBAnime = new AnimeDB(new URLSearchParams(window.location.search).get("id"));

@@ -904,9 +904,14 @@ export const Collections = new class extends TEvents {
         return this.#loaded;
     }
 
+    /** Коллекции, которые видит человек. «Рекомендую» — это советы из профиля, среди коллекций её нет */
+    get #shown() {
+        return this.#tunime.list.filter(x => x.kind !== 'recommend');
+    }
+
     /** Все коллекции + избранное, свежие сверху */
     get list() {
-        const list = [...this.#tunime.list]
+        const list = this.#shown
             .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
 
         return this.#shiki.favourites ? [this.#shiki.favourites, ...list] : list;
@@ -1068,7 +1073,7 @@ export const Collections = new class extends TEvents {
      */
     find(aid) {
         const id = String(Number(aid));
-        const list = this.#tunime.list.filter(x => x.items?.[id] !== undefined).map(x => x.cid);
+        const list = this.#shown.filter(x => x.items?.[id] !== undefined).map(x => x.cid);
 
         if (this.#shiki.has(aid)) list.unshift(FAVOURITES);
 

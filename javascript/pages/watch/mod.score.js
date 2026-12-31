@@ -120,7 +120,7 @@ export const UIScore = new class extends TEvents {
 
         this.#lbl.classList.toggle('-set', val !== null);
         this.#lbl.style.setProperty('--c', color);
-        this.#lbl.textContent = val === null ? 'Проведите для выбора оценки' : this.#labels[val];
+        this.#lbl.textContent = val === null ? 'Проведи для выбора оценки' : this.#labels[val];
 
         [...this.#row.children].forEach((el, i) => el.classList.toggle('active', i === idx));
 
@@ -153,6 +153,8 @@ export const UIScore = new class extends TEvents {
         on('pointermove', this.#onPointerMove);
         on('pointerup', this.#onPointerUp);
         on('pointercancel', this.#onPointerCancel);
+        // Палец повёл окно
+        on('ts-drag', this.#onPointerCancel);
 
         this.#track.addEventListener('keydown', this.#onKey.bind(this));
     }

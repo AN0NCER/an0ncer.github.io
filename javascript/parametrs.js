@@ -1,6 +1,5 @@
 const $PARAMETERS = {
     censored: true,
-    autologin: true,
     menu: {
         menuver: true,
         menustyle: 'mode-0',
@@ -17,7 +16,6 @@ const $PARAMETERS = {
         collectioninanime: true,
     },
     watch: {
-        dubanime: false,
         dubbranches: true,
         episrevers: 'left',
         epismenu: true,

@@ -23,7 +23,9 @@ const EDIT = 'input, textarea, select, [contenteditable]:not([contenteditable="f
  * @property {number} y0
  * @property {number} ly последняя точка
  * @property {boolean} inBody жест начался в прокручиваемом содержимом
- * @property {boolean} hscroll под пальцем горизонтальная прокрутка (карусель, вкладки)
+ * @property {boolean} hscroll движение вбок — не окну: под пальцем карусель, вкладки или data-ts-nodrag="x"
+ * @property {Element} target
+ * @property {boolean} told элемент под пальцем уже знает, что жест ведёт окно
  * @property {number} dist наибольший сдвиг от начала, px
  * @property {boolean} startFull окно было во весь экран
  * @property {null | 'sheet' | 'native' | 'none'} owner кто ведёт жест
@@ -123,7 +125,9 @@ export class Drag extends Module {
     #begin(kind, id, x, y, target) {
         const win = this.win;
         if (!win.showed || win.motion !== 'y') return false;
-        if (target?.closest?.('[data-ts-nodrag]')) return false;
+        const own = target?.closest?.('[data-ts-nodrag]');
+        const ownX = own?.getAttribute('data-ts-nodrag') === 'x';
+        if (own && !ownX) return false;
 
         // Поле с фокусом: палец двигает курсор и выделяет текст. Без фокуса поле тянется, как всё окно
         const field = target?.closest?.(EDIT);
@@ -139,7 +143,9 @@ export class Drag extends Module {
             y0: y,
             ly: y,
             inBody: !!body && body.contains(target),
-            hscroll: !!target && scrollsX(target, win.panel),
+            hscroll: ownX || (!!target && scrollsX(target, win.panel)),
+            target,
+            told: false,
             dist: 0,
             startFull: win.state === 'full' && !win.animating,
             owner: null,
@@ -183,6 +189,12 @@ export class Drag extends Module {
 
         if (g.owner !== 'sheet') return false;
 
+        // Элементу, который сам следит за пальцем, пора его отпустить
+        if (!g.told && g.dist > SLOP) {
+            g.told = true;
+            g.target?.dispatchEvent(new CustomEvent('ts-drag', { bubbles: true }));
+        }
+
         const now = performance.now();
         g.samples.push([now, y]);
         while (g.samples.length > 2 && now - g.samples[0][0] > 100) g.samples.shift();
@@ -202,13 +214,13 @@ export class Drag extends Module {
         if (g.kind === 'mouse' || !g.inBody) return 'sheet';
 
         // Окно не во весь экран — сначала поднимается само окно
-        if (win.y > win.points.full + 0.5) return 'sheet';
+        if (win.y > win.points.full + 0.5 && win.opts.grow === 'any') return 'sheet';
 
         const b = win.body;
         // Содержимому некуда прокручиваться — иначе iOS прокрутит страницу под окном
         if (b.scrollHeight <= b.clientHeight) return 'sheet';
 
-        // Во весь экран и содержимое в начале — вниз тянется окно
+        // Содержимое в начале — вниз тянется окно
         if (dir > 0 && b.scrollTop <= 0) return 'sheet';
 
         // Содержимое в конце, палец вверх — то же самое
@@ -373,7 +385,7 @@ export class Drag extends Module {
         const { full, mid } = win.points;
         let y = null;
 
-        if (dy > 0 && win.y > full + 0.5) {
+        if (dy > 0 && win.y > full + 0.5 && (win.opts.grow === 'any' || !inBody)) {
             y = Math.max(full, win.y - dy);
         } else if (dy < 0 && w.canPull && (!inBody || b.scrollTop <= 0)) {
             y = win.y - dy;

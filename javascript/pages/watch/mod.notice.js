@@ -2,6 +2,7 @@ import { Island } from "../../modules/tun.island.js";
 import { $ID } from "../watch.js";
 import { Detour } from "./mod.detour.js";
 import { Tracker } from "./mod.track.js";
+import { Trial } from "./mod.trial.js";
 import { URate } from "./mod.urate.js";
 import { WatchLog, isLast } from "./mod.watchlog.js";
 import { ShowScoreWindow } from "./mod_wscore.js";
@@ -63,7 +64,8 @@ const N = {
             { label: 'Смотрю', icon: 'play', hint: 'Серии будут отмечаться сами', run: h.watch },
             { label: 'Посмотрю', icon: 'clock', hint: 'Добавить в планы', run: h.plan },
             { label: 'Не спрашивать', icon: 'x', hint: 'Для этого аниме', quiet: true, run: h.mute }
-        ]
+        ],
+        onhide: h.hide
     }),
     missingDone: (ep, h) => ({
         tone: 'ask', icon: 'bookmark', title: `Сохранить серию ${ep}?`, info: 'Аниме не в списке',
@@ -115,6 +117,9 @@ let gapKept = null;
 /** Плашки включены в настройках */
 const asks = () => $PARAMETERS.watch.listnotice;
 
+/** На начале просмотра будет вопрос, добавить ли аниме в список */
+export const asksToAdd = () => URate.isLogged && URate.uRate === null && asks() && !Mute.has();
+
 /** Запрос к списку прошёл */
 const saved = (response) => response?.id !== undefined;
 
@@ -153,7 +158,7 @@ async function markManually(ep, fallback, title, info) {
  * Плашка после отметки серии: на последней серии — «Аниме просмотрено»
  * с оценкой, иначе обычное подтверждение
  * @param {number} ep
- * @param {{episodes:number, status:string} | null} was - запись до отметки, null — аниме не было в списке
+ * @param {{episodes:number, status:string, rewatches:number} | null} was - запись до отметки, null — аниме не было в списке
  * @param {string} title
  * @param {string} info
  */
@@ -163,7 +168,7 @@ function finish(ep, was, title, info) {
     Island.show(N.completed(ep, {
         rate: ShowScoreWindow,
         undo: async () => {
-            if (was) await URate.setEpisode(was.episodes, was.status, true);
+            if (was) await URate.restore(was);
             else await WatchLog.own(() => URate.remove(true));
 
             if (URate.uRate?.status !== 'completed') WatchLog.reopen();
@@ -185,7 +190,7 @@ function chained(ep, rate) {
 /**
  * Серия идёт следующей по списку (или за незасчитанной, см. chained): отмечает и даёт отменить
  * @param {number} ep
- * @param {{episodes:number, status:string}} was
+ * @param {{episodes:number, status:string, rewatches:number}} was
  */
 async function mark(ep, was) {
     const last = isLast(ep);
@@ -196,7 +201,7 @@ async function mark(ep, was) {
     if (last) return finish(ep, was);
 
     Island.show(N.episode(ep, was.episodes, {
-        undo: () => URate.setEpisode(was.episodes, was.status, true)
+        undo: () => URate.restore(was)
     }));
 }
 
@@ -240,12 +245,17 @@ async function onStarted(state) {
     const ep = state.episode;
 
     if (rate === null) {
-        if (!asks() || Mute.has()) return;
+        if (!asksToAdd()) return;
 
+        Trial.ask();
         return Island.show(N.missing({
             watch: () => commit(URate.setStatus('watching', true), `Добавлено: ${STATUS.watching}`, 'Серии отметятся сами'),
-            plan: () => commit(URate.setStatus('planned', true), `Добавлено: ${STATUS.planned}`, 'Аниме в планах'),
-            mute: () => Mute.add()
+            plan: () => {
+                Trial.later();
+                return commit(URate.setStatus('planned', true), `Добавлено: ${STATUS.planned}`, 'Аниме в планах');
+            },
+            mute: () => Mute.add(),
+            hide: () => Trial.answered()
         }));
     }
 

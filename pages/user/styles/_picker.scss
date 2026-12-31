@@ -1,0 +1,198 @@
+// Окно, где ищут и выбирают персонажей или аниме: крупные карточки, поиск плавает внизу
+
+.pk-sheet {
+    .ts-body { padding: 6px 18px var(--ts-dock-h, 0px); }
+
+    // Планшет и ПК
+    &.pk-sheet.pk-sheet[data-view="desk"] {
+        .ts-body { padding: 6px 18px var(--ts-dock-h, 0px); }
+    }
+
+    // Список виден вокруг поиска
+    &.pk-sheet.pk-sheet .ts-dock {
+        position: absolute;
+        inset: auto 0 0;
+        display: grid;
+        justify-content: stretch;
+        justify-items: center;
+        gap: 8px;
+        padding-inline: 16px;
+        border: 0;
+        background: linear-gradient(rgba(16, 19, 24, 0), rgba(16, 19, 24, .92) 80%);
+        pointer-events: none;
+
+        > * { width: 100%; max-width: 340px; pointer-events: auto; }
+        .ts-pri { height: 52px; border-radius: 30px; }
+        [hidden] { display: none; }
+    }
+
+    // Телефон боком: экран низкий, поиск и кнопка стоят в шапке
+    &.pk-sheet.pk-sheet.-ts-dockhead {
+        .ts-dock {
+            position: static;
+            display: flex;
+            flex: 1;
+            justify-content: flex-end;
+            padding: 0;
+            background: none;
+
+            .ch-search { flex: 0 1 300px; }
+            .ts-pri { order: -1; width: auto; height: 44px; padding: 0 18px; font-size: 14px; white-space: nowrap; }
+        }
+
+        .ts-title { flex: none; }
+        .ch-search { grid-template-columns: minmax(0, 1fr) 38px; padding: 3px; box-shadow: none; input, button { height: 38px; } button { width: 38px; } }
+        .ch-end { padding-bottom: 0; }
+    }
+}
+
+.ch-search {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 30px;
+    background: rgba(11, 13, 17, .55);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+
+    input {
+        box-sizing: border-box;
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        border: 1px solid rgba(255, 255, 255, .12);
+        border-radius: 22px;
+        outline: 0;
+        background: #191c21;
+        color: #fff;
+        // Меньше 16 px iPhone приближает страницу
+        font: 600 16px/1 Manrope, sans-serif;
+        text-align: center;
+        text-overflow: ellipsis;
+        transition: border-color .2s;
+
+        &::placeholder { color: rgba(255, 255, 255, .6); transition: opacity .2s; }
+        &:focus { border-color: #2393f1; }
+        &:focus::placeholder { opacity: .25; }
+    }
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: #d6d6d6;
+        cursor: pointer;
+
+        > * { grid-area: 1 / 1; opacity: 0; transition: opacity .2s; }
+        svg { width: 20px; height: 20px; fill: currentColor; }
+        &[data-mode="find"] svg:first-child, &[data-mode="clear"] svg:nth-child(2), &[data-mode="wait"] i { opacity: 1; }
+    }
+}
+
+.ch-search i,
+.ch-end > i {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(35, 147, 241, .25);
+    border-top-color: #2393f1;
+    border-radius: 50%;
+    animation: ch-turn 1s linear infinite;
+}
+
+@keyframes ch-turn { to { transform: rotate(1turn); } }
+
+.ch-found {
+    display: grid;
+    gap: 28px;
+
+    h3 {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 2px 10px;
+        margin-bottom: 12px;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.3;
+
+        small { color: rgba(255, 255, 255, .62); font-size: 13px; font-weight: 600; }
+        &.blank { width: 190px; height: 20px; }
+    }
+
+    > p { color: #c9ced6; font-size: 15px; font-weight: 600; }
+    > .button { justify-self: start; }
+}
+
+// Внизу место для кнопки «Добавить»: она появляется, когда кого-то выбрали
+.ch-end { display: grid; justify-items: center; gap: 12px; min-height: 24px; padding: 24px 0 64px; color: #c9ced6; font-size: 15px; font-weight: 600; }
+
+// На телефоне — по две карточки
+.ch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+@media (min-width: 560px) { .ch-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; } }
+
+.ch-pick {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 9px 9px 13px;
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 18px;
+    background: #191c21;
+    color: #fff;
+    line-height: 1.25;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background-color .15s;
+
+    b { display: -webkit-box; overflow: hidden; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    b.blank { width: 70%; height: 14px; margin: 0 auto; }
+    small { margin-top: -5px; color: #ffe600; font-size: 13px; font-weight: 600; }
+
+    // Уголок: выбран или уже в любимых
+    .ch-pic > i {
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: none;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 0 0 0 12px;
+        background: #2393f1;
+        box-shadow: -3px 2px 12px rgba(0, 0, 0, .25);
+
+        svg { width: 19px; height: 19px; fill: #fff; }
+    }
+
+    &.-had { cursor: default; .ch-pic > i { display: grid; background: #ffe600; svg { fill: #191c21; } } }
+    &[aria-pressed="true"] { border-color: #2393f1; background: #16283a; .ch-pic > i { display: grid; } }
+
+    @media (hover: hover) { &:enabled:hover { border-color: rgba(255, 255, 255, .3); } &[aria-pressed="true"]:hover { border-color: #2393f1; } }
+}
+
+.ch-pic {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 15 / 22;
+    border-radius: 11px;
+    background: #252930;
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+}
+
+@media (min-width: 700px) {
+    .ch-found { gap: 34px; h3 { font-size: 19px; small { font-size: 14px; } } }
+}

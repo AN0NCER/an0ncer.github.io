@@ -17,7 +17,7 @@ import { cleanName, formatTime, mentionChip, parseNote, readNote, renderNote, sp
 /**
  * Выбор момента серии
  * @typedef {Object} MomentPick
- * @property {{ep:number, sec:number, dub:number | null}} now - сейчас в плеере
+ * @property {{ep:number, sec:number, dub:number | null} | null} now - сейчас в плеере; null — плеера нет
  * @property {number} count - серий
  * @property {number} seen - просмотрено серий
  * @property {(ep:number) => {dur:number, exact:boolean}} length - длина серии, секунд; 0 — неизвестна
@@ -220,12 +220,13 @@ export class NoteEditor {
      * @param {object} o
      * @param {HTMLElement} o.anchor - кнопка
      * @param {string} [o.sub] - пояснение под заголовком
-     * @param {{ep:number, sec:number, dub:number | null}} o.now - сейчас в плеере
+     * @param {{ep:number, sec:number, dub:number | null} | null} [o.now] - сейчас в плеере; null — плеера на странице нет
+     * @param {number} [o.start] - с какой серии начать выбор, когда плеера нет
      * @param {number} o.count - серий
      * @param {number} [o.seen] - просмотрено серий
      * @param {(ep:number) => {dur:number, exact:boolean}} o.length - длина серии, секунд; 0 — неизвестна
      */
-    pickMoment({ anchor, sub, now, count, seen = 0, length }) {
+    pickMoment({ anchor, sub, now = null, start = 1, count, seen = 0, length }) {
         if (this.#mention?.anchor === anchor) return this.#cancel();
 
         this.closeMenu();
@@ -238,8 +239,8 @@ export class NoteEditor {
             list: [], idx: -1, sheet, title: 'Момент серии', sub, layout: 'moment', anchor, range,
             moment: {
                 now, count, seen, length,
-                ep: clamp(last?.ep ?? now.ep, 1, count), sec: last?.sec ?? now.sec,
-                typed: '', custom: false
+                ep: clamp(last?.ep ?? now?.ep ?? start, 1, count), sec: last?.sec ?? now?.sec ?? 0,
+                typed: '', custom: !now
             }
         };
 
@@ -1060,16 +1061,20 @@ export class NoteEditor {
 
         const cells = count > 1
             ? '<div class="mm-strip">' + Array.from({ length: count }, (_, i) => i + 1).map(n =>
-                `<button type="button" class="mm-cell${n === now.ep ? ' -now' : n <= seen ? ' -seen' : ''}" data-ep="${n}" aria-label="Эпизод ${n}">${n}</button>`
+                `<button type="button" class="mm-cell${n === now?.ep ? ' -now' : n <= seen ? ' -seen' : ''}" data-ep="${n}" aria-label="Эпизод ${n}">${n}</button>`
             ).join('') + '</div>'
             : '';
 
-        return '<div class="mm-list">'
-            + '<div class="mm-group">Сейчас в плеере</div>'
+        const player = now
+            ? '<div class="mm-group">Сейчас в плеере</div>'
             + `<button type="button" class="mm-now" data-mm="now"><span class="mm-now-ico">${play}</span>`
             + `<span class="mm-now-text">${escape(timeLabel({ ep: now.ep, sec: now.sec > 0 ? now.sec : null }))}</span>`
             + '<span class="mm-now-go">Вставить</span></button>'
             + `<div class="mm-group">${count > 1 ? 'Другая серия и время' : 'Другое время'}</div>`
+            : '';
+
+        return '<div class="mm-list">'
+            + player
             + cells
             + '<div class="mm-time"><div class="mm-time-row">'
             + '<button type="button" class="mm-step" data-step="-10">−10 с</button>'
@@ -1107,8 +1112,8 @@ export class NoteEditor {
 
             // Где сейчас плеер — только на его серии
             const mark = scrub.querySelector('em');
-            mark.hidden = s.ep !== s.now.ep || !s.now.sec;
-            mark.style.left = pct(s.now.sec);
+            mark.hidden = s.ep !== s.now?.ep || !s.now.sec;
+            mark.style.left = pct(s.now?.sec ?? 0);
 
             ends.lastChild.textContent = (exact ? '' : '≈') + formatTime(dur);
         }
@@ -1116,7 +1121,7 @@ export class NoteEditor {
         menu.querySelector('.mm-insert > span').textContent = timeLabel({ ep: s.ep, sec: s.sec > 0 ? s.sec : null });
 
         // Что вставит Enter
-        menu.querySelector('.mm-now').classList.toggle('-active', !m.sheet && !s.custom);
+        menu.querySelector('.mm-now')?.classList.toggle('-active', !m.sheet && !s.custom);
         menu.querySelector('.mm-insert').classList.toggle('-active', !m.sheet && s.custom);
 
         const strip = menu.querySelector('.mm-strip'), cell = strip?.querySelector('.-active');
@@ -1147,7 +1152,7 @@ export class NoteEditor {
 
         this.closeMenu();
         r.deleteContents();
-        this.#place(r, timeChip({ ep: at.ep, sec: at.sec > 0 ? Math.floor(at.sec) : null, dub: s.now.dub }, true));
+        this.#place(r, timeChip({ ep: at.ep, sec: at.sec > 0 ? Math.floor(at.sec) : null, dub: s.now?.dub ?? null }, true));
     }
 
     /** @param {MouseEvent} e */

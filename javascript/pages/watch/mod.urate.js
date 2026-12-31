@@ -44,6 +44,11 @@ export const URate = new class extends TEvents {
             let response;
             const prev = this.#uRate ? { ...this.#uRate } : null; // snapshot до запроса
 
+            // Пересмотр закончен. Вместе со статусом сервер счётчик не меняет
+            if (prev?.status === 'rewatching' && fields.status === 'completed') {
+                fields = { ...fields, rewatches: (prev.rewatches ?? 0) + 1 };
+            }
+
             if (this.#uRate === null) {
                 // Создаем новую запись
                 response = await UserRates.list().POST({
@@ -97,6 +102,14 @@ export const URate = new class extends TEvents {
         if (status !== undefined) fields.status = status;
         else if (this.#uRate) fields.status = this.#uRate.status; // сохраняем текущий
         return this.#patch(fields, user_handler);
+    }
+
+    /**
+     * Возвращает серии, статус и счётчик пересмотров
+     * @param {{episodes: number, status: string, rewatches: number}} was - запись до изменения
+     */
+    async restore({ episodes, status, rewatches }) {
+        return this.#patch({ episodes, status, rewatches }, true);
     }
 
     /**

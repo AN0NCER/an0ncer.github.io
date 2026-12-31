@@ -89,17 +89,6 @@ export const MENU_CONTEXT = {
         },
         { key: 'sep-1', type: 'divider' },
         {
-            key: 'autologin',
-            type: 'toggle',
-            title: 'Автовход',
-            icon: 'login',
-            enabled: async () => (await import('./main.core.js')).OAuth.auth,
-            get: () => !!$PARAMETERS.autologin,
-            set: (val) => {
-                setParameter('autologin', !!val);
-            }
-        },
-        {
             key: 'logout',
             type: 'action',
             title: 'Выход',

@@ -296,12 +296,18 @@ const COMPACT = window.matchMedia('(max-width: 900px)');
  */
 const VISIBLE = 0.5;
 
+/** Какая доля места плашки в конце страницы видна, когда плашка на нём */
+const AT_PLACE = 0.9;
+
 const hideOverPlayer = () => {
     const controllers = document.querySelector('.page-controllers');
     const area = document.querySelector('.landscape-player');
-    if (!controllers || !area) return;
+    const place = document.querySelector('.controllers-place');
+    if (!controllers || !area || !place) return;
 
     let observer = null;
+    let overPlayer = false;
+    let atPlace = false;
 
     const set = (hidden) => {
         // Список статусов уехал бы вместе с плашкой, а затемнение осталось
@@ -318,16 +324,30 @@ const hideOverPlayer = () => {
         // Большой экран — плашка всегда на месте
         if (!COMPACT.matches) return set(false);
 
-        observer = new IntersectionObserver(
-            ([entry]) => set(entry.intersectionRatio >= VISIBLE),
-            { threshold: [0, VISIBLE] }
-        );
+        // На своём месте в конце страницы плашка плееру не мешает
+        observer = new IntersectionObserver((entries) => {
+            for (const { target, intersectionRatio } of entries) {
+                if (target === area) overPlayer = intersectionRatio >= VISIBLE;
+                else atPlace = intersectionRatio >= AT_PLACE;
+            }
+            set(overPlayer && !atPlace);
+        }, { threshold: [0, VISIBLE, AT_PLACE] });
         observer.observe(area);
+        observer.observe(place);
     };
 
     // Повернули планшет или изменили окно — правило пересчитывается
     COMPACT.addEventListener('change', watch);
     watch();
+};
+
+/** Место под правую группу кнопок шириной с саму группу: она меняется вместе со статусом */
+const fitPlace = () => {
+    const group = document.querySelector('.page-controllers .data-controller:last-child');
+    const place = document.querySelector('.controllers-place');
+    if (!group || !place) return;
+
+    new ResizeObserver(() => place.style.setProperty('--group', `${group.offsetWidth}px`)).observe(group);
 };
 
 // ─── Старт ──────────────────────────────────────────────────────────
@@ -363,6 +383,7 @@ const hideOverPlayer = () => {
     pressable(document.querySelectorAll('.page-controllers .btn'));
 
     hideOverPlayer();
+    fitPlace();
 
     // Действия круглых кнопок. Список статусов закрываем: действие ведёт
     // в другое место страницы, и открытое меню осталось бы висеть поверх

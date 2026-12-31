@@ -1,0 +1,6 @@
+// Большие окна по центру экрана: один размер на всех. Окно персонажа шире — у него две колонки
+
+.tsheet.-tall:is(.fr-sheet, .fv-sheet, .hs-sheet, .pk-sheet)[data-view="desk"][data-desk="dialog"] .ts-panel {
+    width: min(860px, 100% - 64px);
+    height: min(960px, 100% - 64px);
+}

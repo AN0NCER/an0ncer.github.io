@@ -1,0 +1,783 @@
+@font-face {
+  font-family: "Manrope";
+  src: url("/style/fonts/Manrope.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  margin: 0;
+  background: #101318;
+  color: #fff;
+  font: 500 15px/1.45 Manrope, system-ui, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-user-drag: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid #7bc0f7;
+  outline-offset: 2px;
+}
+
+.login {
+  position: fixed;
+  inset: 0;
+  display: grid;
+}
+
+.scene {
+  grid-area: 1/1;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+.scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  left: max(16px, env(safe-area-inset-left, 0px));
+  top: max(16px, env(safe-area-inset-top, 0px));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(17, 20, 26, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  transition: background-color 0.2s, opacity 0.25s, visibility 0.25s;
+}
+.close svg {
+  width: 17px;
+  height: 17px;
+  fill: #fff;
+}
+.close:hover {
+  background: #2a2f38;
+}
+:is([data-state=enter], [data-state=done]) > .close {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (orientation: landscape) {
+  .close {
+    left: max(28px, env(safe-area-inset-left, 0px));
+    top: 28px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .close {
+    left: max(14px, env(safe-area-inset-left, 0px));
+    top: 14px;
+  }
+}
+
+.say {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: max(12px, env(safe-area-inset-top, 0px) + 4px);
+  padding: 15px 14px;
+  background: none;
+  color: #12131a;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 800;
+  text-align: center;
+  transition: opacity 0.25s, visibility 0.25s;
+}
+.say span {
+  position: relative;
+  display: block;
+  text-wrap: balance;
+}
+.say svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.say path {
+  fill: #fff;
+  stroke: #12131a;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.say.-pop {
+  animation: say-pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+:is(.-err, [data-state=done]) > .say {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .say {
+    font-size: 12px;
+    padding: 12px 11px;
+  }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  .say {
+    font-size: 19px;
+    padding: 26px 28px;
+    top: 28px;
+  }
+}
+@media (orientation: landscape) {
+  .say {
+    font-size: 17px;
+    padding: 26px 30px;
+    top: 28px;
+  }
+}
+@media (orientation: landscape) and (max-width: 1100px) {
+  .say {
+    font-size: 12.5px;
+    padding: 16px 10px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .say {
+    font-size: 12px;
+    padding: 12px 10px;
+    top: 10px;
+  }
+}
+
+@keyframes say-pop {
+  from {
+    transform: scale(0.86);
+  }
+}
+.panel {
+  --x: 18px;
+  --b: 16px;
+  --r: 30px;
+  grid-area: 1/1;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-self: end;
+  margin: 10px;
+  margin-bottom: max(10px, env(safe-area-inset-bottom, 0px) - 10px);
+  padding: 18px var(--x) var(--b);
+  border-radius: var(--r);
+  background: rgba(17, 20, 26, 0.92);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 60px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .panel {
+    --x: 16px;
+    --b: 10px;
+    padding-top: 12px;
+  }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  .panel {
+    --x: 32px;
+    --b: 26px;
+    width: min(460px, 100%);
+    justify-self: center;
+    margin-bottom: 56px;
+    padding-top: 30px;
+  }
+}
+@media (orientation: landscape) {
+  .panel {
+    --x: 34px;
+    --b: 28px;
+    --r: 34px;
+    align-self: center;
+    justify-self: end;
+    width: 440px;
+    margin: 0 clamp(28px, 8vw, 240px) 0 0;
+    padding-top: 32px;
+  }
+}
+@media (orientation: landscape) and (max-width: 1100px) {
+  .panel {
+    --x: 24px;
+    width: min(440px, 46vw);
+    margin-right: 24px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .panel {
+    --x: 18px;
+    --b: 10px;
+    --r: 26px;
+    width: min(350px, 50vw);
+    margin-right: max(14px, env(safe-area-inset-right, 0px));
+    padding-top: 12px;
+  }
+}
+
+.logo {
+  font-size: 44px;
+  font-weight: 800;
+  font-kerning: none;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.logo b {
+  font-weight: inherit;
+  color: #4aa3f5;
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .logo {
+    font-size: 34px;
+  }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  .logo {
+    font-size: 56px;
+  }
+}
+@media (orientation: landscape) {
+  .logo {
+    font-size: 58px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .logo {
+    font-size: 34px;
+  }
+}
+
+.ava {
+  width: 92px;
+  margin-bottom: 6px;
+  animation: ava-rise 0.5s both;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .ava {
+    width: 66px;
+    margin-bottom: 0;
+  }
+}
+
+@keyframes ava-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.92);
+  }
+}
+.msg {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 74px;
+  margin: 6px 0 16px;
+}
+.msg h1 {
+  font-size: 20px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.msg p {
+  color: #c3c9d1;
+  text-wrap: balance;
+}
+.-err .msg h1 {
+  color: #ff938a;
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .msg {
+    min-height: 67px;
+    margin: 2px 0 8px;
+    gap: 2px;
+  }
+  .msg h1 {
+    font-size: 18px;
+  }
+  .msg p {
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait) and (min-width: 600px) {
+  .msg {
+    min-height: 84px;
+    margin: 10px 0 20px;
+  }
+  .msg h1 {
+    font-size: 24px;
+  }
+  .msg p {
+    font-size: 16.5px;
+  }
+}
+@media (orientation: landscape) {
+  .msg {
+    min-height: 86px;
+    margin: 12px 0 22px;
+  }
+  .msg h1 {
+    font-size: 24px;
+  }
+  .msg p {
+    font-size: 16.5px;
+  }
+}
+@media (orientation: landscape) and (max-width: 1100px) {
+  .msg h1 {
+    font-size: 21px;
+  }
+  .msg p {
+    font-size: 15px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .msg {
+    min-height: 65px;
+    margin: 0 0 8px;
+    gap: 2px;
+  }
+  .msg h1 {
+    font-size: 17.5px;
+  }
+  .msg p {
+    font-size: 14px;
+  }
+}
+[data-state=done] .msg h1 {
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.acts {
+  width: 100%;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 12px;
+  border-radius: 18px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.2;
+  transition: transform 0.15s, background-color 0.2s;
+}
+.button svg, .button .spin {
+  flex: none;
+  width: 21px;
+  height: 21px;
+}
+.button svg {
+  fill: currentColor;
+}
+.button:active {
+  transform: scale(0.98);
+}
+.button.-main {
+  min-height: 54px;
+  background: #2393f1;
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(35, 147, 241, 0.3);
+}
+.button.-main:hover {
+  background: #3a9ff4;
+}
+.button.-main:disabled {
+  background: #2393f1;
+  cursor: default;
+  transform: none;
+}
+.button.-main:disabled svg, .button.-main:enabled .spin {
+  display: none;
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .button.-main {
+    min-height: 50px;
+  }
+}
+@media (orientation: landscape) {
+  .button.-main {
+    min-height: 58px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .button.-main {
+    min-height: 48px;
+    font-size: 15px;
+  }
+}
+.button.-plain {
+  min-height: 50px;
+  background: rgba(255, 255, 255, 0.09);
+}
+.button.-plain:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .button.-plain {
+    min-height: 46px;
+  }
+}
+@media (orientation: landscape) {
+  .button.-plain {
+    min-height: 54px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .button.-plain {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+
+.spin {
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 32px;
+  color: #a4abb5;
+  font-size: 13.5px;
+}
+.or::before, .or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .or {
+    height: 24px;
+  }
+}
+@media (orientation: landscape) {
+  .or {
+    height: 40px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .or {
+    height: 24px;
+  }
+}
+
+.foot {
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  margin: 18px calc(var(--x) * -1) calc(var(--b) * -1);
+  padding: 0 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0 0 var(--r) var(--r);
+  background: rgba(255, 255, 255, 0.05);
+  color: #a4abb5;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+.foot b {
+  color: #7bc0f7;
+  font-weight: 700;
+}
+.foot svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: #7bc0f7;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.foot:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.foot:active {
+  background: rgba(255, 255, 255, 0.14);
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .foot {
+    margin-top: 12px;
+    min-height: 44px;
+  }
+}
+@media (orientation: landscape) {
+  .foot {
+    margin-top: 26px;
+    min-height: 58px;
+    font-size: 15px;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .foot {
+    margin-top: 12px;
+    min-height: 44px;
+    font-size: 13.5px;
+  }
+}
+
+.run {
+  width: min(260px, 100%);
+  height: 6px;
+  margin: 8px 0 14px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.run i {
+  display: block;
+  height: 100%;
+  width: 35%;
+  border-radius: 3px;
+  background: #2393f1;
+  animation: run 1s ease-in-out infinite alternate;
+}
+[data-state=done] .run i {
+  width: 100%;
+  transform-origin: 0 0;
+  animation: run-fill 1.2s ease-out both;
+}
+
+@keyframes run {
+  to {
+    transform: translateX(186%);
+  }
+}
+@keyframes run-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.login:not([data-state=done]) .ava, .login[data-state=done] .logo, .login:not([data-state=enter], [data-state=done]) .run, .login:is([data-state=enter], [data-state=done]) :is(.acts, .foot) {
+  display: none;
+}
+
+.boot {
+  --w: clamp(110px, 38vmin, 200px);
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  place-items: center;
+  cursor: pointer;
+}
+.-boot .boot {
+  display: grid;
+}
+.boot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.boot-in {
+  display: grid;
+  justify-items: center;
+}
+
+.board {
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 276/245;
+  animation: board-in 0.3s ease-out both;
+}
+
+.board-body {
+  transform-origin: 50% 100%;
+  animation: board-squash 0.34s 0.68s ease-out both;
+}
+
+.board-arm {
+  transform-origin: 4.3% 33%;
+  animation: board-clap 0.72s 0.16s both;
+}
+
+.board-hit {
+  animation: board-hit 0.36s 0.67s ease-out both;
+}
+
+.boot.-wait .board-arm {
+  animation: board-tap 1.5s ease-in-out infinite;
+}
+
+.word {
+  display: flex;
+  margin: calc(var(--w) * 0.17) 0 0;
+  font: 800 calc(var(--w) * 0.34)/1.15 Manrope, system-ui, "Segoe UI", sans-serif;
+  font-kerning: none;
+  letter-spacing: -0.035em;
+}
+.word > * {
+  font-weight: inherit;
+  animation: word-letter 0.42s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+.word b {
+  color: #4aa3f5;
+}
+.word > :nth-child(1) {
+  animation-delay: 700ms;
+}
+.word > :nth-child(2) {
+  animation-delay: 735ms;
+}
+.word > :nth-child(3) {
+  animation-delay: 770ms;
+}
+.word > :nth-child(4) {
+  animation-delay: 805ms;
+}
+.word > :nth-child(5) {
+  animation-delay: 840ms;
+}
+.word > :nth-child(6) {
+  animation-delay: 875ms;
+}
+
+@keyframes board-in {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+@keyframes board-squash {
+  0%, 100% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.045, 0.93);
+  }
+  65% {
+    transform: scale(0.99, 1.02);
+  }
+}
+@keyframes board-clap {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  48% {
+    transform: rotate(-29deg);
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.7);
+  }
+  72% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  84% {
+    transform: rotate(-4deg);
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes board-hit {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+@keyframes board-tap {
+  0%, 62%, 100% {
+    transform: none;
+  }
+  34%, 44% {
+    transform: rotate(-15deg);
+  }
+  56% {
+    transform: none;
+  }
+}
+@keyframes word-letter {
+  from {
+    opacity: 0;
+    transform: translateY(55%) scale(0.8);
+  }
+}
+.-boot :is(.panel, .close, .say, .logo) {
+  opacity: 0;
+}
+
+.-boot .say {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run i, .ava, .say {
+    animation: none !important;
+  }
+  .spin {
+    animation-duration: 3s !important;
+  }
+}

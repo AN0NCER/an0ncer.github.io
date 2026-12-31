@@ -6,11 +6,7 @@ import { IScreenshots } from "./mod.resource.js";
 import { ShowScoreWindow } from "./mod_wscore.js";
 import { Popup } from "../../modules/tun.popup.js";
 import { Hub } from "../../core/hub.core.js";
-import { ShowDUBSWindow } from "./mod.dubs.win.js";
 import { URate } from "./mod.urate.js";
-import { TNotifi } from "../../modules/tun.notification.js";
-import { DUB } from "./mod.dubs.js";
-import { ANotifi } from "./mod.notifi.js";
 import { AutoScrollEpisodes } from "./utils/util.scroll.js";
 import createGlide from "./utils/util.glide.js";
 import { SetMyScore } from "./mod.ui/mod.metrics.js";
@@ -98,66 +94,22 @@ export function Functional() {
         if (typeof id === "undefined" || onload) return;
         onload = true;
 
-        e.currentTarget.classList.add('-load');
+        const link = e.currentTarget;
+        const name = (link.querySelector('.name') ?? link).textContent.trim();
+        const image = link.querySelector('img')?.src ?? null;
+        link.classList.add('-load');
 
-        const { WCharacter } = await import("../../windows/win.character.js");
-        await WCharacter(id);
-
-        e.currentTarget.classList.remove('-load');
-        onload = false;
+        try {
+            const { openCharacter } = await import("../../windows/character/win.character.js");
+            await openCharacter(id, { title: name, image });
+        } finally {
+            link.classList.remove('-load');
+            onload = false;
+        }
     }
 
     $('.hero-anime').on('click', 'a', handle);
     $('.description').on('click', 'a.t-chracter', handle);
-
-    //Нажатие на главный элемент озвучки
-    (() => {
-        const main = document.querySelector('.dub-controller');
-        if (!main) return console.warn('Burron dub selector not found');
-        const btn_notifi = main.querySelector('.dub-notify');
-
-        let hasNotifiRequest = false;
-
-        const setNotifyRequest = (value) => {
-            hasNotifiRequest = value;
-            btn_notifi.classList.toggle('-load', value);
-        }
-
-        const events = {
-            'win': ShowDUBSWindow,
-            'notify': () => {
-                if (hasNotifiRequest) return;
-                setNotifyRequest(true);
-
-                const process = ANotifi.hasNotify() ? () => ANotifi.unsubscribe() : () => ANotifi.subscribe();
-
-                process().catch(() => new Popup(`Произошла ошибка.`)).finally(() => setNotifyRequest(false));
-            },
-            'favor': SaveVoice
-        };
-
-        main.addEventListener('click', function (e) {
-            /**@type {HTMLDivElement} */
-            const btn = e.target.closest('[btn]');
-
-            if (!btn) return;
-            const attr = btn.getAttribute('btn');
-
-            events[attr] ? events[attr]() : (() => { })();
-        });
-
-        ANotifi.on('subscribe', (dubs) => {
-            if (dubs.includes(Player.selected?.id)) {
-                main.classList.add('-on-notify');
-            }
-        });
-
-        ANotifi.on('unsubscribe', (dubs) => {
-            if (dubs.includes(Player.selected?.id)) {
-                main.classList.remove('-on-notify');
-            }
-        });
-    })();
 
     //Ориентация экрана
     (() => {
@@ -198,14 +150,6 @@ export function Functional() {
             return angle;
         }
     })();
-
-    //Изменение состояния уведмолений
-    TNotifi.on('state', (val) => {
-        if (val === -1) {
-            DUB.el.removeClass('-notify')
-            $('.-e-notify').removeClass('-e-notify');
-        }
-    }, { replay: true })
 }
 
 async function CopyTitle() {
@@ -354,13 +298,6 @@ function ScrollingElements() {
 
 function ChangePlayer() {
     Player.Switch();
-}
-
-/**
-   * Функция выбора текущей озвучки в избранное или удаление его
-   */
-function SaveVoice() {
-    Player.CTranslation.Favorites(Player.CTranslation.id);
 }
 
 let enableCenter = false;

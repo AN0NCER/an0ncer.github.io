@@ -221,6 +221,25 @@
                             fill: #f7d149;
                         }
                     }
+
+                    .--a-dub {
+                        margin-top: 4px;
+                        font-size: 12px;
+                        font-weight: bold;
+                        color: #4AA8F5;
+
+                        &.-other {
+                            color: #fff;
+                        }
+
+                        &.-none {
+                            color: rgba(255, 255, 255, .5);
+                        }
+
+                        &:empty {
+                            display: none;
+                        }
+                    }
                 }
             }
 

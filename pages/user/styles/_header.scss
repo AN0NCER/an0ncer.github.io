@@ -1,0 +1,893 @@
+// Шапка профиля: фон, аватар, ник, кнопки.
+// Раскладка, край, высота, эффект ника и форма аватара — в data-атрибутах .hero.
+
+@property --a { syntax: '<color>'; inherits: true; initial-value: #2393f1; }
+@property --b { syntax: '<color>'; inherits: true; initial-value: #ebc709; }
+
+$tablet: 700px;
+$desktop: 1100px;
+$qhd: 2200px;
+
+:root {
+    --a: #2393f1;
+    --b: #ebc709;
+    --on-a: #fff;
+    // Цвет профиля для текста: на тёмном фоне сам он бывает неразборчив
+    --a-text: color-mix(in srgb, var(--a) 72%, #fff);
+    --gutter: 16px;
+    --content: 1600px;
+
+    @media (min-width: $tablet) { --gutter: 32px; }
+    @media (min-width: $desktop) { --gutter: 40px; }
+    @media (min-width: $qhd) { --content: 2240px; }
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 99px;
+    background: none;
+    color: #fff;
+    font: 700 14.5px/1 Manrope, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .15s, background-color .2s;
+
+    svg { flex: none; width: 17px; height: 17px; fill: currentColor; }
+
+    &:active { transform: scale(.97); }
+    &:disabled { opacity: .6; cursor: default; }
+    &:focus-visible { outline: 2px solid #7bc0f7; outline-offset: 2px; }
+
+    &.-main {
+        background: var(--a);
+        color: var(--on-a);
+        font-weight: 800;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
+    }
+
+    &.-plain {
+        background: rgba(255, 255, 255, .08);
+        border-color: rgba(255, 255, 255, .08);
+    }
+
+    &.-round { width: 44px; padding: 0; }
+
+    @media (hover: hover) {
+        &.-main:hover { background: color-mix(in srgb, var(--a) 88%, #fff); }
+        &.-plain:hover { background: rgba(255, 255, 255, .14); }
+    }
+}
+
+.hero {
+    --height: 400px;
+    --side: max(var(--gutter), var(--sal), var(--sar), (100% - var(--content)) / 2);
+
+    position: relative;
+    isolation: isolate;
+    height: calc(min(var(--height), 78dvh) + var(--grow, 0px));
+    min-height: 260px;
+    line-height: 1.4;
+    transition: --a .5s;
+
+    @media (min-width: $tablet) { --height: 470px; }
+    @media (min-width: $desktop) { --height: 540px; }
+    @media (min-width: $qhd) { --height: 680px; }
+
+    &[data-height="low"],
+    &[data-layout="line"]:not([data-height="full"]) {
+        --height: 300px;
+        @media (min-width: $tablet) { --height: 320px; }
+        @media (min-width: $desktop) { --height: 330px; }
+        @media (min-width: $qhd) { --height: 420px; }
+    }
+
+    &[data-height="tall"]:not([data-layout="line"]) {
+        --height: 560px;
+        @media (min-width: $tablet) { --height: 720px; }
+        @media (min-width: $desktop) { --height: 800px; }
+        @media (min-width: $qhd) { --height: 1040px; }
+    }
+
+    &[data-height="full"] { height: calc(100dvh + var(--grow, 0px)); }
+}
+
+/* ---------- фон ---------- */
+
+.scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #101318;
+
+    canvas,
+    .scene-picture {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+        transition: opacity .7s;
+    }
+
+    &.-on canvas,
+    &.-on .scene-picture { opacity: 1; }
+
+    // Без WebGL
+    &.-flat.-on {
+        background: linear-gradient(130deg,
+            color-mix(in srgb, var(--a) 60%, #101318),
+            color-mix(in srgb, var(--b) 45%, #101318));
+    }
+
+    // Под текстом и кнопками темнее
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(rgba(10, 12, 16, .28), transparent 30%, transparent 50%, rgba(10, 12, 16, .42));
+    }
+
+    .-picture > &::after {
+        background: linear-gradient(rgba(10, 12, 16, .4), rgba(10, 12, 16, .08) 35%, rgba(10, 12, 16, .8));
+    }
+}
+
+// Нижний край: зубцы повторяются по ширине, выше них фон целиком
+@mixin edge($width, $height, $image) {
+    --tooth: #{$height};
+    -webkit-mask:
+        #{$image} 50% 100% / #{$width} var(--tooth) repeat-x,
+        linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth) + 1px) no-repeat;
+    mask:
+        #{$image} 50% 100% / #{$width} var(--tooth) repeat-x,
+        linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth) + 1px) no-repeat;
+}
+
+$hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 78 28' preserveAspectRatio='none'%3E%3Cpath d='M0 0H78V3Q78 5 76 6.2L42 26.5Q39 28 36 26.5L2 6.2Q0 5 0 3z'/%3E%3C/svg%3E");
+$wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0H420V20C350 48 280 48 210 20S70-8 0 20z'/%3E%3C/svg%3E");
+$pixel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 48' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 0H240V12H228V24H216V12H192V36H180V48H168V24H144V12H132V36H108V24H96V48H84V24H72V12H48V24H36V36H24V24H12V12H0z'/%3E%3C/svg%3E");
+
+.hero {
+    &[data-edge="hex"] .scene {
+        @include edge(48.75px, 18px, $hex);
+        @media (min-width: $tablet) { @include edge(78px, 28px, $hex); }
+    }
+
+    &[data-edge="wave"] .scene { @include edge(420px, 40px, $wave); }
+    &[data-edge="pixel"] .scene { @include edge(240px, 48px, $pixel); }
+
+    &[data-edge="fade"] .scene {
+        -webkit-mask: linear-gradient(#000 52%, transparent);
+        mask: linear-gradient(#000 52%, transparent);
+    }
+
+    &[data-edge="arc"] .scene {
+        border-radius: 0 0 50% 50% / 0 0 60px 60px;
+        @media (min-width: $desktop) { border-radius: 0 0 50% 50% / 0 0 110px 110px; }
+    }
+
+    &[data-edge="slant"] .scene {
+        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 56px), 0 100%);
+        @media (min-width: $desktop) { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 130px), 0 100%); }
+    }
+}
+
+/* ---------- содержимое ---------- */
+
+.tools {
+    position: absolute;
+    top: max(16px, var(--sat));
+    right: max(var(--gutter), var(--sar));
+    z-index: 2;
+    display: flex;
+    gap: 8px;
+
+    .button {
+        &[hidden] { display: none; }
+
+        background: rgba(16, 19, 24, .62);
+        border-color: rgba(255, 255, 255, .14);
+
+        @media (min-width: $desktop) { min-height: 48px; }
+        &.-round { @media (min-width: $desktop) { width: 48px; } }
+    }
+
+    // Кнопки владельца на ПК
+    .actions {
+        .button { flex: none; min-height: 48px; padding: 0 20px; font-size: 15.5px; }
+        .button.-main { border-color: transparent; background: var(--a); }
+        .note { position: absolute; top: calc(100% + 8px); right: 0; width: max-content; max-width: 100%; text-align: right; text-shadow: 0 1px 6px #000; }
+
+        @media (hover: hover) { .button.-main:hover { background: color-mix(in srgb, var(--a) 88%, #fff); } }
+    }
+}
+
+.hero-inner {
+    display: flex;
+    align-items: flex-end;
+    box-sizing: border-box;
+    height: 100%;
+    padding: calc(var(--sat) + 56px) var(--side) 40px;
+
+    @media (min-width: $desktop) { padding-bottom: 64px; }
+
+    [data-edge="slant"] > &,
+    [data-edge="arc"] > & {
+        padding-bottom: 58px;
+        @media (min-width: $desktop) { padding-bottom: 64px; }
+    }
+}
+
+.person {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    @media (min-width: $tablet) { gap: 24px; }
+    @media (min-width: $desktop) { gap: 34px; }
+}
+
+.avatar {
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    width: 116px;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .45));
+
+    @media (min-width: $tablet) { width: 160px; }
+    @media (min-width: $desktop) { width: 216px; }
+    @media (min-width: $qhd) { width: 264px; }
+
+    [data-shape="round"] &,
+    [data-shape="sq"] & {
+        width: 104px;
+        @media (min-width: $tablet) { width: 144px; }
+        @media (min-width: $desktop) { width: 190px; }
+        @media (min-width: $qhd) { width: 232px; }
+    }
+
+    > svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; }
+
+    .avatar-level { stroke: var(--a); stroke-width: 7; stroke-linecap: round; }
+
+    .frame {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        aspect-ratio: 1;
+        max-width: none;
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .4s;
+
+        &.-back { z-index: -1; }
+        &.-front { z-index: 1; }
+    }
+
+    &.-framed .frame { opacity: 1; }
+
+    [data-ring="pulse"] & { animation: hero-pulse 2s ease-in-out infinite; }
+}
+
+.who {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    min-width: 0;
+    padding-bottom: 4px;
+    text-shadow: 0 1px 14px rgba(0, 0, 0, .6);
+
+    @media (min-width: $desktop) { gap: 7px; padding-bottom: 16px; }
+}
+
+.nick {
+    width: max-content;
+    max-width: 100%;
+    padding-bottom: .04em;
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.02em;
+    white-space: nowrap;
+
+    @media (min-width: $tablet) { font-size: 50px; }
+    @media (min-width: $desktop) { font-size: 74px; }
+    @media (min-width: $qhd) { font-size: 94px; }
+
+    &.-long { white-space: normal; overflow-wrap: anywhere; }
+
+    &.blank { width: 6em; max-width: 90%; height: .8em; margin-block: .16em; padding: 0; }
+
+    [data-font="unbounded"] & { font-family: Unbounded, Manrope, sans-serif; }
+    [data-font="comfortaa"] & { font-family: Comfortaa, Manrope, sans-serif; }
+    [data-font="pixel"] & { font-family: "Press Start 2P", Manrope, sans-serif; }
+    [data-font="caveat"] & { font-family: Caveat, Manrope, sans-serif; }
+}
+
+.state {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    min-height: 1.4em;
+    font-size: 14px;
+    font-weight: 700;
+
+    @media (min-width: $desktop) { font-size: 16px; }
+    @media (min-width: $qhd) { font-size: 18px; }
+
+    &.-online::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #3ddc97;
+        box-shadow: 0 0 10px #3ddc97;
+    }
+}
+
+.tag {
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--a);
+    color: var(--on-a);
+    font-size: 12.5px;
+    font-weight: 800;
+    text-shadow: none;
+}
+
+.status {
+    color: #e3e7ed;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+
+    &:empty { display: none; }
+
+    @media (min-width: $desktop) { font-size: 18px; }
+    @media (min-width: $qhd) { font-size: 21px; }
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    &:empty { display: none; }
+
+    .button { flex: 1; min-height: 48px; }
+
+    .note { width: 100%; font-size: 14px; font-weight: 600; text-align: center; }
+    .note:empty { display: none; }
+
+    @media (min-width: $tablet) {
+        flex: none;
+
+        .button { min-height: 50px; padding: 0 24px; font-size: 16px; }
+    }
+
+    @media (min-width: $desktop) { .person > & { padding-bottom: 20px; } }
+
+    // Насколько совпадают вкусы: на планшете над кнопкой, шире — слева от неё
+    .taste {
+        gap: 12px;
+        min-width: 0;
+        min-height: 0;
+        padding: 0 6px;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        text-align: left;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 14px rgba(0, 0, 0, .8);
+
+        b { color: #fff; }
+        small { color: #e3e7ed; }
+        // «Сравниваем» и готовый текст одной ширины: ник рядом не сдвигается
+        > span { min-width: 164px; white-space: nowrap; }
+
+        &.-none { display: none; }
+        @media (min-width: $desktop) { margin-right: 14px; }
+    }
+
+    &:has(> .taste) {
+        align-items: center;
+        @media (min-width: $desktop) { flex-wrap: nowrap; }
+        @media (max-width: $desktop - .1px) { flex-direction: column; align-items: flex-end; gap: 12px; }
+    }
+}
+
+.button.-down {
+    display: none;
+    position: absolute;
+    left: calc(50% - 22px);
+    bottom: calc(var(--menu-height-safe, 70px) + 8px);
+    z-index: 2;
+    background: rgba(16, 19, 24, .62);
+    border-color: rgba(255, 255, 255, .14);
+    animation: hero-down 2.2s ease-in-out infinite;
+
+    [data-height="full"] > & { display: inline-flex; }
+}
+
+/* ---------- место под рамку аватара ---------- */
+
+.hero[data-frame="drawn"],
+.hero[data-frame="volume"] {
+    // Тень у рамки своя, а фильтр на движущихся холстах дорогой
+    .avatar { filter: none; animation: none; }
+}
+
+.hero[data-frame="drawn"] {
+    .avatar { margin-left: 10px; @media (min-width: $desktop) { margin-left: 16px; } }
+    .person { gap: 26px; @media (min-width: $desktop) { gap: 52px; } }
+}
+
+.hero[data-frame="volume"] {
+    .avatar {
+        margin-left: 27px;
+        @media (min-width: $tablet) { margin-left: 34px; }
+        @media (min-width: $desktop) { margin-left: 44px; }
+    }
+
+    .person {
+        gap: 44px;
+        @media (min-width: $tablet) { gap: 60px; }
+        @media (min-width: $desktop) { gap: 86px; }
+        @media (min-width: $qhd) { gap: 102px; }
+    }
+}
+
+/* ---------- раскладки ---------- */
+
+.hero[data-layout="center"] {
+    .hero-inner { align-items: center; }
+
+    .person {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+    }
+
+    &[data-frame="drawn"] {
+        .avatar { margin: 16px 0 0; }
+        .person { gap: 26px; @media (min-width: $desktop) { gap: 40px; } }
+    }
+
+    &[data-frame="volume"] {
+        .avatar { margin: 34px 0 0; }
+
+        .person {
+            gap: 34px;
+            @media (min-width: $tablet) { gap: 48px; }
+            @media (min-width: $desktop) { gap: 44px; }
+            @media (min-width: $qhd) { gap: 56px; }
+        }
+    }
+
+    .who { flex: none; width: 100%; justify-items: center; padding: 0; }
+    .state { justify-content: center; }
+
+    .actions { padding: 0; }
+    .actions:has(> .taste) { flex-flow: row nowrap; align-items: center; }
+
+    .avatar {
+        @media (min-width: $desktop) { width: 150px; }
+        @media (min-width: $qhd) { width: 200px; }
+    }
+}
+
+.hero[data-layout="huge"] {
+    .person {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px 18px;
+    }
+
+    .who { display: contents; }
+    .nick { grid-column: 1 / -1; grid-row: 1; line-height: 1.02; letter-spacing: -.05em; max-width: none; text-shadow: 0 1px 14px rgba(0, 0, 0, .6); }
+
+    .avatar {
+        grid-row: 2 / 4;
+        width: 72px;
+        @media (min-width: $desktop) { width: 104px; }
+    }
+
+    &:not([data-frame="none"]) .person { gap: 10px 30px; }
+    &[data-frame="volume"] .avatar { margin: 18px 0 18px 20px; }
+
+    .state { grid-column: 2; align-self: end; }
+    .status { grid-column: 2; align-self: start; }
+    .actions { grid-column: 3; grid-row: 2 / 4; padding: 0; }
+    // Хвосты букв крупного ника не должны доставать до процента
+    .taste { @media (max-width: $desktop - .1px) { margin-top: 14px; } }
+
+    &[data-height="full"] .actions {
+        @media (max-width: #{$tablet - 1px}) { grid-column: 1 / -1; grid-row: 4; }
+    }
+}
+
+// «Обложка» и «Вертикальный ник»: --face — ширина аватара, --out — на сколько рамка выходит за него
+.hero:is([data-layout="mag"], [data-layout="spine"]) {
+    --part: 1;
+    --out: 0;
+
+    &:is([data-shape="round"], [data-shape="sq"]) { --part: .9; }
+    &[data-frame="drawn"] { --out: .08; }
+    &[data-frame="volume"] { --out: .2; }
+
+    .person { display: grid; }
+    .who { display: contents; }
+    .nick { max-width: none; padding: 0; text-shadow: 0 1px 14px rgba(0, 0, 0, .6); }
+    .state, .status { text-shadow: 0 1px 14px rgba(0, 0, 0, .6); }
+    .status { max-width: 34ch; text-wrap: balance; }
+    .avatar { --w: calc(var(--face) * var(--part)); width: var(--w); margin-inline: calc(var(--w) * var(--out)); }
+    .actions { padding: 0; }
+}
+
+// Ник во всю ширину, аватар заходит на его низ
+.hero[data-layout="mag"] {
+    --face: 104px;
+    @media (min-width: $tablet) { --face: 140px; }
+    @media (min-width: $desktop) { --face: 164px; }
+    @media (min-width: $qhd) { --face: 210px; }
+
+    .person {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0 14px;
+        @media (min-width: $tablet) { gap: 0 24px; }
+    }
+
+    .nick { grid-area: 1 / 1 / 2 / -1; justify-self: center; line-height: 1.02; letter-spacing: -.05em; }
+    .nick.-long { max-width: 100%; text-align: center; }
+
+    .avatar {
+        grid-area: 2 / 2;
+        z-index: 3;
+        margin-block: calc(var(--w) * var(--out) - var(--nick, 0px) * .34) calc(var(--w) * var(--out) * .7);
+    }
+
+    .state { grid-area: 3 / 1 / 4 / -1; justify-content: center; padding-top: 12px; }
+    .status { grid-area: 4 / 1 / 5 / -1; justify-self: center; padding-top: 4px; text-align: center; }
+    .actions { grid-area: 5 / 1 / 6 / -1; }
+
+    @media (min-width: $tablet) {
+        .state { grid-area: 2 / 1; justify-content: flex-end; padding: 0; }
+        .status { grid-area: 2 / 3; justify-self: start; padding: 0; text-align: left; }
+
+        // Справа кнопки: подпись уходит под «В сети»
+        .person:has(> .actions:not(:empty)) {
+            grid-template-rows: auto 1fr 1fr;
+
+            .avatar { grid-row: 2 / 4; }
+            .state { grid-row: 2; align-self: end; }
+            .state:has(~ .status:empty) { grid-row: 2 / 4; align-self: center; }
+            .status { grid-area: 3 / 1; justify-self: end; align-self: start; padding-top: 6px; text-align: right; }
+        }
+
+        .actions { grid-area: 2 / 3 / 4 / 4; justify-self: start; align-items: flex-start; }
+    }
+
+    // Сбоку от аватара на планшете кнопке тесно
+    @media (min-width: $tablet) and (max-width: #{$desktop - 1px}) { .actions .button { padding-inline: 14px; font-size: 15px; } }
+}
+
+// Ник вдоль края снизу вверх
+.hero[data-layout="spine"] {
+    --face: 116px;
+    @media (min-width: $tablet) { --face: 160px; }
+    @media (min-width: $desktop) { --face: 210px; }
+    @media (min-width: $qhd) { --face: 260px; }
+
+    &[data-height="low"] {
+        --face: 92px;
+        @media (min-width: $tablet) { --face: 130px; }
+        @media (min-width: $desktop) { --face: 160px; }
+        @media (min-width: $qhd) { --face: 200px; }
+    }
+
+    .person {
+        grid-template: 1fr auto auto / auto minmax(0, 1fr);
+        gap: 0 14px;
+        @media (min-width: $tablet) { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 0 24px; }
+        @media (min-width: $desktop) { column-gap: 32px; }
+    }
+
+    .nick {
+        grid-area: 1 / 1 / 4 / 2;
+        align-self: end;
+        width: auto;
+        height: max-content;
+        max-height: var(--room, none);
+        line-height: 1;
+        writing-mode: vertical-rl;
+        rotate: 180deg;
+
+        &.blank { width: .8em; height: 4em; margin: 0; }
+    }
+
+    .avatar { grid-area: 1 / 2; justify-self: start; margin-block: calc(var(--w) * var(--out)) calc(var(--w) * var(--out) + 18px); }
+    .state { grid-area: 2 / 2; }
+    .status { grid-area: 3 / 2; margin-top: 4px; }
+    .actions { grid-area: 4 / 1 / 5 / -1; padding-top: 14px; }
+
+    @media (min-width: $tablet) {
+        .avatar { grid-area: 1 / 2 / 4 / 3; align-self: end; margin-bottom: 0; }
+        .state { grid-area: 2 / 3; }
+        .status { grid-area: 3 / 3; margin-top: 6px; padding-bottom: .4em; }
+    }
+
+    // На планшете кнопки под подписью, на ПК — справа от неё
+    @media (min-width: $tablet) and (max-width: #{$desktop - 1px}) {
+        .person { grid-template-rows: 1fr auto auto auto; }
+        .nick { grid-row-end: 5; }
+        .avatar { grid-row-end: 5; }
+        .actions { grid-area: 4 / 3 / 5 / -1; justify-self: start; align-items: flex-start; padding-top: 12px; }
+    }
+
+    @media (min-width: $desktop) { .actions { grid-area: 1 / 4 / 4 / 5; align-self: end; padding: 0; } }
+}
+
+.hero[data-layout="line"] {
+    .hero-inner { align-items: center; }
+    .person { align-items: center; }
+    .who, .actions { padding-bottom: 0; }
+    .nick { @media (min-width: $desktop) { font-size: 48px; } }
+
+    .avatar {
+        width: 84px;
+        @media (min-width: $desktop) { width: 126px; }
+    }
+}
+
+.hero[data-height="full"] {
+    .hero-inner { padding-bottom: calc(var(--menu-height-safe, 70px) + 66px); }
+    .who { text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 22px rgba(0, 0, 0, .75); }
+
+    @media (max-width: #{$tablet - 1px}) {
+        .person { flex-wrap: wrap; }
+        .actions { width: 100%; padding-top: 8px; }
+    }
+
+    &[data-layout="center"] {
+        .avatar {
+            width: 158px;
+            // На невысоком экране иначе не помещаются кнопки
+            @media (min-width: $tablet) { width: min(220px, 22dvh); }
+            @media (min-width: $desktop) { width: min(260px, 22dvh); }
+            @media (min-width: $qhd) { width: min(340px, 26dvh); }
+        }
+
+        &[data-frame="volume"] .person {
+            gap: 62px;
+            @media (min-width: $tablet) { gap: min(80px, 9dvh); }
+            @media (min-width: $desktop) { gap: min(92px, 9dvh); }
+            @media (min-width: $qhd) { gap: 120px; }
+        }
+
+        .nick {
+            @media (min-width: $tablet) { font-size: 64px; }
+            @media (min-width: $desktop) { font-size: 96px; }
+            @media (min-width: $qhd) { font-size: 124px; }
+        }
+    }
+}
+
+// Самые узкие телефоны
+@media (max-width: 359px) {
+    .hero:not([data-layout="center"], [data-layout="huge"], [data-layout="mag"], [data-layout="spine"]) .avatar { width: 88px; }
+    .hero:is([data-layout="mag"], [data-layout="spine"]) { --face: 88px; }
+    .hero[data-layout="left"][data-frame="volume"] .avatar { margin-left: 20px; }
+    .hero[data-layout="left"][data-frame="volume"] .person { gap: 34px; }
+}
+
+// Телефон боком: шапка невысокая, меню стоит сбоку
+@media (max-height: 500px) and (orientation: landscape) {
+    .hero:not([data-layout="huge"], [data-layout="mag"], [data-layout="spine"]) .avatar { width: 96px; }
+    .hero:is([data-layout="mag"], [data-layout="spine"]) { --face: 96px; }
+    .hero[data-layout="center"] .person { flex-direction: row; text-align: left; }
+    .hero[data-layout="center"] .who { flex: 1; width: auto; justify-items: start; }
+    .hero[data-layout="center"][data-frame] .person { gap: 34px; }
+    .hero[data-layout="center"][data-frame="volume"] .avatar { margin: 0 0 0 27px; }
+    .hero[data-height="full"] .hero-inner { padding-bottom: 40px; }
+    .nick { font-size: 36px; }
+}
+
+body[angle="90"] :is(.hero, .under) { @media (max-width: 940px) { padding-left: var(--menu-width-safe, 0px); } }
+body[angle="270"] :is(.hero, .under) { @media (max-width: 940px) { padding-right: var(--menu-width-safe, 0px); } }
+
+/* ---------- эффекты ника ---------- */
+
+[data-nick="glow"][data-nick] .nick { text-shadow: 0 0 .35em var(--a), 0 0 1em var(--a); }
+
+:is([data-nick="grad"], [data-nick="shine"])[data-nick] .nick {
+    color: transparent;
+    background: linear-gradient(95deg, color-mix(in srgb, var(--a) 80%, #fff), color-mix(in srgb, var(--b) 85%, #fff));
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-shadow: none;
+}
+
+[data-nick="shine"][data-nick] .nick {
+    background-image: linear-gradient(105deg, #fff 42%, var(--a) 48%, var(--b) 53%, #fff 59%);
+    background-position: 100% 0;
+    background-size: 300% 100%;
+    animation: nick-shine 4s linear infinite;
+}
+
+[data-nick="neon"][data-nick] .nick {
+    text-shadow: 0 0 .06em #fff, 0 0 .22em var(--a), 0 0 .5em var(--a), 0 0 1.1em var(--b);
+    animation: nick-neon 5s infinite;
+}
+
+[data-nick="out"][data-nick] .nick {
+    color: transparent;
+    -webkit-text-stroke: .028em #fff;
+    text-shadow: 0 0 .5em color-mix(in srgb, var(--a) 70%, transparent);
+}
+
+[data-nick="deep"][data-nick] .nick {
+    --edge: color-mix(in srgb, var(--a) 60%, #000);
+    text-shadow:
+        .012em .012em 0 var(--a), .024em .024em 0 var(--a), .036em .036em 0 var(--a), .048em .048em 0 var(--a),
+        .06em .06em 0 var(--edge), .075em .075em 0 var(--edge);
+}
+
+[data-nick="wave"][data-nick] .nick span {
+    display: inline-block;
+    white-space: pre;
+    animation: nick-wave 2.4s ease-in-out calc(var(--i) * .13s) infinite;
+}
+
+[data-nick="glitch"][data-nick] .nick {
+    position: relative;
+
+    &::before,
+    &::after {
+        content: attr(data-text);
+        position: absolute;
+        left: 0;
+        top: 0;
+        text-shadow: none;
+    }
+
+    &::before { color: var(--a); transform: translateX(-.04em); animation: nick-glitch 2.2s steps(2) infinite; }
+    &::after { color: var(--b); transform: translateX(.04em); animation: nick-glitch 1.7s steps(3) infinite reverse; }
+}
+
+@keyframes hero-pulse {
+    0%, 100% { filter: drop-shadow(0 0 4px var(--a)); }
+    50% { filter: drop-shadow(0 0 24px var(--a)); }
+}
+@keyframes hero-down { 50% { transform: translateY(7px); } }
+@keyframes nick-shine { to { background-position: -50% 0; } }
+@keyframes nick-neon {
+    0%, 91%, 94%, 100% { opacity: 1; }
+    92.5%, 96% { opacity: .55; }
+}
+@keyframes nick-wave { 50% { transform: translateY(-.16em); } }
+@keyframes nick-glitch {
+    0% { clip-path: inset(12% 0 70%); }
+    25% { clip-path: inset(62% 0 8%); }
+    50% { clip-path: inset(35% 0 44%); }
+    75% { clip-path: inset(80% 0 4%); }
+    100% { clip-path: inset(5% 0 82%); }
+}
+
+/* ---------- загрузка ---------- */
+
+// Человека нет или профиль не загрузился: только сообщение
+.hero.-empty {
+    .avatar, .state, .status, .tools, .-down { display: none; }
+    .person { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .who { flex: none; width: 100%; padding: 0; }
+    .nick { font: 800 26px/1.2 Manrope, sans-serif; white-space: normal; }
+}
+
+.nick.blank { background: rgba(255, 255, 255, .24); }
+
+// Очертание того, что ещё не пришло
+.blank {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .09);
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .1) 50%, transparent 70%);
+        transform: translateX(-100%);
+        animation: blank 1.7s ease-in-out infinite;
+    }
+}
+
+.-in > * { animation: appear .42s cubic-bezier(.3, .7, .2, 1) both; }
+
+@keyframes blank { 60%, 100% { transform: translateX(100%); } }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.hero, .under),
+    :is(.hero, .under) *,
+    :is(.hero, .under) *::before,
+    :is(.hero, .under) *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---------- пока открыто оформление ---------- */
+
+// Место кнопок в углу занимает «Фон», раскладка шапки не меняется
+.hero.-editing {
+    .tools { visibility: hidden; }
+    .avatar, .who { cursor: pointer; }
+    // В одной строке с ником: рядом с окном места мало
+    .person .actions { display: none; }
+}
+
+.hero-scene {
+    position: absolute;
+    top: max(16px, var(--sat));
+    right: max(var(--gutter), var(--sar), var(--covered, 0px));
+    z-index: 3;
+    background: rgba(16, 19, 24, .72);
+    border-color: rgba(255, 255, 255, .14);
+
+    &[hidden] { display: none; }
+}
+
+.hero-pen {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #101318;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .5);
+    cursor: pointer;
+
+    // Нажимать можно и рядом
+    &::after { content: ""; position: absolute; inset: -6px; }
+
+    &[hidden] { display: none; }
+    &:focus-visible { outline: 2px solid #7bc0f7; outline-offset: 2px; }
+
+    .line-icon { width: 18px; height: 18px; }
+}
+
+.line-icon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.button .line-icon { width: 18px; height: 18px; fill: none; }

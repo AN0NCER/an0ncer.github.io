@@ -2,7 +2,7 @@ import { TMenu } from "/javascript/core/menu.core.js";
 import { TScrollbar } from "/javascript/modules/tun.scrollbar.js";
 import { stickySide } from "/javascript/modules/dubs/dubs.sticky.js";
 import { getStudios } from "/javascript/modules/dubs/api.dubs.js";
-import { isFav, toggleFav } from "/javascript/modules/dubs/dubs.favorites.js";
+import { isFav, onFav, toggleFav } from "/javascript/modules/dubs/dubs.favorites.js";
 import { num, plural } from "/javascript/modules/dubs/dubs.format.js";
 import { markFav, message, render, skeleton } from "./modules/mod.render.js";
 import { apply, countKinds, KINDS, SORTS, state, syncUrl } from "./modules/mod.state.js";
@@ -154,12 +154,20 @@ document.querySelector('.studio-list').addEventListener('click', (e) => {
     }
 
     const id = Number(btn.closest('[data-id]').dataset.id);
-    const on = toggleFav(all.find(s => s.id === id) ?? id);
-    markFav(btn, on);
-    updateFavChip();
+    // Звезду, число и список «Избранное» обновит onFav
+    toggleFav(all.find(s => s.id === id) ?? id);
+});
 
-    // В самом избранном убранная студия сразу пропадает из списка
-    if (state.kind === 'fav') update();
+// Избранное поменяли в другой вкладке или на другом устройстве
+onFav(() => {
+    if (!all.length) return;
+    updateFavChip();
+    if (state.kind === 'fav') return update();
+
+    document.querySelectorAll('.studio-list .fav-btn').forEach((btn) => {
+        const id = Number(btn.closest('[data-id]').dataset.id);
+        markFav(btn, isFav(all.find((s) => s.id === id) ?? id));
+    });
 });
 
 $chips.addEventListener('click', pickKind);

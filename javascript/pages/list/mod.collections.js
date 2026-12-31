@@ -3,6 +3,7 @@ import { Sleep } from "../../modules/functions.js";
 import { ShowInfo } from "../../modules/Popup.js";
 import Collections from "../../modules/tun.collections.js";
 import WCollectionViewer from "../../windows/collections/win.viewer.js";
+import { ANIME, NO_RATE, RATE, remember } from "./mod_alist.js";
 import { HCollection } from "./mod_html.js";
 
 /** Полоса под заголовком — превью нескольких коллекций */
@@ -312,12 +313,21 @@ class Search {
 const board = new Board();
 const search = new Search();
 
+/** Вместе с карточками коллекции загружаются записи списка: зажатие открывает окно «Аниме» без запросов */
+const VIEWER = {
+    fields: [...ANIME, { userRate: RATE }],
+    logged: true,
+    onload: (animes) => {
+        for (const { userRate, ...anime } of animes) remember({ ...(userRate ?? NO_RATE), anime });
+    }
+};
+
 /** Открыть коллекцию: окно просмотра само сходит за составом */
 const openCollection = async (cid) => {
     const item = $(`${ROW} > .collection-v-card[data-cid="${cid}"]`);
 
     item.addClass('-loading');
-    await WCollectionViewer(cid).catch(() => null);
+    await WCollectionViewer(cid, { request: VIEWER }).catch(() => null);
     item.removeClass('-loading');
 };
 

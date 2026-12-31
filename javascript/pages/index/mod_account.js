@@ -107,22 +107,3 @@ function userNotification(id) {
         }).GET();
     });
 }
-
-/**
- * Автоматическая авторизация
- */
-function autoLogin() {
-    return;
-    //Проверяем если пользователь не авторизирован, и то что у пользователя включена автоматический вход
-    if (!OAuth.auth && $PARAMETERS.autologin && OAuth.access && localStorage.getItem('application_event') != "autologin") {
-        //Нужно будет создать в localStorage ячейку c указанием текущим событием программы
-        localStorage.setItem('application_event', "autologin");
-        //Для тестового режима своя страничка авторизации
-        if (OAuth.isDev) {
-            return window.location.href = "/login.html";
-        }
-
-        //Пробуем авторизоваться
-        return window.location.href = OAuth.events.genLink();
-    }
-}

@@ -1,5 +1,6 @@
 import { DBAnime } from "./mod.db.js";
 import { Detour } from "./mod.detour.js";
+import { NOTE_TAG } from "./mod.note.js";
 import { URate } from "./mod.urate.js";
 import { WatchLog } from "./mod.watchlog.js";
 import { Private } from "./mod_private.js";
@@ -20,9 +21,6 @@ import { TEvents } from "./utils/util.event.js";
  * @property {number} [kodik_dub]
  * @property {string | Date} date_update
  */
-
-/** Метка синхронизации в заметке списка */
-export const NOTE_TAG = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
 
 /** Сколько ждать место остановки перед запуском плеера, мс */
 const WAIT = 1500;
@@ -170,7 +168,7 @@ export const ASynch = new class extends TEvents {
      * Запоминает выбранные серию и озвучку
      * @param {number} episode - Номер эпизода
      * @param {number} dubId - ID озвучки
-     * @param {{ep:number, pos:number, dur?:number}} [at] - секунда, если известна без плеера
+     * @param {{ep:number, pos:number, dur?:number} | null} [at] - секунда, если известна без плеера; null — неизвестна, в журнал не уходит
      */
     save(episode, dubId, at) {
         // Открыт момент из заметки: место остановки остаётся прежним
@@ -186,9 +184,21 @@ export const ASynch = new class extends TEvents {
         this.difference = DBAnime.get('anime', 'ldata');
         DBAnime.set('anime', 'ldata', data);
 
-        WatchLog.position({ select: true, at });
+        if (at !== null) WatchLog.position({ select: true, at });
         if (this.#byNote) this.#toNote(data);
         this.trigger('update', data);
+    }
+
+    /**
+     * Просмотр начался, а серию и озвучку никто не выбирал: запоминает их на устройстве
+     * @param {number} episode
+     * @param {number} dubId
+     */
+    begin(episode, dubId) {
+        if (Private.INCOGNITO || Detour.active || !dubId || DBAnime.get('anime', 'ldata')) return;
+
+        this.difference = { kodik_episode: episode, kodik_dub: dubId, date_update: new Date() };
+        DBAnime.set('anime', 'ldata', this.difference);
     }
 
     /** Забывает, на чём остановились на этом устройстве */

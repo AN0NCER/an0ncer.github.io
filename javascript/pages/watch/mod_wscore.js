@@ -3,14 +3,15 @@ import { OAuth } from "../../core/main.core.js";
 import { Private } from "./mod_private.js";
 import { IPlayer } from "./mod_player.js";
 import { DBAnime } from "./mod.db.js";
-import { ASynch, NOTE_TAG } from "./mod.synch.js";
+import { ASynch } from "./mod.synch.js";
 import { URate } from "./mod.urate.js";
 import { UIScore } from "./mod.score.js";
 import { tAnime } from "./mod.resource.js";
-import { NOTE_LIMIT, cleanName, formatTime, parseNote, refChip, renderNote, setNoteNames, timeChip } from "./mod.note.js";
+import { NOTE_LIMIT, cleanName, formatTime, joinNote, parseNote, refChip, renderNote, setNoteNames, splitNote, timeChip } from "./mod.note.js";
 import { NoteEditor } from "./mod.note.editor.js";
 import { WatchLog } from "./mod.watchlog.js";
 import { Detour } from "./mod.detour.js";
+import { adviceRow } from "../../windows/advice/mod.row.js";
 import { pastView, renderPast, renderViewTime, viewTime } from "./mod.viewtime.js";
 import { $ID } from "../watch.js";
 
@@ -30,22 +31,6 @@ const Note = { text: '', footer: '' };
 let locked = false;
 
 const pad = (n) => String(n).padStart(2, '0');
-
-/** @param {string | null | undefined} raw */
-function splitNote(raw) {
-    let text = String(raw ?? '').replace(/\r\n?/g, '\n');
-    let footer = '';
-
-    const match = text.match(NOTE_TAG);
-    if (match) {
-        footer = match[0];
-        text = text.replace(match[0], '');
-    }
-
-    return { text: text.trim(), footer };
-}
-
-const joinNote = (text, footer) => footer ? `${text}\r\n${footer}`.trim() : text;
 
 /** Строка с озвучкой, которую окно дописывает в заметку */
 const DUB_LINE = /^Озвучка: .* - \d+$/;
@@ -238,6 +223,10 @@ function renderHead() {
     state.textContent = STATE[rate?.status] ?? 'Не в списке';
 }
 
+// ─── Совет ───────────────────────────────────────────────
+
+const Advice = adviceRow(q('.rcm'), () => ({ id: Number($ID), title: animeTitle(), poster: animePoster() || null }));
+
 // ─── Время просмотра ─────────────────────────────────────
 
 /** Журнал запрошен, ответа ещё нет */
@@ -357,8 +346,8 @@ async function openCharacter(chip) {
     chip.classList.add('-load');
 
     try {
-        const { WCharacter } = await import("../../windows/win.character.js");
-        await WCharacter(id);
+        const { openCharacter: open } = await import("../../windows/character/win.character.js");
+        await open(id, { title: chip.textContent.trim() });
     } finally {
         chip.classList.remove('-load');
         characterLoading = false;
@@ -372,12 +361,14 @@ const showPlayer = () => {
 
 /**
  * Переключает плеер на озвучку из заметки
+ * @param {number} id
+ * @param {boolean} [chosen] - нажали на саму озвучку, а не на момент с ней
  * @returns {boolean} озвучка сменилась
  */
-function selectDub(id) {
+function selectDub(id, chosen = false) {
     if (!id || !Player.resultsVoice?.has(id) || Number(Player.CTranslation.id) === id) return false;
 
-    Player.CTranslation.Select({ id, user_handler: true });
+    Player.CTranslation.Select({ id, user_handler: true, chosen });
     return true;
 }
 
@@ -421,7 +412,7 @@ function openRef(chip) {
 
     if (kind === 'anime') location.href = `watch.html?id=${id}`;
     else if (kind === 'studio') location.href = `search.html?s=${id}`;
-    else if (Player.isOwner && selectDub(id)) showPlayer();
+    else if (Player.isOwner && selectDub(id, true)) showPlayer();
 }
 
 /** Нажатие на метку в готовой заметке */
@@ -756,6 +747,7 @@ function close() {
 /** @param {object | null} rate - запись списка */
 function applyRate(rate) {
     UIScore.setScore(rate?.score ?? 0);
+    Advice.rate(rate?.score ?? 0);
     ({ text: Note.text, footer: Note.footer } = splitNote(rate?.text));
 
     q('[data-as="delete"]').disabled = !rate;
@@ -914,6 +906,7 @@ function init() {
     UIScore.on('score', async (value) => {
         const rate = URate.uRate;
 
+        Advice.rate(value);
         if ((rate?.score ?? 0) === value) return;
 
         await URate.setScore(value, true);
@@ -963,10 +956,12 @@ function show() {
     renderSync();
     renderPlace();
     renderNoteCard();
+    Advice.show();
     loadTime();
 }
 
 function hide() {
+    Advice.hide();
     if (!editing()) return;
 
     flush();

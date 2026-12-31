@@ -1,4 +1,4 @@
-import { TEvents } from "../pages/user/util.event.js";
+import { TEvents } from "./tun.events.js";
 import { WNotification } from "../windows/win.notification.js";
 
 const _VAPID_KEY = 'BI-EM3yjiaU8W9vQMBmZL06mJdROk-Y1nMOITPJF2Q0_nkxYvj0Dvr2CD47KYwfrOQITmGwAeW-wUFrVR_URISo';

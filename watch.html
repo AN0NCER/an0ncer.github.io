@@ -12,9 +12,10 @@
     <link rel="icon" type="image/png" href="/images/icon-web.png" />
     <link rel="stylesheet" href="/style/css/main.css" />
     <link rel="stylesheet" href="/style/css/watch.css" />
-    <link rel="stylesheet" href="/style/win/css/win.dubs.css">
     <link rel="stylesheet" href="/style/sheet/css/sheet.css">
     <link rel="stylesheet" href="/style/win/css/win.anime.css">
+    <link rel="stylesheet" href="/style/win/css/win.dub.css">
+    <link rel="stylesheet" href="/style/win/css/win.report.css">
     <link rel="manifest" href="/images/icons/manifest-o.json">
 </head>
 
@@ -462,32 +463,29 @@
             <!-- #endregion -->
             <!-- #region DUB Player-->
             <div class="dub-wrapper">
-                <div class="dub-controller -no-select" data-type="voice">
-                    <div class="dub-win-btn" btn="win">
-                        <div class="dub-name">
-                            <div class="dub-icon-wrapper">
-                                <svg viewBox="0 0 640 640" aria-hidden="true">
-                                    <use href="#i-microphone"></use>
-                                </svg>
-                            </div>
-                            <div class="name">Озвучка не выбрана</div>
-                        </div>
-                        <div class="dub-episodes">0 Ep</div>
-                    </div>
-                    <div class="dub-notify" btn="notify">
-                        <svg viewBox="0 0 640 640" aria-hidden="true">
-                            <use href="#i-bell" class="regular"></use>
-                            <use href="#i-bell-solid" class="solid"></use>
-                            <use href="#i-fan" class="loader"></use>
+                <!-- Выбор озвучки: открывает окно «Озвучки». Заполняет mod.dub/mod.window.js -->
+                <div class="dub-open-box">
+                    <button type="button" class="dub-open" aria-haspopup="dialog">
+                        <i class="ds-av" aria-hidden="true"></i>
+                        <b class="dub-open-t">Озвучка не выбрана</b>
+                        <!-- -warn — не до конца («9/12 EP») -->
+                        <span class="dub-open-n"></span>
+                        <!-- DUB — озвучка; у субтитров -sub со значком субтитров -->
+                        <span class="dub-open-k" title="Озвучка">DUB</span>
+                    </button>
+                    <button type="button" class="dub-open-b" data-dub="bell" aria-pressed="false" hidden
+                        aria-label="Уведомлять о новых сериях" title="Уведомлять о новых сериях">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-bell-line"></use>
                         </svg>
-                    </div>
-                    <div class="line"></div>
-                    <div class="dub-favorite" btn="favor">
-                        <svg viewBox="0 0 640 640" aria-hidden="true">
-                            <use href="#i-star" class="regular"></use>
-                            <use href="#i-star-solid" class="solid"></use>
+                    </button>
+                    <i class="dub-open-sep" aria-hidden="true"></i>
+                    <button type="button" class="dub-open-b" data-dub="fav" aria-pressed="false"
+                        aria-label="В избранное" title="В избранное">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-star-line"></use>
                         </svg>
-                    </div>
+                    </button>
                 </div>
             </div>
             <!-- #endregion -->
@@ -521,6 +519,13 @@
             </a>
             <!-- #endregion -->
         </footer>
+        <!-- Места под кнопки панели в конце страницы -->
+        <div class="controllers-place" aria-hidden="true">
+            <div class="controllers-place-wrapper">
+                <i></i>
+                <i></i>
+            </div>
+        </div>
     </div>
     <div class="am-backdrop" id="backdrop"></div>
     <div class="page-controllers">
@@ -798,9 +803,9 @@
                 <div class="as-main" data-ts-screen="main">
                     <div class="as-head">
                         <div class="as-head-title">Оценка</div>
-                        <div class="as-head-hint" id="lbl">Проведите для выбора оценки</div>
+                        <div class="as-head-hint" id="lbl">Проведи для выбора оценки</div>
                     </div>
-                    <div class="score-track" data-lock data-ts-nodrag tabindex="0" role="slider" aria-label="Оценка"
+                    <div class="score-track" data-lock data-ts-nodrag="x" tabindex="0" role="slider" aria-label="Оценка"
                         aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
                         <div class="fixed-circle -empty" id="fc"></div>
                         <div class="scroll-area" id="scrollArea">
@@ -808,6 +813,7 @@
                             <div class="items-row" id="itemsRow"></div>
                         </div>
                     </div>
+                    <div class="rcm" inert></div>
 
                     <div class="as-head">
                         <div class="as-head-title">Заметка</div>
@@ -904,7 +910,7 @@
                 </div>
             </div>
 
-            <div class="as-mention" role="listbox" aria-label="Персонажи" data-ts-nodrag hidden></div>
+            <div class="as-mention" role="listbox" aria-label="Персонажи" data-ts-nodrag data-ts-dock hidden></div>
 
             <!-- Панель окна: удаление, инкогнито, замок -->
             <div class="ts-dock -capsule as-dock" data-ts-screen="main">
@@ -985,47 +991,432 @@
     </div>
     <!-- #endregion -->
 
-    <!-- #region Window-DUBS-->
-    <span class="windowed window-dubs hide">
-        <span class="hide-window"></span>
-        <span class="window-content content-dubs scroll-none hide">
-            <span class="content-wrapper">
-                <div class="wrapper">
-                    <div class="window-bar dubs-bar">
-                        <div class="window-title">Озвучки</div>
-                        <div class="window-close">
-                            <div class="ticon i-xmark"></div>
-                        </div>
-                    </div>
-                    <div class="dubs-list-wrapper"></div>
+    <div class="tsheet dub-sheet" data-sheet="dub" hidden>
+        <div class="ts-scrim"></div>
+        <section class="ts-panel" role="dialog" aria-modal="false" aria-label="Озвучки">
+            <i class="ts-grab" aria-hidden="true"></i>
+
+            <!-- Шапка: выбранная озвучка и фильтры -->
+            <div class="ts-head -dub">
+                <div class="ds-row">
+                    <button type="button" class="ds-cur" data-ds="voice" aria-label="Выбранная озвучка: подробнее">
+                        <i class="ds-av -lg" aria-hidden="true"></i>
+                        <span class="ds-idt">
+                            <small class="ds-lbl">Озвучка</small>
+                            <b class="ds-name">
+                                <span>Не выбрана</span>
+                            </b>
+                        </span>
+                    </button>
+                    <button type="button" class="ts-x" data-ds="close" aria-label="Закрыть">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-close"></use>
+                        </svg>
+                    </button>
                 </div>
-                <span class="dubs-list-search">
-                    <div class="dubs-search-wrapper">
-                        <label class="dub-checkbox">
-                            <input type="checkbox">
-                            <div class="dub-checkbox-wrapper">
-                                <svg viewBox="0 0 640 640" aria-hidden="true">
-                                    <use href="#i-star-solid"></use>
-                                </svg>
-                                <span>для франшизы</span>
-                            </div>
-                        </label>
-                        <div class="btn btn-dub-random">
-                            <svg viewBox="0 0 640 640" aria-hidden="true">
-                                <use href="#i-dice"></use>
+                <div class="ts-chips ds-chips" role="group" aria-label="Фильтр озвучек">
+                    <button type="button" class="ts-chip -on" data-ds-filter="all" aria-pressed="true">
+                        Все <i>0</i>
+                    </button>
+                    <button type="button" class="ts-chip" data-ds-filter="fav" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-star-line"></use>
+                        </svg>
+                        Избранные <i>0</i>
+                    </button>
+                    <button type="button" class="ts-chip" data-ds-filter="fran" aria-pressed="false" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-layers"></use>
+                        </svg>
+                        Вся франшиза <i>0</i>
+                    </button>
+                    <button type="button" class="ts-chip" data-ds-filter="subs" aria-pressed="false" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-subtitles"></use>
+                        </svg>
+                        Субтитры <i>0</i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="ts-body">
+                <!-- Список озвучек по группам. Строки — примеры, список заполнит скрипт -->
+                <div class="ds-main">
+                    <!-- Группы озвучек (.ds-grp > .ds-rows > .ds-voice) — заполняет mod.dub/mod.list.js -->
+                    <div class="ds-list"></div>
+
+                    <!-- Ещё: выбранная озвучка во франшизе → озвучка на всю франшизу. Только у франшиз -->
+                    <section class="ds-grp ds-more" hidden>
+                        <!-- Обложки частей (-y целиком, -p частично, -n нет), что у выбранной — заполняет mod.dub/mod.plan.js -->
+                        <button type="button" class="ds-tip" data-ds="plan">
+                        </button>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Панель: случайная озвучка, озвучка на всю франшизу, отписка от всех уведомлений.
+                 Без франшизы кнопка «Франшиза» скрыта, у «Случайной» появляется подпись -->
+            <div class="ts-dock -capsule ds-dock">
+                <div class="ts-cap ds-cap">
+                    <button type="button" data-ds="random" aria-label="Случайная озвучка"
+                        title="Случайная из озвученных целиком">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-dice-line"></use>
+                        </svg>
+                        <span>Случайная</span>
+                    </button>
+                    <button type="button" class="-on ds-plan-btn" data-ds="plan" hidden>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-layers"></use>
+                        </svg>
+                        Франшиза <span class="ds-plan-n"></span>
+                    </button>
+                </div>
+                <button type="button" class="ts-rnd ds-unbell" data-ds="unbell" aria-label="Отписаться от всех уведомлений"
+                    title="Отписаться от всех уведомлений" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-bell-off"></use>
+                    </svg>
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Озвучка на всю франшизу: открывается поверх окна «Озвучки». Заполняет mod.dub/mod.plan.win.js -->
+    <div class="tsheet dub-sheet" data-sheet="dub-plan" hidden>
+        <div class="ts-scrim"></div>
+        <section class="ts-panel" role="dialog" aria-modal="true" aria-label="Озвучка на всю франшизу">
+            <i class="ts-grab" aria-hidden="true"></i>
+
+            <div class="ts-head -simple -sep ds-phead">
+                <div class="ts-title">
+                    <b>Озвучка на всю франшизу</b>
+                </div>
+                <button type="button" class="ts-x" data-ds="close" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-close"></use>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Части франшизы и озвучки -->
+            <div class="ts-body">
+                <div class="ds-plan-body"></div>
+            </div>
+
+            <!-- «Смотреть все части в озвучке …» -->
+            <div class="ts-dock -main ds-plan-foot"></div>
+        </section>
+    </div>
+
+    <!-- Лист озвучки: зажатие строки в окне «Озвучки», на ПК — правая кнопка. Значения — пример -->
+    <div class="tsheet dub-sheet dv-sheet" data-sheet="dub-voice" hidden>
+        <div class="ts-scrim"></div>
+        <section class="ts-panel" role="dialog" aria-modal="true" aria-label="Озвучка">
+            <i class="ts-grab" aria-hidden="true"></i>
+
+            <div class="ts-head dv-head" data-ts-screen="main">
+                <i class="ds-av -lg" aria-hidden="true">AL</i>
+                <div class="dv-idt">
+                    <b class="dv-name">AniLibria</b>
+                    <span class="dv-sub">Закончили в марте</span>
+                </div>
+                <button type="button" class="ts-x" data-dv="close" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-close"></use>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Шапка списка «Вы смотрели» -->
+            <div class="ts-head -sep dv-lhead" data-ts-screen="list" hidden>
+                <button type="button" class="ds-back" data-dv="back">
+                    <svg viewBox="0 0 640 640" aria-hidden="true">
+                        <use href="#i-chevron-left"></use>
+                    </svg>
+                    Назад
+                </button>
+                <div class="dv-lt">
+                    <b></b>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="ts-body dv-body">
+                <div class="dv-main" data-ts-screen="main">
+                    <!-- -cur — уже выбрана -->
+                    <button type="button" class="dv-go" data-dv="pick">
+                        <svg viewBox="0 0 640 640" aria-hidden="true">
+                            <use href="#i-play"></use>
+                        </svg>
+                        <span>Смотреть с этой озвучкой</span>
+                    </button>
+
+                    <!-- Озвучка в других частях; нечего выбирать — вместо кнопки .dv-fn -->
+                    <button type="button" class="dv-fr" data-dv="plan" hidden>
+                        <span class="dv-fr-h">
+                            <span class="dv-fr-t">
+                                <b>Смотреть с ней все части</b>
+                                <small></small>
+                            </span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <use href="#i-chevron-right"></use>
                             </svg>
-                        </div>
-                        <div class="btn btn-notify-clear -disable">
-                            <svg viewBox="0 0 640 640" aria-hidden="true">
-                                <use href="#i-bell-slash"></use>
+                        </span>
+                        <span class="dv-fc" aria-hidden="true"></span>
+                    </button>
+                    <p class="dv-fn" hidden></p>
+
+                    <div class="dv-tiles">
+                        <button type="button" data-dv="fav" aria-pressed="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <use href="#i-star-line"></use>
                             </svg>
-                        </div>
+                            <span>В избранное</span>
+                        </button>
+                        <button type="button" data-dv="bell" aria-pressed="false"
+                            aria-label="Уведомления о новых сериях">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <use href="#i-bell-line"></use>
+                            </svg>
+                            <span>Уведомления<small>выключены</small></span>
+                        </button>
                     </div>
+
+                    <div class="dv-stats">
+                        <!-- Заполняет mod.seen.js; у гостя скрыта. -load — ждём ответ, -zero — ни одного -->
+                        <button type="button" data-dv="watched" hidden>
+                            <span class="dv-top">
+                                <span class="dv-lab">Вы смотрели</span>
+                                <span class="dv-stack" aria-hidden="true"></span>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <use href="#i-chevron-right"></use>
+                                </svg>
+                            </span>
+                            <b></b>
+                            <small></small>
+                        </button>
+                        <!-- Заполняет mod.studio.js; студия неизвестна — скрыта -->
+                        <a data-dv="studio" hidden>
+                            <span class="dv-top">
+                                <span class="dv-lab">Студия</span>
+                                <span class="dv-stack" aria-hidden="true"></span>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <use href="#i-chevron-right"></use>
+                                </svg>
+                            </span>
+                            <b></b>
+                            <small></small>
+                        </a>
+                    </div>
+
+                    <!-- У гостя значок — замок -->
+                    <button type="button" class="dv-rp" data-dv="report">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-flag"></use>
+                        </svg>
+                        Сообщить о проблеме
+                    </button>
+                </div>
+
+                <!-- Аниме с этой озвучкой, заполняет скрипт -->
+                <div class="dv-list" data-ts-screen="list" hidden></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Проблема с озвучкой: из листа и меню озвучки. Экраны: форма, вход, отправлено -->
+    <div class="tsheet dub-sheet rp-sheet" data-sheet="dub-report" hidden>
+        <div class="ts-scrim"></div>
+        <section class="ts-panel" role="dialog" aria-modal="true" aria-label="Проблема с озвучкой">
+            <i class="ts-grab" aria-hidden="true"></i>
+
+            <div class="ts-head -sep rp-head" data-ts-screen="form">
+                <i class="ds-av -lg" aria-hidden="true"></i>
+                <div class="rp-idt">
+                    <b>Проблема с озвучкой</b>
+                    <span></span>
+                </div>
+                <button type="button" class="ts-x" data-rp="close" aria-label="Закрыть">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <use href="#i-close"></use>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="ts-body">
+                <div class="rp-form" data-ts-screen="form">
+                    <!-- Сколько серий озвучено, столько и кнопок; у фильма раздела нет -->
+                    <section class="rp-sec rp-episodes">
+                        <div class="rp-sh">
+                            <b>Серия</b>
+                            <small class="rp-has"></small>
+                            <button type="button" data-rp="all">Все</button>
+                        </div>
+                        <div class="rp-eps" role="group" aria-label="Серия"></div>
+                        <p class="rp-note"><i></i>серия, которая сейчас в плеере</p>
+                    </section>
+
+                    <section class="rp-sec">
+                        <div class="rp-sh"><b>Что не так</b></div>
+                        <div class="rp-types" role="group" aria-label="Что не так"></div>
+                    </section>
+
+                    <section class="rp-sec rp-when" hidden>
+                        <div class="rp-sh">
+                            <b>Когда</b>
+                            <small>не обязательно, но так найдут быстрее</small>
+                        </div>
+                        <div class="rp-time">
+                            <label><small>С</small><input data-rp="from" inputmode="numeric" maxlength="8"
+                                    autocomplete="off" aria-label="Начало"></label>
+                            <label><small>До</small><input data-rp="to" inputmode="numeric" maxlength="8"
+                                    autocomplete="off" aria-label="Конец"></label>
+                        </div>
+                        <div class="rp-quick">
+                            <button type="button" data-rp="now">
+                                <svg viewBox="0 0 640 640" aria-hidden="true">
+                                    <use href="#i-play"></use>
+                                </svg>
+                                <span></span>
+                            </button>
+                            <button type="button" data-rp="whole" aria-pressed="false">Всю серию</button>
+                        </div>
+                        <p class="rp-note rp-many" hidden>Выбрано несколько серий — время можно написать в описании</p>
+                    </section>
+
+                    <section class="rp-sec">
+                        <div class="rp-sh">
+                            <b>Описание</b>
+                            <small class="rp-need"></small>
+                        </div>
+                        <textarea class="rp-text" data-rp="text" maxlength="500" aria-label="Описание"></textarea>
+                        <span class="rp-count" aria-hidden="true"></span>
+                    </section>
+
+                    <div class="rp-info">
+                        <button type="button" data-rp="info" aria-expanded="false">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <use href="#i-info"></use>
+                            </svg>
+                            Что ещё отправится
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <use href="#i-chevron-down"></use>
+                            </svg>
+                        </button>
+                        <dl></dl>
+                    </div>
+                </div>
+
+                <div class="rp-end" data-ts-screen="login" hidden>
+                    <div class="rp-big">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-padlock"></use>
+                        </svg>
+                    </div>
+                    <h3>Войдите, чтобы сообщить</h3>
+                    <p>Сообщения принимаем только от тех, кто вошёл через Shikimori: так меньше спама.</p>
+                    <a class="ts-pri" href="login.html">Войти через Shikimori</a>
+                    <button type="button" class="ts-sec" data-rp="close">Не сейчас</button>
+                </div>
+
+                <div class="rp-end" data-ts-screen="done" hidden>
+                    <div class="rp-big -ok">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <use href="#i-tick"></use>
+                        </svg>
+                    </div>
+                    <h3>Спасибо, передали</h3>
+                    <p class="rp-thanks"></p>
+                    <div class="rp-alt" hidden>
+                        <i class="ds-av" aria-hidden="true"></i>
+                        <div>
+                            <small>Пока исправляют</small>
+                            <b></b>
+                        </div>
+                        <button type="button" data-rp="alt">Смотреть</button>
+                    </div>
+                    <button type="button" class="ts-pri" data-rp="close">Готово</button>
+                </div>
+            </div>
+
+            <div class="ts-dock -main" data-ts-screen="form">
+                <span class="rp-hint" aria-live="polite"></span>
+                <button type="button" class="ts-pri" data-rp="send">Отправить</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Меню озвучки на ПК: правая кнопка по строке в окне «Озвучки» -->
+    <div class="dub-sheet dv-menu" role="menu" aria-label="Озвучка" hidden>
+        <div class="dv-mh">
+            <i class="ds-av" aria-hidden="true"></i>
+            <div>
+                <b></b>
+                <span></span>
+            </div>
+        </div>
+        <button type="button" role="menuitem" data-dv="pick">
+            <svg viewBox="0 0 640 640" aria-hidden="true">
+                <use href="#i-play"></use>
+            </svg>
+            <span>Смотреть с этой озвучкой</span>
+        </button>
+        <button type="button" role="menuitem" class="dv-fr" data-dv="plan" hidden>
+            <span class="dv-fr-h">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-layers"></use>
+                </svg>
+                <span class="dv-fr-t">
+                    <b>Смотреть с ней все части</b>
+                    <small></small>
                 </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <use href="#i-chevron-right"></use>
+                </svg>
             </span>
-        </span>
-    </span>
-    <!-- #endregion -->
+            <span class="dv-fc" aria-hidden="true"></span>
+        </button>
+        <p class="dv-fn" hidden></p>
+        <hr>
+        <button type="button" role="menuitem" data-dv="fav">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#i-star-line"></use>
+            </svg>
+            <span>В избранное</span>
+        </button>
+        <button type="button" role="menuitemcheckbox" data-dv="bell" aria-checked="false"
+            aria-label="Уведомления о новых сериях">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#i-bell-line"></use>
+            </svg>
+            <span>Уведомления</span>
+            <small>выключены</small>
+        </button>
+        <!-- У гостя скрыт -->
+        <button type="button" role="menuitem" data-dv="watched" hidden>
+            <svg viewBox="0 0 640 640" aria-hidden="true">
+                <use href="#i-eye"></use>
+            </svg>
+            <span>Вы смотрели</span>
+            <small></small>
+        </button>
+        <a role="menuitem" data-dv="studio" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#i-out"></use>
+            </svg>
+            <span>Страница студии</span>
+        </a>
+        <hr>
+        <button type="button" role="menuitem" data-dv="report">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <use href="#i-flag"></use>
+            </svg>
+            <span>Сообщить о проблеме</span>
+            <small></small>
+        </button>
+    </div>
+
     <!-- #endregion -->
     <span class="app-reload">
         <div class="wrapper">
@@ -1061,14 +1452,6 @@
             <path
                 d="M320 64C267 64 224 107 224 160L224 288C224 341 267 384 320 384C373 384 416 341 416 288L416 160C416 107 373 64 320 64zM176 248C176 234.7 165.3 224 152 224C138.7 224 128 234.7 128 248L128 288C128 385.9 201.3 466.7 296 478.5L296 528L248 528C234.7 528 224 538.7 224 552C224 565.3 234.7 576 248 576L392 576C405.3 576 416 565.3 416 552C416 538.7 405.3 528 392 528L344 528L344 478.5C438.7 466.7 512 385.9 512 288L512 248C512 234.7 501.3 224 488 224C474.7 224 464 234.7 464 248L464 288C464 367.5 399.5 432 320 432C240.5 432 176 367.5 176 288L176 248z" />
         </symbol>
-        <symbol id="i-bell" viewBox="0 0 640 640">
-            <path
-                d="M320 64C306.7 64 296 74.7 296 88L296 97.7C214.6 109.3 152 179.4 152 264L152 278.5C152 316.2 142 353.2 123 385.8L101.1 423.2C97.8 429 96 435.5 96 442.2C96 463.1 112.9 480 133.8 480L506.2 480C527.1 480 544 463.1 544 442.2C544 435.5 542.2 428.9 538.9 423.2L517 385.7C498 353.1 488 316.1 488 278.4L488 263.9C488 179.3 425.4 109.2 344 97.6L344 87.9C344 74.6 333.3 63.9 320 63.9zM488.4 432L151.5 432L164.4 409.9C187.7 370 200 324.6 200 278.5L200 264C200 197.7 253.7 144 320 144C386.3 144 440 197.7 440 264L440 278.5C440 324.7 452.3 370 475.5 409.9L488.4 432zM252.1 528C262 556 288.7 576 320 576C351.3 576 378 556 387.9 528L252.1 528z" />
-        </symbol>
-        <symbol id="i-bell-solid" viewBox="0 0 640 640">
-            <path
-                d="M320 64C302.3 64 288 78.3 288 96L288 99.2C215 114 160 178.6 160 256L160 277.7C160 325.8 143.6 372.5 113.6 410.1L103.8 422.3C98.7 428.6 96 436.4 96 444.5C96 464.1 111.9 480 131.5 480L508.4 480C528 480 543.9 464.1 543.9 444.5C543.9 436.4 541.2 428.6 536.1 422.3L526.3 410.1C496.4 372.5 480 325.8 480 277.7L480 256C480 178.6 425 114 352 99.2L352 96C352 78.3 337.7 64 320 64zM258 528C265.1 555.6 290.2 576 320 576C349.8 576 374.9 555.6 382 528L258 528z" />
-        </symbol>
         <symbol id="i-star" viewBox="0 0 640 640">
             <path
                 d="M320.1 32C329.1 32 337.4 37.1 341.5 45.1L415 189.3L574.9 214.7C583.8 216.1 591.2 222.4 594 231C596.8 239.6 594.5 249 588.2 255.4L473.7 369.9L499 529.8C500.4 538.7 496.7 547.7 489.4 553C482.1 558.3 472.4 559.1 464.4 555L320.1 481.6L175.8 555C167.8 559.1 158.1 558.3 150.8 553C143.5 547.7 139.8 538.8 141.2 529.8L166.4 369.9L52 255.4C45.6 249 43.4 239.6 46.2 231C49 222.4 56.3 216.1 65.3 214.7L225.2 189.3L298.8 45.1C302.9 37.1 311.2 32 320.2 32zM320.1 108.8L262.3 222C258.8 228.8 252.3 233.6 244.7 234.8L119.2 254.8L209 344.7C214.4 350.1 216.9 357.8 215.7 365.4L195.9 490.9L309.2 433.3C316 429.8 324.1 429.8 331 433.3L444.3 490.9L424.5 365.4C423.3 357.8 425.8 350.1 431.2 344.7L521 254.8L395.5 234.8C387.9 233.6 381.4 228.8 377.9 222L320.1 108.8z" />
@@ -1093,25 +1476,13 @@
             <path
                 d="M530.8 134.1C545.1 144.5 548.3 164.5 537.9 178.8L281.9 530.8C276.4 538.4 267.9 543.1 258.5 543.9C249.1 544.7 240 541.2 233.4 534.6L105.4 406.6C92.9 394.1 92.9 373.8 105.4 361.3C117.9 348.8 138.2 348.8 150.7 361.3L252.2 462.8L486.2 141.1C496.6 126.8 516.6 123.6 530.9 134z" />
         </symbol>
-        <symbol id="i-dice" viewBox="0 0 640 640">
-            <path
-                d="M205.4 66.3C167 56 127.5 78.8 117.3 117.2L66.5 306.7C56.2 345.1 79 384.6 117.4 394.9L306.9 445.7C345.3 456 384.8 433.2 395.1 394.8L445.9 205.3C456.2 166.9 433.4 127.4 395 117.1L205.4 66.3zM228.4 272C222.3 262.1 222.1 249.6 227.8 239.5C233.5 229.4 244.3 223.2 256 223.3C267.6 223.4 278.2 229.8 283.8 240C289.9 249.9 290.1 262.4 284.4 272.5C278.7 282.6 267.9 288.8 256.2 288.7C244.6 288.6 234 282.2 228.4 272zM143.2 284.3C153.1 278.2 165.6 278 175.7 283.7C185.8 289.4 192 300.2 191.9 311.9C191.8 323.5 185.4 334.1 175.2 339.7C165.3 345.8 152.8 346 142.7 340.3C132.6 334.6 126.4 323.8 126.5 312.1C126.6 300.5 133 289.9 143.2 284.3zM328.2 380.7C318.3 386.8 305.8 387 295.7 381.3C285.6 375.6 279.4 364.8 279.5 353.1C279.6 341.5 286 330.9 296.2 325.3C306.1 319.2 318.6 319 328.7 324.7C338.8 330.4 345 341.2 344.9 352.9C344.8 364.5 338.4 375.1 328.2 380.7zM337.2 172.3C347.1 166.2 359.6 166 369.7 171.7C379.8 177.4 386 188.2 385.9 199.9C385.8 211.5 379.4 222.1 369.2 227.7C359.3 233.8 346.8 234 336.7 228.3C326.6 222.6 320.4 211.8 320.5 200.1C320.6 188.5 327 177.9 337.2 172.3zM216.2 186.7C206.3 192.8 193.8 193 183.7 187.3C173.6 181.6 167.4 170.8 167.5 159.1C167.6 147.5 174 136.9 184.2 131.3C194.1 125.2 206.6 125 216.7 130.7C226.8 136.4 233 147.2 232.9 158.9C232.8 170.5 226.4 181.1 216.2 186.7zM482 256L441.4 407.2C424.2 471.2 358.4 509.2 294.4 492.1L256.1 481.8L256.1 512C256.1 547.3 284.8 576 320.1 576L512.1 576C547.4 576 576.1 547.3 576.1 512L576.1 320C576.1 284.7 547.4 256 512.1 256L482 256z" />
-        </symbol>
         <symbol id="i-sliders" viewBox="0 0 640 640">
             <path
                 d="M96 128C78.3 128 64 142.3 64 160C64 177.7 78.3 192 96 192L182.7 192C195 220.3 223.2 240 256 240C288.8 240 317 220.3 329.3 192L544 192C561.7 192 576 177.7 576 160C576 142.3 561.7 128 544 128L329.3 128C317 99.7 288.8 80 256 80C223.2 80 195 99.7 182.7 128L96 128zM96 288C78.3 288 64 302.3 64 320C64 337.7 78.3 352 96 352L342.7 352C355 380.3 383.2 400 416 400C448.8 400 477 380.3 489.3 352L544 352C561.7 352 576 337.7 576 320C576 302.3 561.7 288 544 288L489.3 288C477 259.7 448.8 240 416 240C383.2 240 355 259.7 342.7 288L96 288zM96 448C78.3 448 64 462.3 64 480C64 497.7 78.3 512 96 512L150.7 512C163 540.3 191.2 560 224 560C256.8 560 285 540.3 297.3 512L544 512C561.7 512 576 497.7 576 480C576 462.3 561.7 448 544 448L297.3 448C285 419.7 256.8 400 224 400C191.2 400 163 419.7 150.7 448L96 448z" />
         </symbol>
-        <symbol id="i-bell-slash" viewBox="0 0 640 640">
-            <path
-                d="M73 39.1C63.6 29.7 48.4 29.7 39.1 39.1C29.8 48.5 29.7 63.7 39 73.1L567 601.1C576.4 610.5 591.6 610.5 600.9 601.1C610.2 591.7 610.3 576.5 600.9 567.2L513.4 479.7C530.6 477.3 543.9 462.4 543.9 444.5C543.9 436.4 541.2 428.6 536.1 422.3L526.3 410.1C496.4 372.5 480 325.8 480 277.7L480 256C480 178.6 425 114 352 99.2L352 96C352 78.3 337.7 64 320 64C302.3 64 288 78.3 288 96L288 99.2C249.4 107 215.8 128.8 192.8 158.9L73 39.1zM160 277.6C160 325.7 143.6 372.4 113.6 410L103.8 422.2C98.8 428.5 96 436.3 96 444.4C96 464 111.9 479.9 131.5 479.9L366.8 479.9L159.9 273L159.9 277.5zM320 576C349.8 576 374.9 555.6 382 528L258 528C265.1 555.6 290.2 576 320 576z" />
-        </symbol>
         <symbol id="i-grip" viewBox="0 0 640 640">
             <path
                 d="M152 160C174.1 160 192 177.9 192 200L192 248C192 270.1 174.1 288 152 288L104 288C81.9 288 64 270.1 64 248L64 200C64 177.9 81.9 160 104 160L152 160zM344 288L296 288C273.9 288 256 270.1 256 248L256 200C256 177.9 273.9 160 296 160L344 160C366.1 160 384 177.9 384 200L384 248C384 270.1 366.1 288 344 288zM536 288L488 288C465.9 288 448 270.1 448 248L448 200C448 177.9 465.9 160 488 160L536 160C558.1 160 576 177.9 576 200L576 248C576 270.1 558.1 288 536 288zM536 480L488 480C465.9 480 448 462.1 448 440L448 392C448 369.9 465.9 352 488 352L536 352C558.1 352 576 369.9 576 392L576 440C576 462.1 558.1 480 536 480zM344 352C366.1 352 384 369.9 384 392L384 440C384 462.1 366.1 480 344 480L296 480C273.9 480 256 462.1 256 440L256 392C256 369.9 273.9 352 296 352L344 352zM152 480L104 480C81.9 480 64 462.1 64 440L64 392C64 369.9 81.9 352 104 352L152 352C174.1 352 192 369.9 192 392L192 440C192 462.1 174.1 480 152 480z" />
-        </symbol>
-        <symbol id="i-fan" viewBox="0 0 640 640">
-            <path
-                d="M224 208C224 128.5 288.5 64 368 64C376.8 64 384 71.2 384 80L384 232.2C399 226.9 415.2 224 432 224C511.5 224 576 288.5 576 368C576 376.8 568.8 384 560 384L407.8 384C413.1 399 416 415.2 416 432C416 511.5 351.5 576 272 576C263.2 576 256 568.8 256 560L256 407.8C241 413.1 224.8 416 208 416C128.5 416 64 351.5 64 272C64 263.2 71.2 256 80 256L232.2 256C226.9 241 224 224.8 224 208zM320 352C337.7 352 352 337.7 352 320C352 302.3 337.7 288 320 288C302.3 288 288 302.3 288 320C288 337.7 302.3 352 320 352z" />
         </symbol>
         <symbol id="i-box-archive" viewBox="0 0 640 640">
             <path
@@ -1201,6 +1572,62 @@
             <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
                 d="M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18zM5.7 18.3L18.3 5.7" />
         </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                d="M6 6l12 12M18 6L6 18" />
+        </symbol>
+        <symbol id="i-star-line" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill: var(--i-fill, none)"
+                d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+        </symbol>
+        <symbol id="i-bell-line" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="fill: var(--i-fill, none)"
+                d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0" />
+        </symbol>
+        <symbol id="i-bell-off" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                d="M8.5 5.2A6 6 0 0118 11v3M6 11v5l-1.5 2H17M10 20.5a2 2 0 004 0M3 3l18 18" />
+        </symbol>
+        <symbol id="i-dice-line" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="16" rx="4" />
+                <circle cx="9" cy="9" r=".8" />
+                <circle cx="15" cy="15" r=".8" />
+                <circle cx="15" cy="9" r=".8" />
+                <circle cx="9" cy="15" r=".8" />
+            </g>
+        </symbol>
+        <symbol id="i-layers" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4" />
+        </symbol>
+        <symbol id="i-subtitles" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="14" rx="3" />
+                <path d="M7 14h4M13 14h4M7 10.5h10" />
+            </g>
+        </symbol>
+        <symbol id="i-out" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 01-1 1H6a1 1 0 01-1-1V8a1 1 0 011-1h4" />
+        </symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                d="M6 21V4h12l-2.5 4.5L18 13H6" />
+        </symbol>
+        <symbol id="i-info" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                d="M12 3.5a8.5 8.5 0 110 17 8.5 8.5 0 010-17zM12 11.5V16M12 8v.01" />
+        </symbol>
+        <symbol id="i-more" viewBox="0 0 24 24">
+            <circle cx="5" cy="12" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="19" cy="12" r="2" />
+        </symbol>
+        <symbol id="i-chevron-down" viewBox="0 0 24 24">
+            <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                d="M5 9l7 7 7-7" />
+        </symbol>
         <symbol id="i-calendar" viewBox="0 0 640 640">
             <path fill="none" stroke="currentColor" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"
                 d="M160 136h320a56 56 0 0 1 56 56v288a56 56 0 0 1-56 56H160a56 56 0 0 1-56-56V192a56 56 0 0 1 56-56zM104 272h432M224 80v104M416 80v104" />
@@ -1254,6 +1681,7 @@
                             </svg>
                             <div class="--a-score" data-bind="score"></div>
                         </div>
+                        <div class="--a-dub"></div>
                     </div>
                 </div>
                 <div class="user-status">
@@ -1273,30 +1701,6 @@
                 </div>
             </div>
         </a>
-    </template>
-    <template id="tpl-dub">
-        <div class="dub-wrapper" data-bind-attr="data-id:id">
-            <div class="dub-select-btn">
-                <div class="dub-name" data-bind="name"></div>
-                <div class="dub-ep" data-bind="count"></div>
-            </div>
-            <div class="dub-control-wrapper">
-                <div class="dub-buttons-wrapper">
-                    <div class="dub-btn btn-dub-notify">
-                        <svg viewBox="0 0 640 640" aria-hidden="true">
-                            <use href="#i-bell" class="regular"></use>
-                            <use href="#i-bell-solid" class="solid"></use>
-                        </svg>
-                    </div>
-                    <div class="dub-btn btn-dub-favorite">
-                        <svg viewBox="0 0 640 640" aria-hidden="true">
-                            <use href="#i-star" class="regular"></use>
-                            <use href="#i-star-solid" class="solid"></use>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-        </div>
     </template>
     <!-- #region JavaScripts-->
     <script src="/javascript/library/jqery.min.js"></script>

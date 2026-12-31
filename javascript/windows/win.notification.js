@@ -28,10 +28,9 @@ export async function WNotification({ content = 'Хотите получать �
                 animhide: () => {
                     tw.destroy();
                     PROMISE_UNLOCK = true;
+                    // После закрытия: следом могут задать ещё один вопрос
+                    resolve({ win: PROMISE_VALUE, result: CALLBACK_RESULT });
                 }
-            },
-            onhide: () => {
-                resolve({ win: PROMISE_VALUE, result: CALLBACK_RESULT });
             },
             oninit: () => {
                 $('.notification-bar > .window-close').on('click', () => {

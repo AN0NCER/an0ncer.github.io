@@ -13,6 +13,28 @@
 /** Сколько знаков текста можно сохранить */
 export const NOTE_LIMIT = 2000;
 
+/** Метка синхронизации в заметке списка */
+export const NOTE_TAG = /\[tunime-sync:(\d+):(\d+):"(.+?)"]/;
+
+/**
+ * Отделяет от заметки метку синхронизации
+ * @param {string | null | undefined} raw
+ */
+export function splitNote(raw) {
+    let text = String(raw ?? '').replace(/\r\n?/g, '\n');
+    let footer = '';
+
+    const match = text.match(NOTE_TAG);
+    if (match) {
+        footer = match[0];
+        text = text.replace(match[0], '');
+    }
+
+    return { text: text.trim(), footer };
+}
+
+export const joinNote = (text, footer) => footer ? `${text}\r\n${footer}`.trim() : text;
+
 /**
  * @typedef {'dub' | 'anime' | 'studio'} RefKind
  *
@@ -216,7 +238,7 @@ export function spoilerBlock(node, edit, open = false) {
     el.dataset.open = open ? '1' : '0';
     if (edit) el.contentEditable = 'false';
 
-    el.innerHTML = `<button type="button" class="sp-cover">${icon('i-eye-slash')}<span>Спойлер - нажмите, чтобы показать</span></button>`
+    el.innerHTML = `<button type="button" class="sp-cover">${icon('i-eye-slash')}<span>Спойлер - нажми, чтобы показать</span></button>`
         + `<div class="sp-head"><span class="sp-title">${icon('i-eye')}Спойлер</span><span class="sp-actions">`
         + (edit ? '<button type="button" class="sp-pill" data-act="unwrap">Убрать</button>' : '')
         + '<button type="button" class="sp-pill" data-act="hide">Скрыть</button></span></div><div class="sp-body"></div>';

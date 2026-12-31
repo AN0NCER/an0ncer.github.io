@@ -1,7 +1,7 @@
 // Keyboard — окно над клавиатурой.
 // iOS не уменьшает экран под клавиатуру: уменьшается только visualViewport, а fixed-элементы остаются
 // под клавиатурой. Пока клавиатура открыта, корень окна занимает видимую часть экрана: окно и его
-// нижняя панель встают над клавиатурой. Длинное окно с клавиатурой — во весь экран.
+// нижняя панель встают над клавиатурой. Длинное окно с клавиатурой — во весь экран (кроме grow: 'head').
 // Android по умолчанию уменьшает сам экран — там срабатывает обычный resize, модуль ничего не делает.
 
 import { TSheet } from "../sheet.core.js";
@@ -9,6 +9,8 @@ import { Module } from "../sheet.module.js";
 
 /** Видимая часть меньше экрана на столько — значит, открыта клавиатура, px */
 const KB_MIN = 80;
+/** Поля, к которым открывается клавиатура */
+const FIELD = 'input, textarea, select, [contenteditable]';
 
 export class Keyboard extends Module {
     #frame = 0;
@@ -86,7 +88,7 @@ export class Keyboard extends Module {
         if (!win.showed) return;
 
         win.refresh();
-        if (box && !prev && win.opts.size === 'tall' && win.state !== 'full') win.snapTo('full');
+        if (box && !prev && win.opts.size === 'tall' && win.opts.grow === 'any' && win.state !== 'full') win.snapTo('full');
         if (box) this.#reveal();
     }
 
@@ -96,7 +98,7 @@ export class Keyboard extends Module {
         this.#timer = setTimeout(() => {
             const el = document.activeElement;
             const body = this.win?.body;
-            if (!el || !body || !body.contains(el)) return;
+            if (!el?.matches(FIELD) || !body?.contains(el)) return;
             el.scrollIntoView({ block: 'nearest' });
         }, 300);
     }

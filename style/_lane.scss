@@ -1,0 +1,27 @@
+// Стрелки по краям ленты: только для мыши
+.lane-box { position: relative; }
+
+.lane-go {
+    position: absolute;
+    top: calc(50% - 34px);
+    z-index: 1;
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 50%;
+    background: rgba(16, 19, 24, .88);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color .2s;
+
+    svg { width: 18px; height: 18px; fill: currentColor; }
+    &.-prev { left: 8px; svg { transform: rotate(90deg); } }
+    &.-next { right: 8px; svg { transform: rotate(-90deg); } }
+    &:hover { background: #2a2f37; }
+    &:focus-visible { outline: 2px solid #7bc0f7; outline-offset: 2px; }
+
+    @media (hover: hover) and (pointer: fine) { &:not([hidden]) { display: grid; } }
+}

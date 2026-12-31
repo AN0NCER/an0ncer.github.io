@@ -1,0 +1,754 @@
+// Окно «Оформление». Каркас и шапка — общие стили окон (style/sheet).
+
+$line: rgba(255, 255, 255, .09);
+$surface: #191c21;
+$dim: rgba(255, 255, 255, .62);
+$accent: #2393f1;
+$page: #101318;
+
+@mixin selected { box-shadow: 0 0 0 2px $page, 0 0 0 4px #fff; }
+
+.lk-sheet {
+    --ts-end: max(20px, calc(var(--ts-safe-bottom, 0px) + 8px));
+
+    // Шапка видна и отвечает на касания, поэтому за окном ничего не закрыто
+    .ts-scrim { display: none; }
+
+    .ts-panel { box-shadow: 0 -1px 0 rgba(255, 255, 255, .1), 0 -20px 50px rgba(0, 0, 0, .45); }
+
+    // За шапку окно растягивается: место для пальца больше полоски
+    &[data-view="phone"] .ts-head { cursor: grab; }
+
+    .ts-body { padding-inline: 18px; }
+
+    // В разделе: «назад», название слева
+    .ts-head.-in {
+        display: flex;
+        gap: 6px;
+        padding-left: 12px;
+
+        .ts-mid { flex: 1; text-align: left; }
+        .ts-mid b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ts-go { flex: none; }
+    }
+
+    .ts-head [hidden] { display: none; }
+
+    // Отступ под содержимым даёт нижняя панель
+    &.-docked { --ts-end: 6px; }
+    .ts-dock { padding-inline: 10px; container-type: inline-size; }
+    .ts-cap svg { fill: currentColor; }
+    .ts-cap [hidden] { display: none; }
+    &[data-view="land"] .ts-dock { padding-block: 12px 10px; }
+
+    @media (max-width: 359px) {
+        .ts-body { padding-inline: 14px; }
+        // Между «Отмена» и «Сохранить» заголовок не помещается
+        .ts-head:not(.-in) .ts-mid b { visibility: hidden; width: 0; }
+        .ts-head.-in .ts-mid b { font-size: 15.5px; }
+    }
+
+    // Телефон боком: окно справа, шапка слева
+    &.-tall[data-view="land"][data-land="side"] .ts-panel { width: calc(max(320px, 48%) + var(--ts-safe-right, 0px)); }
+
+    &.-below[data-view="desk"] .ts-panel {
+        inset: auto 0 0;
+        width: min(640px, 100%);
+        height: 500px;
+        margin-inline: auto;
+        border-radius: 28px 28px 0 0;
+        transform: translate3d(0, calc((1 - var(--ts-o, 0)) * 60px), 0);
+    }
+}
+
+.lk-back {
+    position: relative;
+    color: #fff;
+
+    &::after { content: ""; position: absolute; inset: -4px; }
+    .line-icon { width: 20px; height: 20px; }
+}
+
+// Вопросы раздела: помещаются в строку и на узком телефоне
+.ts-cap.lk-parts {
+    width: 100%;
+    max-width: 440px;
+    gap: 0;
+    box-sizing: border-box;
+
+    button {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 0 clamp(4px, 2.2cqw, 14px);
+        font-size: clamp(12px, 3.5cqw, 13.5px);
+        letter-spacing: 0;
+        white-space: nowrap;
+        -webkit-tap-highlight-color: transparent;
+
+        &:focus-visible { outline: 2px solid #7bc0f7; outline-offset: -2px; }
+        @media (hover: hover) { &:hover { color: #fff; } }
+    }
+}
+
+.lk-note {
+    flex: none;
+    padding: 4px 18px 10px;
+    color: #ff8a8d;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+
+    &.-calm { color: #c9ced6; }
+    &:empty { display: none; }
+}
+
+.lk-tab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 8px 0 16px;
+
+    p { color: $dim; font-size: 14px; font-weight: 600; line-height: 1.45; }
+    [hidden] { display: none !important; }
+
+    button {
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+
+        &:focus-visible { outline: 2px solid #7bc0f7; outline-offset: 3px; }
+        &:disabled { cursor: default; }
+    }
+
+    .button.-wide { width: 100%; }
+}
+
+.lk-group .lk-label,
+.lk-field > span {
+    display: block;
+    margin-bottom: 10px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+
+    small { display: block; margin-top: 2px; color: $dim; font-size: 13px; font-weight: 600; }
+}
+
+.lk-field {
+    display: block;
+
+    &[hidden] { display: none; }
+
+    > span { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+
+    input {
+        box-sizing: border-box;
+        width: 100%;
+        height: 48px;
+        padding: 0 14px;
+        border: 1px solid $line;
+        border-radius: 14px;
+        background: $surface;
+        color: #fff;
+        // Меньше 16 px — iOS увеличивает страницу
+        font: 600 16px/1 Manrope, sans-serif;
+        outline: 0;
+
+        &::placeholder { color: rgba(255, 255, 255, .5); }
+        &:focus { border-color: $accent; }
+    }
+}
+
+.lk-ask { margin-bottom: -10px; }
+
+.lk-undo { width: 100%; margin-bottom: 4px; &[hidden] { display: none; } }
+
+/* ---------- список разделов ---------- */
+
+.lk-topics {
+    display: grid;
+    margin-top: -8px;
+
+    button {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 54px;
+        padding: 0;
+        border: 0;
+        border-radius: 14px;
+        background: none;
+        color: #fff;
+        font-size: 15.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: left;
+    }
+
+    i {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 13px;
+        background: #252930;
+        color: #dde2ea;
+    }
+
+    .line-icon { width: 22px; height: 22px; }
+
+    span { flex: 1; min-width: 0; }
+    small { display: block; margin-top: 3px; color: $dim; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    button > svg { flex: none; width: 13px; height: 13px; margin-right: 2px; fill: #6b717b; }
+
+    @media (hover: hover) { button:hover i { background: #30353e; } }
+
+    .lk-sheet:not([data-view="phone"]) & { gap: 6px; }
+}
+
+/* ---------- варианты ---------- */
+
+.lk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+
+    button {
+        min-height: 44px;
+        padding: 0 15px;
+        border: 1px solid $line;
+        border-radius: 99px;
+        background: $surface;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+
+        &[aria-pressed="true"] {
+            border-color: rgba(74, 168, 245, .65);
+            background: rgba(35, 147, 241, .22);
+        }
+
+        &:disabled { opacity: .45; }
+    }
+}
+
+.lk-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 10px;
+    align-items: start;
+
+    &.-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    &.-two { grid-template-columns: 1fr 1fr; }
+}
+
+.lk-tile {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #c9ced6;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+
+    > canvas,
+    > img,
+    > .lk-pic,
+    > .lk-frame {
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        margin-bottom: 8px;
+        border-radius: 12px;
+        background: $surface;
+        object-fit: cover;
+        overflow: hidden;
+    }
+
+    .lk-pic canvas,
+    .lk-pic img { width: 100%; height: 100%; object-fit: cover; }
+    .lk-pic.-add { border: 1px dashed rgba(255, 255, 255, .24); }
+    .lk-pic svg { width: 34px; height: 34px; fill: #4aa8f5; }
+
+    > .lk-frame {
+        aspect-ratio: 5 / 6;
+        border-radius: 16px;
+    }
+
+    small { display: block; margin-top: 2px; color: $dim; font-size: 12.5px; font-weight: 600; }
+
+    // Откуда картинка аватара
+    > .lk-kind {
+        display: grid;
+        place-items: center;
+        height: 104px;
+        margin-bottom: 8px;
+        border-radius: 14px;
+        background: $surface;
+
+        .rom { width: 70px; }
+        &.-add svg { width: 36px; height: 36px; fill: #4aa8f5; }
+    }
+
+    // Два цвета
+    > .lk-duo { display: block; height: 46px; margin-bottom: 8px; border-radius: 12px; }
+
+    // Схема расположения
+    > .lk-sketch {
+        --tone: #7c8594;
+        display: block;
+        margin-bottom: 8px;
+        border-radius: 14px;
+        background: #0b0d11;
+        overflow: hidden;
+
+        svg { display: block; width: 100%; height: auto; }
+        .-tone { fill: var(--tone); }
+        .-page { fill: #3a404a; }
+        .-gap { fill: #0b0d11; }
+    }
+
+    &[aria-pressed="true"] > .lk-sketch { --tone: #4aa8f5; }
+
+    // Свой ник с эффектом: двигается только выбранный и тот, на который навели
+    > .lk-nick {
+        display: grid;
+        place-items: center;
+        height: 62px;
+        margin-bottom: 8px;
+        padding: 0 6px;
+        border-radius: 14px;
+        background: $surface;
+        color: #fff;
+        overflow: hidden;
+
+        .nick { padding: 0; font-size: var(--size); line-height: 1.3; }
+    }
+
+    &:not([aria-pressed="true"], :hover) > .lk-nick {
+        .nick, .nick * { animation-play-state: paused; animation-delay: -1.3s; }
+        &[data-nick="glitch"] .nick { &::before, &::after { animation: none; } &::before { clip-path: inset(0 0 58%); } &::after { clip-path: inset(60% 0 0); } }
+    }
+
+    .avatar {
+        width: 58%;
+        margin: 0;
+        filter: none;
+        animation: none;
+
+        &[data-shape="round"],
+        &[data-shape="sq"] { width: 54%; }
+
+        &[data-sample="pulse"] { filter: drop-shadow(0 0 6px var(--a)); }
+    }
+
+    &[aria-pressed="true"] {
+        color: #fff;
+        font-weight: 800;
+
+        > :first-child { @include selected; }
+    }
+}
+
+.lk-row {
+    display: flex;
+    gap: 10px;
+    margin-inline: -18px;
+    padding: 5px 18px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+
+    @media (max-width: 359px) { margin-inline: -14px; padding-inline: 14px; }
+
+    &::-webkit-scrollbar { display: none; }
+
+    button {
+        flex: none;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: $surface;
+
+        &[aria-pressed="true"] { @include selected; }
+    }
+
+    img {
+        display: block;
+        width: 134px;
+        height: 76px;
+        border-radius: 12px;
+        object-fit: cover;
+    }
+}
+
+// Рядом с названием: подвинуть картинку выбранного персонажа
+.lk-move {
+    float: right;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    margin: -13px 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #4aa8f5;
+    font-size: 14px;
+    font-weight: 700;
+
+    .line-icon { width: 17px; height: 17px; }
+}
+
+// Кто на аватаре
+.lk-faces {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+
+    button { padding: 0; border: 0; background: none; }
+
+    [aria-pressed="true"] {
+        filter: drop-shadow(0 0 8px var(--a));
+        .rom > i { background: var(--a); }
+    }
+}
+
+// Группы рамок
+.lk-folds { margin-top: -8px; }
+
+.lk-folds section + section .lk-fold { border-top: 1px solid $line; }
+.lk-folds .lk-tiles { padding: 4px 0 18px; }
+
+.lk-fold {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 58px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left;
+
+    span { flex: 1; }
+    small { display: block; margin-top: 2px; color: $dim; font-size: 13px; font-weight: 600; }
+    em { color: $dim; font-size: 14px; font-style: normal; font-weight: 600; }
+    svg { width: 14px; height: 14px; fill: #6b717b; transform: rotate(90deg); transition: transform .2s; }
+    &[aria-expanded="true"] svg { transform: rotate(-90deg); }
+}
+
+// Что летает по шапке
+.lk-checks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 48px;
+        padding: 0 16px;
+        border: 1px solid $line;
+        border-radius: 14px;
+        background: $surface;
+        color: #fff;
+        font-size: 14.5px;
+        font-weight: 700;
+
+        svg { width: 17px; height: 17px; fill: #4aa8f5; visibility: hidden; }
+
+        &[aria-pressed="true"] {
+            border-color: rgba(74, 168, 245, .65);
+            background: rgba(35, 147, 241, .22);
+            svg { visibility: visible; }
+        }
+
+        &:disabled { opacity: .45; }
+    }
+}
+
+// Шрифты: ник написан каждым
+.lk-fonts button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 60px;
+    padding: 0;
+    border: 0;
+    border-top: 1px solid $line;
+    background: none;
+    color: #fff;
+    text-align: left;
+
+    &:first-child { border-top: 0; }
+
+    span { flex: 1; min-width: 0; overflow: hidden; }
+    .nick { display: block; width: auto; font-size: 22px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+    small { color: $dim; font-size: 14px; font-weight: 600; }
+
+    i { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .3); }
+    &[aria-pressed="true"] i { box-shadow: inset 0 0 0 7px $accent; }
+}
+
+/* ---------- своя картинка ---------- */
+
+// Экран картинки: сначала — как получится
+.lk-tab.lk-editor {
+    gap: 12px;
+    > p { text-align: center; font-size: 13px; }
+    // Телефон, небольшое окно: места хватает только на картинку и приближение
+    .lk-sheet[data-view="phone"]:not([data-state="full"]) & > p { display: none; }
+}
+
+.lk-stage {
+    display: grid;
+    place-items: center;
+    touch-action: none;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+
+    &.-held { cursor: grabbing; }
+    &:focus-visible { outline: 2px solid #7bc0f7; outline-offset: 3px; border-radius: 20px; }
+
+    img { pointer-events: none; -webkit-touch-callout: none; }
+}
+
+.lk-editor {
+    // Небольшое окно на телефоне: под картинкой должны быть видны приближение и панель
+    --lk-tall: clamp(110px, 54dvh - 234px, 196px);
+
+    .lk-sheet[data-state="full"] & { --lk-tall: min(46vh, 420px); }
+    .lk-sheet:not([data-view="phone"]) & { --lk-tall: 300px; }
+    .lk-sheet.-below & { --lk-tall: 210px; }
+    .lk-sheet[data-view="land"] & { --lk-tall: 150px; }
+}
+
+.lk-banner {
+    position: relative;
+    width: min(100%, var(--lk-tall) * var(--ratio, 1));
+    aspect-ratio: var(--ratio, 1);
+    border-radius: 18px;
+    background: $surface;
+    overflow: hidden;
+    container-type: inline-size;
+
+    > img { position: absolute; top: 0; left: 0; max-width: none; }
+
+    > div {
+        position: absolute;
+        inset: auto 0 0;
+        display: flex;
+        align-items: center;
+        gap: 4cqw;
+        padding: 10cqw 5cqw 5cqw;
+        background: linear-gradient(transparent, rgba(16, 19, 24, .8));
+        pointer-events: none;
+    }
+
+    &[data-layout="center"] > div { flex-direction: column; gap: 2cqw; }
+    &[data-layout="mag"] > div { flex-direction: column-reverse; gap: 0; }
+    &[data-layout="spine"] > div { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-end; }
+
+    .avatar { width: clamp(44px, 20cqw, 84px); margin: 0; }
+    .nick { width: auto; padding: 0; color: #fff; font-size: clamp(16px, 7cqw, 30px); line-height: 1.3; }
+    &[data-layout="mag"] .nick { margin-bottom: -.35em; font-size: clamp(22px, 11cqw, 48px); line-height: 1.02; }
+    &[data-layout="mag"] .avatar { z-index: 1; }
+    &[data-layout="spine"] .nick { font-size: clamp(14px, 6cqw, 26px); line-height: 1; writing-mode: vertical-rl; rotate: 180deg; }
+}
+
+.lk-face {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: calc(var(--lk-tall) + 14px);
+    border-radius: 18px;
+    background: $surface;
+    overflow: hidden;
+
+    .avatar { width: calc(var(--lk-tall) * .6); margin: 0; }
+}
+
+.lk-empty {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 6px;
+    width: 100%;
+    height: calc(var(--lk-tall) + 14px);
+    padding: 0 20px;
+    border: 1.5px dashed rgba(255, 255, 255, .2);
+    border-radius: 18px;
+    background: $surface;
+    color: #fff;
+
+    svg { width: 38px; height: 38px; margin-bottom: 4px; fill: #4aa8f5; }
+    b { font-size: 16px; font-weight: 700; }
+    small { color: $dim; font-size: 13px; font-weight: 600; }
+}
+
+.lk-zoom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    button {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #252930;
+        color: #fff;
+
+        svg { width: 17px; height: 17px; fill: currentColor; }
+        &:disabled { opacity: .4; }
+        @media (hover: hover) { &:not(:disabled):hover { background: #30353e; } }
+    }
+
+    input { flex: 1; min-width: 0; }
+}
+
+/* ---------- цвета и движение ---------- */
+
+.lk-two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.lk-color {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 0 12px;
+    border: 1px solid $line;
+    border-radius: 14px;
+    background: $surface;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+
+    input {
+        -webkit-appearance: none;
+        appearance: none;
+        flex: none;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        border-radius: 9px;
+        background: none;
+        overflow: hidden;
+        cursor: pointer;
+
+        &::-webkit-color-swatch-wrapper { padding: 0; }
+        &::-webkit-color-swatch { border: 0; border-radius: 9px; }
+        &::-moz-color-swatch { border: 0; border-radius: 9px; }
+    }
+}
+
+.lk-slider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    font-size: 14px;
+    font-weight: 700;
+
+    span { width: 110px; }
+    input { flex: 1; min-width: 0; }
+}
+
+// Ползунок: слева от ручки — синий
+@mixin range-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, $accent calc(12px + (100% - 24px) * var(--v, 0)), #30353e 0);
+}
+
+@mixin range-thumb {
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+}
+
+.lk-sheet input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 44px;
+    margin: 0;
+    background: none;
+    outline: 0;
+    cursor: pointer;
+
+    &::-webkit-slider-runnable-track { @include range-track; }
+    &::-moz-range-track { @include range-track; }
+    &::-webkit-slider-thumb { -webkit-appearance: none; @include range-thumb; margin-top: -9px; }
+    &::-moz-range-thumb { @include range-thumb; }
+    &:focus-visible::-webkit-slider-thumb { outline: 2px solid #7bc0f7; outline-offset: 2px; }
+    &:focus-visible::-moz-range-thumb { outline: 2px solid #7bc0f7; outline-offset: 2px; }
+}
+
+.lk-switch {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 60px;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+
+    span { flex: 1; }
+    small { display: block; margin-top: 2px; color: $dim; font-size: 13px; font-weight: 600; }
+
+    i {
+        flex: none;
+        width: 50px;
+        height: 30px;
+        padding: 4px;
+        box-sizing: border-box;
+        border-radius: 16px;
+        background: #525252;
+        transition: background-color .2s;
+
+        &::before {
+            content: "";
+            display: block;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform .25s cubic-bezier(.22, 1, .36, 1);
+        }
+    }
+
+    &[aria-checked="true"] i { background: $accent; }
+    &[aria-checked="true"] i::before { transform: translateX(20px); }
+}

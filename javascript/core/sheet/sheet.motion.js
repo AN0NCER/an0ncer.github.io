@@ -22,6 +22,18 @@ export function spring({ from, to, v = 0, w }) {
 }
 
 /**
+ * Движение за заданное время.
+ * @param {{ from: number, to: number, ms: number, wait?: number, ease: (p: number) => number }} o wait — пауза перед началом, мс
+ * @returns {(t: number) => { y: number, v: number, done: boolean }}
+ */
+export function glide({ from, to, ms, wait = 0, ease }) {
+    return (t) => {
+        const p = Math.min(1, Math.max(0, (t - wait) / ms));
+        return { y: from + (to - from) * ease(p), v: 0, done: p === 1 };
+    };
+}
+
+/**
  * Сколько ещё пройдёт брошенное окно.
  * @param {number} v скорость, px/мс
  * @param {number} [decel] торможение за мс

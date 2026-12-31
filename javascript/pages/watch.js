@@ -14,11 +14,15 @@ import { Rooms, Tunime } from "../modules/api.tunime.js";
 import { ASynch } from "./watch/mod.synch.js";
 import { URate } from "./watch/mod.urate.js";
 import { Tracker } from "./watch/mod.track.js";
-import { InitNotices } from "./watch/mod.notice.js";
+import { asksToAdd, InitNotices } from "./watch/mod.notice.js";
+import { Trial } from "./watch/mod.trial.js";
 import { Detour } from "./watch/mod.detour.js";
 import { WatchLog } from "./watch/mod.watchlog.js";
 import { Popup } from "../modules/tun.popup.js";
 import { Island } from "../modules/tun.island.js";
+import { InitDub } from "./watch/mod.dub/mod.window.js";
+import { franDubStart } from "./watch/mod.dub/mod.frandub.js";
+import { markVoice } from "./watch/utils/util.voice.js";
 
 //ID ресурса из Shikimori
 export const $ID = new URLSearchParams(window.location.search).get("id");
@@ -39,15 +43,18 @@ const $DUB = Number(new URLSearchParams(window.location.search).get("dub")) || u
 ClearParams(['continue', 'player', 'iss', 'room', 'dub']);
 
 /**
- * Озвучка с прошлого аниме франшизы — только если это аниме ещё не смотрели:
- * нет синхронизации (её проверяет вызывающий код) и записи в истории.
+ * Озвучка, подобранная на пробе, выбранная для всех частей франшизы или та, с которой перешли, — только если это аниме
+ * ещё не смотрели: нет синхронизации (её проверяет вызывающий код) и записи в истории.
  * В комнате озвучку выбирает владелец.
- * @returns {{kodik_dub?: number}}
+ * @returns {Promise<{kodik_dub?: number | number[]}>}
  */
-function franchiseStart() {
-    if (!$DUB || $ROOM) return {};
+async function franchiseStart() {
+    if ($ROOM) return {};
+    if (Trial.dub) return { kodik_dub: Trial.dub };
     if (History().get().some(x => x.id == $ID)) return {};
-    return { kodik_dub: $DUB };
+    const all = await franDubStart($ID);
+    if (all.length) return { kodik_dub: all };
+    return $DUB ? { kodik_dub: $DUB } : {};
 }
 
 export let $RULES = undefined;
@@ -105,28 +112,23 @@ Main(async (e) => {
         }
     });
 
-    //Выполняем сохранение аниме если выбирается озвучка только первого эпизода
-    Player.CTranslation.on('selected', ({ id, user_handler }) => {
+    //Запоминаем выбранную озвучку вместе с местом остановки
+    Player.CTranslation.on('selected', ({ id, user_handler, chosen }) => {
+        if (Trial.active) {
+            //Включилась не та, что подобрали: её выбрали для всей франшизы
+            if (user_handler || id !== Trial.dub) Trial.dub = user_handler ? id : undefined;
+            return;
+        }
+
         const episode = Player.CEpisodes.selected;
-        if (user_handler && episode == 1 && id) {
-            ASynch.save(episode, id);
+        if (id && (chosen || (user_handler && episode == 1))) {
+            ASynch.save(episode, id, WatchLog.place(episode));
         }
     });
 
     //Событие отправки выбора озвучки первого просмотра 
     Player.CMessage.on('play', () => {
-        const data = ASynch.getDiff();
-        if (!data[0] && !data[1])
-            return;
-        if (data[0] && !data[1]) {
-            Tunime.mark.voice($ID, data[0].kodik_dub);
-            ASynch.difference = data[0];
-        } else if (data[0] && data[1]) {
-            if (data[0].kodik_dub != data[1].kodik_dub) {
-                Tunime.mark.voice($ID, data[0].kodik_dub);
-                ASynch.difference = data[0];
-            }
-        }
+        markVoice();
     });
 
     //Подписываемся на обработчик событий выбора эпизода
@@ -143,18 +145,31 @@ Main(async (e) => {
 
     //Подписываемся на обработчик событий пауза плеера
     Player.CMessage.on('pause', ({ time }) => {
-        if (!Detour.active) History().add(true, time);
+        if (!Detour.active && !Trial.active) History().add(true, time);
         WatchLog.position();
     });
 
     //Считаем просмотр серии по времени плеера
     Player.CMessage.on('tick', ({ time, duration }) => {
         if (Private.INCOGNITO) return;
-        Tracker.tick(Player.CEpisodes.selected, time, duration);
+        Tracker.tick(Player.CEpisodes.selected, time, duration, Trial.active);
     });
+
+    //Начали смотреть, ничего не выбирая: озвучка этого аниме больше не меняется сама. В комнате её выбрал владелец
+    Tracker.on('started', ({ episode }) => {
+        if (Player.isOwner && !Trial.active) ASynch.begin(episode, Player.CTranslation.id);
+    });
+
+    Trial.init();
 
     //Журнал просмотра: события начала и конца серии
     WatchLog.init();
+
+    //Проба стала просмотром. После журнала, чтобы начало серии не ушло дважды; будет вопрос — ждём ответа
+    Tracker.on('started', () => {
+        if (Trial.active && !asksToAdd()) Trial.commit();
+    });
+
     WatchLog.onRemove(() => ASynch.forget());
 
     //Отметка досмотренных серий в списке и плашки
@@ -247,8 +262,9 @@ Main(async (e) => {
     })
 
     //Начинает загрузку плеера после получения синхронизированных данных
-    ASynch.on('loaded', (data) => {
-        Player.Init(data ? data : franchiseStart());
+    ASynch.on('loaded', async (data) => {
+        Trial.arm(data);
+        Player.Init(data ? data : await franchiseStart());
     }, { replay: true, once: true });
 
     //Загружаем аниме
@@ -304,3 +320,6 @@ function ConnectToRoom(id) {
         });
     });
 }
+
+// Окно «Озвучки» и кнопка выбора озвучки под плеером
+InitDub();

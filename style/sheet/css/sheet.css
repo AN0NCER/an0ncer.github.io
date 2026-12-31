@@ -69,9 +69,9 @@ html.-ts-pageback body {
   top: 0;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
   background: #101318;
-  border-radius: var(--ts-r, 32px) var(--ts-r, 32px) 0 0;
-  padding-top: var(--ts-pad, 0px);
+  border-radius: 32px 32px 0 0;
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.07);
   overflow: hidden;
   pointer-events: auto;
@@ -117,7 +117,11 @@ html.-ts-pageback body {
 }
 
 .tsheet.-tall .ts-body {
-  padding-bottom: var(--ts-dock-h, 0px);
+  padding-bottom: calc(var(--ts-dock-h, 0px) + var(--ts-end, 0px));
+}
+
+.tsheet.-tall[data-state=mid] .ts-body {
+  padding-bottom: calc(var(--ts-dock-h, 0px) + var(--ts-end, 0px) + var(--ts-low, 0px));
 }
 
 .tsheet.-fit .ts-body {
@@ -130,6 +134,10 @@ html.-ts-pageback body {
   z-index: 2;
   padding-bottom: max(14px, var(--ts-safe-bottom, 0px));
   transform: translate3d(0, var(--ts-dock, 0px), 0);
+}
+
+:where(.tsheet[data-view=phone]) .ts-dock {
+  padding-bottom: max(14px, var(--ts-safe-bottom, 0px) - 10px);
 }
 
 .tsheet.-ts-kb .ts-dock {
