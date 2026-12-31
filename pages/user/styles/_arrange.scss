@@ -1,0 +1,156 @@
+// Настройка блоков: кнопка, пометка «кто видит» и окно.
+
+.blocks-none { color: #c9ced6; font-size: 15px; font-weight: 600; line-height: 1.4; text-wrap: pretty; }
+
+// Кнопка настройки: на ПК справа от «Оформить профиль», на планшете под ней по центру, на телефоне — значок справа
+.edit {
+    position: relative;
+    display: grid;
+    flex: 1;
+
+    @media (max-width: #{$tablet - 1px}) { grid-template-columns: minmax(0, 1fr) auto; }
+    @media (min-width: $desktop) { display: flex; gap: 8px; }
+}
+
+.edit-below {
+    display: grid;
+    justify-items: center;
+
+    // В шапке она места не занимает: иначе сдвинулось бы остальное. В карточке и на полном экране место есть
+    @media (min-width: $tablet) and (max-width: #{$desktop - 1px}) {
+        .hero:not([data-height="full"], [data-layout="spine"]) & {
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            translate: -50% 0;
+        }
+    }
+}
+
+.actions .blocks-edit {
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 0 16px;
+    border-color: rgba(255, 255, 255, .14);
+    background: rgba(16, 19, 24, .72);
+    font-size: 14px;
+
+    &[hidden] { display: none; }
+
+    @media (max-width: #{$tablet - 1px}) {
+        width: 48px;
+        min-height: 48px;
+        margin: 0 0 0 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+
+        span { display: none; }
+        svg { width: 24px; height: 24px; }
+    }
+
+    @media (min-width: $tablet) and (hover: hover) { &:hover { background: rgba(16, 19, 24, .92); } }
+    @media (min-width: $tablet) and (max-width: #{$desktop - 1px}) { min-height: 40px; margin-top: 6px; }
+    @media (min-width: $desktop) { margin: 0; }
+}
+
+.block-name { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.block-who {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: #9aa1ab;
+    font: 700 13px/1.2 Manrope, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+
+    svg { flex: none; width: 15px; height: 15px; fill: currentColor; }
+    @container (max-width: 679.9px) { span { display: none; } }
+    @media (hover: hover) { &:hover { color: #fff; } }
+}
+
+/* ---------- окно ---------- */
+
+.bw-list.-moving {
+    user-select: none;
+    -webkit-user-select: none;
+
+    .bw-row { transition: transform .18s; }
+    .bw-row.-held { position: relative; z-index: 1; border-color: transparent; border-radius: 14px; background: #252930; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transition: none; }
+}
+
+.bw-row { border-bottom: 1px solid rgba(255, 255, 255, .09); &.-off b { color: rgba(255, 255, 255, .55); } }
+
+.bw-line {
+    display: flex;
+    align-items: center;
+
+    .lk-switch { flex: none; width: auto; min-height: 60px; margin: 0; padding: 0 0 0 10px; border: 0; }
+}
+
+.bw-grab {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 60px;
+    margin-left: -12px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+
+    i {
+        width: 18px;
+        height: 12px;
+        border-block: 2px solid rgba(255, 255, 255, .5);
+        background: linear-gradient(rgba(255, 255, 255, .5), rgba(255, 255, 255, .5)) center / 100% 2px no-repeat;
+    }
+
+    .-moving & { cursor: grabbing; }
+}
+
+.bw-name {
+    flex: 1;
+    min-width: 0;
+    min-height: 60px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    border: 0;
+    background: none;
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+
+    b { display: block; font-size: 15px; font-weight: 700; line-height: 1.3; }
+    small { display: flex; align-items: center; gap: 6px; }
+    svg { width: 14px; height: 14px; fill: currentColor; }
+
+    // Уголок: строка раскрывается
+    small i { width: 6px; height: 6px; margin: -3px 0 0 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    &[aria-expanded="true"] small i { margin-top: 3px; transform: rotate(225deg); }
+}
+
+.bw-more { padding: 0 0 14px 38px; }
+.bw-steps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; .button { flex: 1 1 auto; min-height: 44px; padding-inline: 14px; } }
+
+.bw-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.bw-sheet {
+    --ts-end: max(24px, calc(var(--ts-safe-bottom, 0px) + 12px));
+
+    button:focus-visible { outline: 2px solid #7bc0f7; outline-offset: -2px; }
+    .nw-hint { margin-block: 16px 0; }
+}
+
+.bw-label { margin: 12px 0 8px; color: #c9ced6; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.bw-place { margin-bottom: 14px; }

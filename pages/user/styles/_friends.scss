@@ -1,0 +1,394 @@
+// «Друзья»: кто смотрит сейчас, список; окна всех друзей и добавления.
+
+.fr { display: grid; gap: 10px; }
+
+// Вход в окно: последняя строка списка с аватарами тех, кто не поместился
+.fr-all {
+    grid-column: 1 / -1;
+    margin: 5px -14px -5px;
+
+    @include card-foot;
+
+    &:first-child { margin-top: -5px; border-top: 0; border-radius: 21px; }
+    &.-none { display: none; }
+
+    > span { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
+    > span > span:last-child { min-width: 0; }
+    > .-wide { display: none; }
+    @container (min-width: 680px) {
+        margin: 8px -18px -8px;
+        padding-inline: 18px;
+
+        &:first-child { margin-top: -8px; }
+        &.-tight { display: none; }
+        > .-phone { display: none; }
+        > .-wide { display: flex; }
+    }
+
+    @container (min-width: 1900px) { min-height: 74px; margin: 12px -24px -12px; padding-inline: 24px; &:first-child { margin-top: -12px; } }
+}
+
+// Аватары внахлёст
+.fr-peek {
+    display: flex;
+    flex: none;
+
+    .fr-face { width: 34px; height: 34px; box-shadow: 0 0 0 3px #1e2126; }
+    .fr-face + .fr-face { margin-left: -12px; }
+}
+
+/* ---------- смотрят сейчас ---------- */
+
+.fr-lives {
+    display: flex;
+    gap: 10px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow: auto hidden;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    @container (min-width: 680px) {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        margin-inline: 0;
+        padding-inline: 0;
+        overflow: visible;
+    }
+
+    @container (min-width: 1000px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @container (min-width: 1900px) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+.fr-live {
+    flex: none;
+    box-sizing: border-box;
+    width: 250px;
+    min-width: 0;
+    padding: 9px;
+
+    &:only-child { @container (max-width: 679.9px) { width: 100%; } }
+    @container (min-width: 680px) { width: auto; }
+
+    .now-line { bottom: 11px; > * { white-space: nowrap; } }
+
+    > div { display: flex; align-items: center; gap: 8px; margin-top: 9px; padding-right: 5px; }
+
+    > div > a {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        padding: 2px 3px;
+        border-radius: 12px;
+        text-decoration: none;
+
+        > span:last-child { min-width: 0; }
+    }
+
+    b { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 700; }
+    b > span,
+    small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    small { color: #9aa1ab; font-size: 13px; font-weight: 600; }
+}
+
+/* ---------- человек ---------- */
+
+.fr-face {
+    position: relative;
+    display: block;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #252930;
+
+    img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+    &.-on::after {
+        content: "";
+        position: absolute;
+        right: -2px;
+        bottom: -2px;
+        width: 10px;
+        height: 10px;
+        border: 3px solid #191c21;
+        border-radius: 50%;
+        background: #3ddc97;
+    }
+}
+
+// Пользуется Tunime
+.fr-mark { flex: none; width: 17px; height: auto; }
+
+// Насколько совпадают вкусы. Место занято сразу, чтобы строка не сдвигалась
+.fr-taste {
+    flex: none;
+    min-width: 40px;
+    color: var(--a-text, #7cc0ff);
+    font-size: 14px;
+    font-weight: 800;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+
+    // Пока считается
+    &.blank { height: 14px; transition: opacity .35s; }
+    &.blank.-none { opacity: 0; &::after { animation: none; } }
+
+    @media (prefers-reduced-motion: reduce) { &.blank { transition: none; &::after { animation: none; } } }
+}
+
+.fr-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+
+    > a,
+    > span {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        min-height: 62px;
+        color: #fff;
+        text-decoration: none;
+
+        > span:last-child { min-width: 0; }
+    }
+
+    b { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; line-height: 1.3; }
+    b > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    em { flex: none; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .1); color: #d5dae2; font-size: 11px; font-style: normal; font-weight: 700; }
+    small { display: block; overflow: hidden; margin-top: 1px; color: #9aa1ab; font-size: 13px; font-weight: 600; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+
+    b.blank { width: 110px; height: 14px; }
+    small.blank { width: 80px; height: 11px; margin-top: 7px; }
+
+    > .button { flex: none; min-height: 40px; padding: 0 14px; font-size: 13.5px; }
+
+    @media (hover: hover) { a:hover b { color: var(--a-text, #7cc0ff); } }
+}
+
+.fr-list {
+    display: grid;
+    padding: 5px 14px;
+
+    @container (max-width: 679.9px) { .fr-row:nth-child(n + 5) { display: none; } }
+
+    @container (min-width: 680px) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; padding: 8px 18px; }
+    @container (min-width: 1100px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    @container (min-width: 1900px) {
+        padding: 12px 24px;
+
+        .fr-row > a { min-height: 74px; }
+        .fr-face { width: 52px; height: 52px; }
+        .fr-mark { width: 19px; }
+        b { font-size: 17px; }
+        small { font-size: 15px; }
+    }
+}
+
+/* ---------- окна ---------- */
+
+// Размеры — как у окон «Аниме» и «Озвучки»: строки 64 px в карточках, внизу капсула 58 px с кнопками 46 px
+.fr-sheet {
+    $faint: rgba(255, 255, 255, .5);
+    $line: rgba(255, 255, 255, .09);
+
+    [hidden] { display: none !important; }
+    svg { flex: none; fill: currentColor; }
+
+    .fr-head {
+        padding: 0 0 2px;
+
+        > :first-child { display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+        // Без фильтров линия под шапкой не должна касаться крестика
+        > :only-child { padding-bottom: 10px; }
+    }
+
+    // Фильтры: помещаются — по центру, нет — прокрутка с начала
+    .ts-chips { > :first-child { margin-left: auto; } > :last-child { margin-right: auto; } }
+
+    .ts-chip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        i { color: $faint; font-style: normal; font-weight: 500; }
+        &.-on i { color: inherit; opacity: .7; }
+    }
+
+    .fr-groups {
+        padding: 0 16px 20px;
+
+        > section { margin-top: 20px; &:first-child { margin-top: 8px; } }
+        > p { padding: 40px 24px 0; color: $faint; font-size: 14px; font-weight: 400; line-height: 1.4; text-align: center; }
+        > .fr-do { display: block; margin: 16px auto 0; }
+    }
+
+    h3 {
+        padding: 0 4px 6px;
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 23px;
+
+        i { margin-left: 8px; color: $faint; font-size: 16px; font-style: normal; font-weight: 600; }
+    }
+
+    .fr-rows {
+        overflow: hidden;
+        border-radius: 20px;
+        background: #191c21;
+
+        @media (min-width: 960px) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            > .fr-row:nth-child(2)::before { display: none; }
+        }
+    }
+
+    .fr-row {
+        position: relative;
+        gap: 10px;
+        padding-right: 14px;
+        content-visibility: auto;
+        contain-intrinsic-size: auto 64px;
+
+        // Разделитель — от начала текста
+        & + .fr-row::before { content: ""; position: absolute; top: 0; right: 0; left: 66px; height: 1px; background: $line; }
+
+        > a { min-height: 64px; padding-left: 14px; }
+        b { font-size: 15.5px; line-height: 1.2; }
+        small { margin-top: 2px; color: $faint; font-size: 11px; font-weight: 400; line-height: 1.2; }
+        &:hover b { color: inherit; }
+        // Рядом с кнопкой метке места нет: важнее ник
+        em { @media (max-width: 399.9px) { display: none; } }
+    }
+
+    .fr-face { width: 40px; height: 40px; }
+    .fr-mark { width: 15px; }
+
+    .fr-row .fr-me { flex: none; margin: 0; font-size: 13px; }
+
+    // Кнопка в строке — размером с фильтр
+    .fr-do {
+        flex: none;
+        height: 34px;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 99px;
+        background: #252930;
+        color: rgba(255, 255, 255, .8);
+        font: 700 13px/1 Manrope, sans-serif;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color .2s, color .2s;
+
+        &.-add { background: rgba(35, 147, 241, .16); color: #4aa8f5; }
+        &:disabled { opacity: .5; cursor: default; }
+        @media (hover: hover) { &:enabled:hover { background: #2f343c; color: #fff; } &.-add:enabled:hover { background: #2393f1; } }
+    }
+
+    button:focus-visible { outline: 2px solid #4aa8f5; outline-offset: 2px; }
+}
+
+// Капсула: ширину при смене содержимого анимирует скрипт
+.fr-cap {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+
+    button { flex: none; white-space: nowrap; }
+    .-blue.-on { background: #2393f1; }
+
+    &.-morph { overflow: hidden; }
+    &.-swap > * { animation: fr-dock-item .3s cubic-bezier(.2, .9, .3, 1.25) both; }
+    &.-swap > :nth-child(2) { animation-delay: .05s; }
+    &.-swap > :nth-child(3) { animation-delay: .1s; }
+
+    &.-find {
+        width: 340px;
+
+        > svg { width: 20px; height: 20px; margin: 0 6px 0 13px; color: rgba(255, 255, 255, .5); }
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        height: 46px;
+        padding: 0 10px 0 0;
+        border: 0;
+        outline: 0;
+        background: none;
+        color: #fff;
+        // Меньше 16 px iPhone приближает страницу
+        font: 600 16px/1 Manrope, sans-serif;
+        text-overflow: ellipsis;
+
+        &::placeholder { color: rgba(255, 255, 255, .5); }
+    }
+
+    .fr-clear { padding: 0; }
+
+    &.-ask > div { display: flex; flex: none; gap: 4px; }
+}
+
+.fr-ask {
+    display: flex;
+    min-width: 0;
+    padding: 0 8px 0 16px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    i { margin-right: .3em; font-style: normal; }
+    b { overflow: hidden; max-width: 190px; font-weight: 700; text-overflow: ellipsis; }
+
+    @media (max-width: 480px) { padding: 0 4px 0 10px; font-size: 13px; }
+    // Действие названо и на кнопке
+    @media (max-width: 345px) { i { display: none; } }
+}
+
+// Лупа становится крестиком
+.fr-side {
+    > * { grid-area: 1 / 1; transition: opacity .2s, transform .3s cubic-bezier(.3, 1.35, .5, 1); }
+    > :last-child, &.-close > :first-child { opacity: 0; transform: rotate(-90deg) scale(.6); }
+    &.-close > :last-child { opacity: 1; transform: none; }
+}
+
+@keyframes fr-dock-item { from { opacity: 0; transform: translateY(8px) scale(.9); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .fr-cap.-swap > * { animation: none; }
+    .fr-side > * { transition: none; }
+}
+
+// Телефон боком: шапка с панелью — колонка слева
+.fr-sheet.tsheet[data-view="land"][data-land="aside"] {
+    .fr-head { gap: 14px; padding-top: 14px; > :first-child { position: static; box-sizing: border-box; width: 100%; padding: 0; } }
+    .fr-head .ts-title { width: auto; padding-right: 46px; b { font-size: 18px; } }
+    .fr-head > :first-child > .ts-x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; }
+    .ts-chips { flex-wrap: wrap; padding: 0; overflow: visible; > :first-child { margin-left: 0; } }
+
+    .ts-head .fr-dock.ts-dock { flex-wrap: nowrap; justify-content: flex-start; width: 100%; }
+    .fr-cap input { height: 38px; }
+    .fr-cap.-find > svg { width: 17px; height: 17px; margin-left: 9px; }
+    // Подпись вместо одного значка: место есть
+    .fr-cap button { gap: 6px; font-size: 13px; }
+
+    .fr-cap.-ask {
+        display: grid;
+        gap: 6px;
+        width: 100%;
+        border-radius: 22px;
+
+        .fr-ask { padding: 6px 10px 0; }
+        > div button { flex: 1; }
+    }
+}

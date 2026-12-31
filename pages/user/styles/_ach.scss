@@ -1,0 +1,668 @@
+// «Достижения»: франшизы и авторы строкой, жанры с монетами; окна достижения, монеты и франшизы.
+
+.ach-bar {
+    display: block;
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, .1);
+    overflow: hidden;
+
+    > i { display: block; height: 100%; border-radius: 99px; background: var(--a); }
+}
+
+// Монета уровня: холст или, пока нет рисунка, гладкий кружок того же металла
+.coin {
+    display: block;
+    flex: none;
+    aspect-ratio: 1;
+
+    &:not(.-flat) { opacity: 0; transition: opacity .25s; &.-ok { opacity: 1; } }
+
+    &.-flat {
+        box-sizing: border-box;
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--metal) 0 58%, var(--rim) 60% 100%);
+        transform: scale(.91);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+
+        &.-off { background: radial-gradient(circle, #2b2f36 0 58%, #434850 60% 100%); }
+    }
+}
+
+// Редкая монета: осколки летают под ней и над ней
+.coin-few {
+    position: relative;
+    display: block;
+    flex: none;
+
+    > .coin { position: relative; }
+}
+
+.coin-orbit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 146%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+/* ---------- блок ---------- */
+
+.ach { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; padding: 15px; }
+
+.ach > * + * { padding-top: 15px; border-top: 1px solid rgba(255, 255, 255, .08); }
+
+.ach-first { color: #c9ced6; font-size: 15px; font-weight: 600; line-height: 1.45; }
+
+// Франшизы или авторы
+.ach-seg {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 4px;
+    border: 1px solid rgba(255, 255, 255, .09);
+    border-radius: 99px;
+    background: #0b0d11;
+
+    button {
+        min-height: 40px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 99px;
+        background: none;
+        color: #9aa1ab;
+        font: 800 13.5px/1 Manrope, sans-serif;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color .2s, color .2s;
+    }
+
+    span { margin-left: 7px; color: #9aa1ab; font-size: 13px; font-weight: 600; }
+    [aria-pressed="true"] { background: #252930; color: #fff; }
+    @media (hover: hover) { button:hover { color: #fff; } }
+    @container (max-width: 330px) { span { display: none; } }
+}
+
+.ach-top > div:last-child { margin-top: 14px; }
+
+.ach-sets {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-inline: -15px;
+    padding-inline: 15px;
+    overflow: auto hidden;
+    scroll-padding-inline: 15px;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+}
+
+.ach-set {
+    flex: none;
+    width: 138px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: #f2f4f7;
+    font: 700 14px/1.2 Manrope, sans-serif;
+    text-align: left;
+    vertical-align: top;
+    scroll-snap-align: start;
+    cursor: pointer;
+
+    > b {
+        display: -webkit-box;
+        margin-top: 8px;
+        overflow: hidden;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        transition: color .2s;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    > small { display: block; margin-top: 3px; color: #9aa1ab; font-size: 13px; font-weight: 600; line-height: 1.3; }
+
+    &.-off { img { filter: grayscale(1); opacity: .45; } > b { color: #c9ced6; } }
+
+    &.-rest .ach-pic { display: grid; place-items: center; color: #c9ced6; font-size: 20px; font-weight: 800; }
+
+    &:focus-visible { outline: 2px solid #7bc0f7; outline-offset: 2px; }
+    @media (hover: hover) { &:hover { img { transform: scale(1.05); } > b { color: var(--a-text); } } }
+}
+
+.ach-pic {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 2;
+    border-radius: 12px;
+    background: #252930;
+    overflow: hidden;
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+    > em { display: grid; place-items: center; height: 100%; color: #6d747f; font-size: 30px; font-style: normal; font-weight: 800; }
+
+    > i {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        display: grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #3ddc97;
+        color: #0b2318;
+
+        svg { width: 12px; height: 12px; fill: currentColor; }
+    }
+
+    > .ach-bar { position: absolute; inset: auto 0 0; border-radius: 0; background: rgba(8, 10, 14, .75); > i { border-radius: 0; } }
+}
+
+.ach-more { margin-top: 14px; }
+
+// Жанры
+.ach-h {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    margin-bottom: 5px;
+
+    > b { font-size: 16px; font-weight: 800; &.blank { width: 80px; height: 16px; } }
+    > span { color: #9aa1ab; font-size: 13px; font-weight: 600; }
+}
+
+.ach-row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 66px;
+    padding: 8px 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    background: none;
+    color: #9aa1ab;
+    font: 600 13px/1.25 Manrope, sans-serif;
+    text-align: left;
+
+    &:first-child { border-top: 0; }
+    .coin { width: 50px; }
+
+    @at-root button#{&} { cursor: pointer; }
+    &:focus-visible { outline: 2px solid #7bc0f7; outline-offset: 2px; border-radius: 8px; }
+    @media (hover: hover) { @at-root button#{&}:hover .ach-name > b { color: var(--a-text); } }
+}
+
+.ach-name {
+    display: grid;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+
+    > b { color: #f2f4f7; font-size: 15px; font-weight: 700; line-height: 1.2; transition: color .2s; &.blank { width: 110px; height: 15px; } }
+    > span { overflow-wrap: anywhere; &.blank { width: 150px; max-width: 100%; height: 13px; } }
+}
+
+.ach-far {
+    display: grid;
+    flex: none;
+    gap: 3px;
+    width: 92px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+
+    > b { color: #c9ced6; font-weight: 700; white-space: nowrap; }
+    > .ach-bar { margin-top: 2px; }
+}
+
+@container (max-width: 679.9px) {
+    .ach-genres .ach-row:nth-child(n + 6) { display: none; }
+    .ach-more { width: 100%; }
+}
+
+@container (max-width: 330px) {
+    .ach-row { gap: 10px; .coin { width: 44px; } }
+    .ach-far { width: 80px; }
+}
+
+@container (min-width: 680px) {
+    .ach { padding: 18px; gap: 18px; }
+    .ach > * + * { padding-top: 18px; }
+    .ach-seg { justify-self: start; width: fit-content; button { min-height: 38px; } }
+    .ach-sets { gap: 14px; margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+    .ach-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; }
+    .ach-row:nth-child(2) { border-top: 0; }
+    .ach-far { width: 120px; }
+    .ach-more.-narrow { display: none; }
+}
+
+// Семь франшиз видны целиком
+@container (min-width: 1000px) { .ach-sets .ach-set { width: calc((100% - 84px) / 7); } }
+
+@container (min-width: 1700px) {
+    .ach { padding: 24px; gap: 24px; }
+    .ach > * + * { padding-top: 24px; }
+    .ach-seg button { min-height: 44px; font-size: 15px; span { font-size: 14px; } }
+    .ach-sets { gap: 18px; }
+    .ach-sets .ach-set { width: calc((100% - 144px) / 9); }
+    .ach-set { font-size: 16px; > small { font-size: 14px; } }
+    .ach-h { margin-bottom: 8px; > b { font-size: 19px; } > span { font-size: 15px; } }
+    .ach-rows { gap: 0 60px; }
+    .ach-row { min-height: 82px; gap: 18px; font-size: 15px; .coin { width: 62px; } }
+    .ach-name > b { font-size: 17px; }
+    .ach-far { width: 170px; }
+}
+
+/* ---------- окно франшизы и автора ---------- */
+
+// Шапка — общая с окнами друзей (_friends.scss)
+.st-sheet {
+    &.-plain { --ts-end: max(24px, calc(var(--ts-safe-bottom, 0px) + 12px)); }
+
+    .st-head .ts-title {
+        flex: 1;
+        min-width: 0;
+
+        > b { display: block; overflow: hidden; font-size: 16px; font-weight: 800; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+    }
+
+    // Под названием: счёт, полоса, процент
+    .st-done {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 4px;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.3;
+        font-variant-numeric: tabular-nums;
+
+        > * { flex: none; }
+        > span { overflow: hidden; max-width: 40%; color: rgba(255, 255, 255, .55); text-overflow: ellipsis; white-space: nowrap; &:empty { display: none; } }
+        > div { flex: 1; max-width: 220px; }
+
+        > b {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: inherit;
+            font-weight: 700;
+
+            svg { width: 12px; height: 12px; }
+            &.-ok { color: #3ddc97; }
+        }
+    }
+
+    .ach-bar { height: 4px; > i { background: #2393f1; transition: width .3s; } }
+    .st-done:has(.-ok) .ach-bar > i { background: #3ddc97; }
+
+    // Открытый глаз становится перечёркнутым
+    .st-eye {
+        display: grid;
+        place-items: center;
+
+        > * { grid-area: 1 / 1; transition: opacity .2s; }
+        > :last-child, &.-on > :first-child { opacity: 0; }
+        &.-on { color: #4aa8f5; > :last-child { opacity: 1; } }
+        &:disabled { color: rgba(255, 255, 255, .25); cursor: default; }
+    }
+
+    .ts-cap button { padding-inline: 13px; }
+
+    @media (max-width: 345px) { .ts-cap { gap: 0; button { padding-inline: 6px; font-size: 12px; } } }
+}
+
+.st-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+    padding: 8px 16px 0;
+
+    @media (min-width: 560px) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
+    @media (min-width: 960px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .pt { transition: opacity .3s; }
+    .pt.-blank .pt-facts { margin-top: 7px; }
+    // Название целиком: у сезонов отличается только конец
+    .pt-name > span { -webkit-line-clamp: 5; }
+
+    &.-dim .pt.-seen { opacity: .25; }
+    &:empty { display: none; }
+}
+
+// Вырез в углу постера цветом окна, как у обложек коллекций
+.st-mark {
+    --bg: #101318;
+    --r: 12px;
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0 0 5px 5px;
+    box-sizing: border-box;
+    border-radius: 0 0 0 var(--r);
+    background: var(--bg);
+    color: #2393f1;
+
+    svg { width: 18px; height: 18px; fill: currentColor; }
+
+    // Плавный переход выреза в край постера
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        width: var(--r);
+        height: var(--r);
+        background: radial-gradient(circle at 0 100%, transparent calc(var(--r) - .5px), var(--bg) var(--r));
+    }
+
+    &::before { top: 0; right: 100%; }
+    &::after { top: 100%; right: 0; }
+
+    // Цвета статусов — как на странице просмотра
+    &.-completed, &.-rewatching { color: #22c55e; }
+    &.-planned { color: #f7d149; }
+    &.-dropped { color: #d94041; }
+    &.-on_hold { color: #9aa1ab; }
+}
+
+.st-say {
+    &:empty { display: none; }
+    p { padding: 40px 24px 0; color: rgba(255, 255, 255, .5); font-size: 14px; line-height: 1.4; text-align: center; }
+    .fr-do { display: block; margin: 16px auto 0; }
+}
+
+.st-sheet .pt-end { margin-bottom: 20px; }
+
+// Телефон боком: шапка — узкая колонка слева
+.st-sheet.tsheet[data-view="land"][data-land="aside"] {
+    .fr-head.st-head .ts-title { width: 100%; padding-right: 0; > b { padding-right: 46px; font-size: 16px; white-space: normal; } }
+    .fr-head.st-head .st-done { gap: 7px; margin-top: 14px; > b { font-size: 12.5px; } > span { max-width: 50%; } }
+
+    .ts-dock { flex-wrap: nowrap; justify-content: flex-start; width: 100%; }
+
+    .ts-cap {
+        display: grid;
+        flex: 1;
+        border-radius: 22px;
+
+        // Подпись вместо одного значка: место есть
+        button { border-radius: 17px; font-size: 13px; }
+    }
+}
+
+/* ---------- окно жанра: уровни внизу ---------- */
+
+.aw-sheet .st-head .ts-title > span { display: block; margin-top: 2px; color: rgba(255, 255, 255, .5); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+
+// Под уровнями — сколько осталось и пройдено до следующего; строка не шире панели
+.aw-dock { display: grid; gap: 14px; min-width: min(264px, 100%); max-width: 100%; }
+
+.aw-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-sizing: border-box;
+    width: 0;
+    min-width: 100%;
+    padding: 0 18px 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    > * { flex: none; }
+    > .ach-bar { flex: 1; width: auto; }
+    > b { font-weight: 800; }
+    > svg { width: 13px; height: 13px; margin-right: -4px; }
+    &.-full { color: #3ddc97; }
+}
+
+.aw-sheet .aw-steps {
+    box-sizing: border-box;
+    justify-content: center;
+    max-width: 100%;
+    gap: 4px;
+
+    // Ширина одна у всех
+    button {
+        flex: none;
+        justify-content: center;
+        gap: 6px;
+        width: 80px;
+        padding-inline: 0;
+        color: rgba(255, 255, 255, .5);
+        white-space: nowrap;
+
+        .coin { width: 28px; }
+
+        &.-got { color: #fff; }
+        &.-next { background: #252a32; color: #fff; }
+    }
+
+    @media (max-width: 375px) {
+        gap: 2px;
+        button { gap: 4px; width: 66px; font-size: 12.5px; .coin { width: 22px; } }
+    }
+}
+
+// Телефон боком: уровни столбиком
+.aw-sheet.tsheet[data-view="land"][data-land="aside"] {
+    .aw-dock { width: 100%; }
+    .aw-line { gap: 7px; padding-inline: 12px; font-size: 12px; }
+
+    .aw-steps {
+        justify-content: stretch;
+        button { justify-content: flex-start; gap: 8px; width: auto; padding-inline: 14px; }
+    }
+}
+
+/* ---------- окно «Все достижения» ---------- */
+
+// Шапка и фильтры — общие с окнами друзей (_friends.scss)
+.al-sheet {
+    --ts-end: max(24px, calc(var(--ts-safe-bottom, 0px) + 12px));
+
+    .fr-head { padding-bottom: 10px; }
+    .al-list { padding: 0 16px; > p { padding: 40px 24px 0; color: rgba(255, 255, 255, .5); font-size: 14px; text-align: center; } }
+    section + section { margin-top: 22px; }
+    @media (max-width: 345px) { .al-title b { font-size: 19px; } .ts-chips { gap: 4px; } .ts-chip { gap: 4px; padding-inline: 8px; font-size: 12.5px; } }
+
+    .al-list h3 {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 0;
+
+        span { color: #9aa1ab; font-size: 13px; font-weight: 600; }
+    }
+
+    .al-all { width: 100%; margin-top: 18px; }
+    .al-more { width: 100%; margin-top: 6px; }
+    // Заголовок не заходит под крестик
+    &.tsheet[data-view="land"][data-land="aside"] .fr-head .ts-title.al-title { box-sizing: border-box; width: 100%; padding-right: 56px; b { font-size: 16.5px; white-space: normal; } }
+}
+
+.al-row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 72px;
+    padding: 10px 0;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    background: none;
+    color: #9aa1ab;
+    font: 600 13px/1.3 Manrope, sans-serif;
+    text-align: left;
+    cursor: pointer;
+
+    .al-list > section > &:first-child { border-top: 0; }
+
+    .al-side { display: grid; flex: none; gap: 3px; max-width: 96px; text-align: right; }
+    time { color: #c9ced6; white-space: nowrap; }
+    small { color: #9aa1ab; font-size: 12px; &:empty { display: none; } }
+
+    &.-off { img { filter: grayscale(1); opacity: .45; } .al-text > b { color: #b9c0ca; } }
+
+    @media (hover: hover) { &:hover .al-text > b { color: #4aa8f5; } }
+}
+
+.al-pic {
+    position: relative;
+    flex: none;
+    width: 50px;
+
+    .coin { width: 100%; }
+
+    // Кольцо — сколько просмотрено
+    .rom {
+        width: 48px;
+        margin-inline: auto;
+
+        > i { background: conic-gradient(#2393f1 var(--done, 0%), #3e4147 0); }
+        > span { inset: 3px; }
+        img { object-position: 50% 18%; }
+        em { display: grid; place-items: center; height: 100%; color: #7d848f; font-size: 18px; font-style: normal; font-weight: 800; }
+    }
+
+    > .al-ok {
+        position: absolute;
+        right: -4px;
+        bottom: -1px;
+        display: grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #3ddc97;
+        box-shadow: 0 0 0 3px #101318;
+        color: #0b2318;
+
+        svg { width: 11px; height: 11px; }
+    }
+}
+
+.al-text {
+    display: grid;
+    flex: 1;
+    gap: 3px;
+    min-width: 0;
+
+    > b { color: #f2f4f7; font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; transition: color .2s; }
+    > span > i { font-style: normal; white-space: nowrap; }
+}
+
+// Полученные уровни
+.al-steps {
+    display: flex;
+    gap: 4px;
+    margin-top: 3px;
+
+    > i { width: 18px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .14); &.-got { background: #3ddc97; } }
+}
+
+/* ---------- окно монеты ---------- */
+
+.cn-sheet {
+    .ts-x svg { fill: currentColor; }
+    .ts-body { padding-inline: 18px; }
+    .ts-dock { padding-inline: 16px; &:has(> [hidden]) { display: none; } }
+}
+
+.cn-stand {
+    display: grid;
+    place-items: center;
+    min-height: 250px;
+    // Осколки и вспышка шире монеты
+    margin-inline: -18px;
+    padding-top: 20px;
+    overflow-x: clip;
+
+    .coin { width: 240px; cursor: grab; touch-action: none; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .45)); &:active { cursor: grabbing; } }
+    &.-off .cn-pic { filter: grayscale(1); opacity: .5; }
+}
+
+.cn-pic {
+    display: block;
+    width: min(320px, 100%);
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+    background: #252930;
+    overflow: hidden;
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+}
+
+.cn-text {
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    padding: 12px 0 6px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+
+    > b { font-size: 20px; font-weight: 800; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+    > span { color: #4aa8f5; font-weight: 700; }
+    > p { max-width: 400px; color: rgba(255, 255, 255, .6); text-wrap: balance; &:empty { display: none; } }
+}
+
+.cn-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 20px;
+    margin-top: 7px;
+    color: #c9ced6;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    > .ach-bar { width: 110px; height: 4px; > i { background: #2393f1; } }
+    svg { width: 13px; height: 13px; fill: currentColor; }
+    &.-got { gap: 6px; color: #3ddc97; }
+}
+
+.cn-steps button {
+    justify-content: center;
+    width: 58px;
+    padding: 0;
+
+    .coin { width: 34px; }
+    &[aria-pressed="true"] { background: #2b3039; }
+}
+
+.cn-sheet.tsheet[data-view="desk"] .ts-panel { width: min(440px, 100% - 64px); }
+
+// Телефон боком: монета слева, текст справа
+.cn-sheet.tsheet[data-view="land"] {
+    .ts-body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0; }
+    .cn-stand { min-height: 0; margin: 0; padding: 16px 18px 16px 14px; overflow: clip; .coin { width: clamp(120px, 100vh - 236px, 240px); } }
+    .cn-pic { width: 200px; }
+    .cn-steps button { width: 46px; .coin { width: 28px; } }
+}

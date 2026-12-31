@@ -1,0 +1,214 @@
+// Карточка под шапкой: уровень, числа списка, лучшие достижения.
+
+$tablet: 700px;
+$desktop: 1100px;
+
+// Ширина карточки, при которой достижения встают в строку и ничего не переносится
+$pins: 1590px;
+
+.under {
+    container-type: inline-size;
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+    padding-inline: max(var(--gutter), var(--sal), var(--sar), (100% - var(--content)) / 2);
+    line-height: 1.4;
+
+    &[hidden] { display: none; }
+}
+
+// Чужой профиль: насколько совпадают вкусы
+.taste {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    min-height: 68px;
+    padding: 10px 18px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 22px;
+    background: #191c21;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+
+    b { flex: none; color: var(--a-text); font-size: 28px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    b.blank { width: 60px; height: 28px; }
+    small { display: block; margin-top: 1px; color: #9aa1ab; font-size: 13px; font-weight: 600; }
+
+    // Число набегает — ширина под него занята заранее
+    b:not(.blank) { min-width: 60px; }
+    &.-fresh > span { animation: appear .4s both; }
+
+    @container (min-width: 680px) { justify-self: start; min-width: 330px; }
+}
+
+.numbers {
+    display: grid;
+    gap: 18px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 22px;
+    background: #191c21;
+
+    @media (min-width: $tablet) {
+        grid-template-columns: 310px minmax(0, 1fr);
+        gap: 20px 30px;
+        padding: 20px;
+    }
+
+    @media (min-width: $desktop) {
+        grid-template-columns: 320px minmax(0, 1fr);
+        align-items: center;
+        gap: 44px;
+        padding: 20px 26px;
+    }
+
+    @container (min-width: #{$pins}) {
+        &:has(.pins:not([hidden])) {
+            grid-template-columns: 300px minmax(0, 1fr) auto;
+            gap: 32px;
+
+            .lists ul { column-gap: 14px; }
+            .lists li { gap: 6px; font-size: 13px; }
+        }
+    }
+}
+
+.hexagon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    font-size: 17px;
+
+    svg { position: absolute; inset: 0; fill: none; stroke-width: 4; stroke-linecap: round; }
+    .rest { stroke: rgba(255, 255, 255, .12); }
+    .done { stroke: var(--a); }
+    b { position: relative; font-weight: 800; }
+
+    &.blank { border-radius: 14px; }
+}
+
+.level {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    > div {
+        flex: 1;
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+        color: #9aa1ab;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    p { display: flex; justify-content: space-between; gap: 8px; }
+    p b { color: #f2f4f7; font-weight: 700; }
+    p span { white-space: nowrap; }
+
+    .bar {
+        display: block;
+        padding: 4px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--a) 25%, transparent);
+
+        i { display: block; height: 4px; border-radius: 8px; background: var(--a); }
+    }
+
+    .blank { height: 14px; }
+    .blank + .blank { width: 60%; }
+    .hexagon.blank { height: 46px; }
+}
+
+.lists {
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+
+    @media (min-width: $desktop) { grid-template-columns: auto 1fr; align-items: center; }
+
+    > p { color: #9aa1ab; font-size: 14px; font-weight: 600; }
+    > p b { color: #f2f4f7; font-size: 22px; font-weight: 800; }
+
+    .share {
+        display: flex;
+        gap: 3px;
+        height: 12px;
+
+        i { min-width: 5px; flex-basis: 0; border-radius: 4px; }
+        i:first-child { border-radius: 9px 4px 4px 9px; }
+        i:last-child { border-radius: 4px 9px 9px 4px; }
+        i:only-child { border-radius: 9px; }
+
+        @media (min-width: $desktop) { grid-column: 1 / -1; grid-row: 2; }
+    }
+
+    ul {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 18px;
+        list-style: none;
+
+        @media (min-width: $tablet) { display: flex; flex-wrap: wrap; gap: 0 26px; }
+        @media (min-width: $desktop) { justify-content: flex-end; }
+    }
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        color: #c9ced6;
+        font-size: 13.5px;
+        font-weight: 600;
+
+        i { flex: none; width: 9px; height: 9px; border-radius: 3px; }
+        b { margin-left: auto; color: #f2f4f7; font-weight: 800; }
+
+        @media (min-width: $tablet) { b { margin-left: 0; } }
+    }
+
+    > .blank {
+        width: 45%;
+        height: 20px;
+
+        + .blank { width: auto; height: 12px; }
+        + .blank + .blank { width: 80%; height: 20px; }
+
+        @media (min-width: $desktop) { grid-column: 1 / -1; }
+    }
+}
+
+.pins {
+    display: none;
+    gap: 8px;
+    list-style: none;
+
+    @container (min-width: #{$pins}) { &:not([hidden]) { display: flex; } }
+
+    // Ширина постоянная: пришли достижения — соседние числа не сдвигаются
+    li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-sizing: border-box;
+        width: 184px;
+        height: 54px;
+        padding: 0 12px 0 10px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, .06);
+        font-size: 14px;
+        line-height: 1.25;
+    }
+
+    .hexagon { width: 36px; height: 36px; font-size: 14px; }
+    li div { min-width: 0; }
+    li div :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    li div b { font-weight: 700; }
+    li div span { color: var(--a-text); font-size: 12.5px; font-weight: 600; }
+}

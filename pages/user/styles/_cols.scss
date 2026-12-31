@@ -1,0 +1,188 @@
+// «Коллекции»: карточки и окно коллекции.
+
+// Окна коллекций и выбора аниме открываются поверх окна профиля
+@import "../../../style/windowed";
+.windowed { z-index: 320; }
+
+// Сообщения видны и при открытом окне
+body:has(> .cw-sheet:not([hidden])) > .island-wrapper { z-index: 330; }
+
+.cols {
+    display: flex;
+    gap: 10px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    overflow: auto hidden;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+
+    @container (min-width: 680px) { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+}
+
+.col {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 200px;
+    padding: 9px;
+    @include card;
+    color: #fff;
+    font: 500 11px/1.35 Manrope, sans-serif;
+    text-align: left;
+    scroll-snap-align: start;
+
+    @at-root button#{&} { cursor: pointer; transition: background-color .2s; }
+    @media (hover: hover) { &:hover:not(.-wait) { background: #1f2329; } }
+    &:focus-visible { outline: 2px solid #7bc0f7; outline-offset: -2px; }
+
+    > b {
+        display: -webkit-box;
+        margin: 10px 0;
+        overflow: hidden;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.1;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+
+        &.blank { width: 70%; height: 15px; }
+    }
+}
+
+.col-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 16px;
+    margin-top: auto;
+    color: rgba(255, 255, 255, .6);
+    white-space: nowrap;
+
+    > span { display: inline-flex; align-items: center; gap: 6px; }
+    svg { width: 16px; height: 16px; fill: #2393f1; }
+    &.blank { width: 40%; min-height: 12px; }
+}
+
+.col-mosaic {
+    display: grid;
+    grid-template: repeat(3, minmax(0, 1fr)) / 2fr 1fr;
+    gap: 4px;
+    height: 170px;
+    border-radius: 14px;
+    overflow: hidden;
+
+    > span { min-width: 0; min-height: 0; border-radius: 4px; background: #303237; overflow: hidden; }
+    > span:first-child { grid-row: 1 / -1; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    &[data-n="1"] { grid-template: 100% / 1fr; }
+    &[data-n="2"] { grid-template: 100% / repeat(2, minmax(0, 1fr)); }
+    &[data-n="3"] { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+
+    // Пустая: номера вместо постеров
+    &[data-n="0"] {
+        counter-reset: tile;
+
+        > span {
+            display: grid;
+            place-items: center;
+            color: rgba(255, 255, 255, .1);
+            font-size: 16px;
+            font-weight: 800;
+
+            &::before { counter-increment: tile; content: counter(tile); }
+            &:first-child { font-size: 48px; }
+        }
+    }
+}
+
+/* ---------- окно ---------- */
+
+.cw-sheet {
+    .st-head .ts-title > span { display: block; margin-top: 2px; color: rgba(255, 255, 255, .6); font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+
+    .cw-share {
+        margin-right: 8px;
+        transition: opacity .2s;
+
+        &:disabled { opacity: .35; cursor: default; }
+    }
+
+    .ts-cap {
+        max-width: 100%;
+        box-sizing: border-box;
+
+        > [hidden] { display: none; }
+        button svg, a svg { width: 17px; height: 17px; }
+        button:disabled { opacity: .5; cursor: default; }
+    }
+
+    .cw-main { background: #2393f1; color: #fff; }
+
+    .cw-kept, .cw-author {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        height: 46px;
+        box-sizing: border-box;
+        border-radius: 999px;
+        color: #fff;
+        font-size: 13.5px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .cw-kept { padding: 0 16px; background: rgba(255, 255, 255, .08); svg { fill: #3ddc97; } }
+
+    .cw-author {
+        padding: 0 14px 0 6px;
+
+        img { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
+        span { overflow: hidden; max-width: 150px; text-overflow: ellipsis; }
+    }
+}
+
+.cw-state {
+    &:empty { display: none; }
+    p { padding: 0 24px; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; }
+    .fr-do { display: block; margin: 16px auto 0; }
+
+    &::before {
+        content: "";
+        display: block;
+        width: min(380px, 100% - 32px);
+        margin: 24px auto 16px;
+        aspect-ratio: 780 / 524;
+        background: url("/images/empty.list.anime.png") center / contain no-repeat;
+    }
+}
+
+.cw-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+    padding: 8px 16px 0;
+
+    @media (min-width: 560px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (min-width: 960px) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 12px; }
+
+    .pt.-blank .pt-facts { margin-top: 7px; }
+    .pt-name > span { -webkit-line-clamp: 5; }
+    &:empty { display: none; }
+}
+
+// Телефон боком: шапка — узкая колонка слева, кнопки друг под другом
+.cw-sheet.tsheet[data-view="land"][data-land="aside"] {
+    // Под крестиком: рядом название не помещается
+    .fr-head > :first-child > .cw-share { top: 60px; margin: 0; }
+    .ts-cap button { gap: 8px; }
+    .cw-author, .cw-kept { justify-content: center; height: 38px; font-size: 13px; img { width: 30px; height: 30px; } }
+}

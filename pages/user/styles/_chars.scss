@@ -1,0 +1,283 @@
+// «Любимые персонажи»: ромбик с портретом, главный герой, соты; окна персонажа и добавления.
+
+$rom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 186 211'%3E%3Cpath d='M87.7965 1.89241C91.0184 0.0358637 94.9814 0.0358637 98.2034 1.89241L180.26 49.1779C183.501 51.0456 185.5 54.5086 185.5 58.2572V152.742C185.5 156.491 183.501 159.954 180.26 161.822L98.2034 209.107C94.9814 210.964 91.0184 210.964 87.7965 209.107L5.73989 161.822C2.49854 159.954 0.5 156.491 0.5 152.742V58.2572C0.5 54.5086 2.49854 51.0456 5.73989 49.1779L87.7965 1.89241Z'/%3E%3C/svg%3E");
+$rom-inner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 186 211'%3E%3Cpath d='M87.6172 9.00306C90.6406 7.26558 94.3594 7.26558 97.3828 9.00306L174.383 53.256C177.424 55.004 179.3 58.2449 179.3 61.7531V150.179C179.3 153.687 177.424 156.928 174.383 158.676L97.3828 202.929C94.3594 204.667 90.6406 204.667 87.6172 202.929L10.6172 158.676C7.57558 156.928 5.7002 153.687 5.7002 150.179V61.7531C5.7002 58.2449 7.57558 55.004 10.6172 53.256L87.6172 9.00306Z'/%3E%3C/svg%3E");
+
+/* ---------- ромбик ---------- */
+
+.rom {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 186 / 211;
+
+    > i,
+    > span {
+        position: absolute;
+        inset: 0;
+        // Картинка больше ромбика: лишнее не должно растягивать ленту
+        overflow: hidden;
+        -webkit-mask: $rom center / 100% 100% no-repeat;
+        mask: $rom center / 100% 100% no-repeat;
+    }
+
+    > i { background: #3e4147; transition: background-color .25s; }
+
+    > span {
+        -webkit-mask-image: $rom-inner;
+        mask-image: $rom-inner;
+        background: #191c21;
+    }
+
+    img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 4%;
+
+        // Свой кадр: положение задано
+        &.-tall { height: auto; }
+        &.-wide { width: auto; max-width: none; height: 101.4%; }
+    }
+}
+
+[data-rim="color"] .rom > i { background: var(--a); }
+[data-rim="duo"] .rom > i,
+[data-rim="spin"] .rom > i { background: linear-gradient(45deg, var(--a), var(--b)); }
+[data-rim="gold"] .rom > i,
+.chars:not([data-rim]) .chars-star .rom > i { background: linear-gradient(45deg, #2393f1, #ebc709); }
+
+.face {
+    position: relative;
+    display: block;
+    flex: none;
+    width: var(--size);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    transition: transform .3s cubic-bezier(.3, .7, .2, 1);
+
+    &:active { transform: scale(.96); }
+    &:focus-visible { border-radius: 18px; }
+
+    @media (hover: hover) {
+        &:enabled:hover { transform: translateY(-3px) scale(1.03); z-index: 1; }
+        &:enabled:hover .rom > i { background: var(--a); }
+    }
+
+    &.-loading .rom > span,
+    .-wait & .rom > span { animation: chars-wait 1.4s ease-in-out infinite alternate; }
+
+    > b,
+    > svg { position: absolute; inset: 0; margin: auto; }
+
+    > svg { width: 30%; height: 30%; fill: #8e96a3; }
+
+    > b { display: grid; place-items: center; font: 800 20px/1 Manrope, sans-serif; }
+    &.-more img { opacity: .3; }
+}
+
+@keyframes chars-wait { to { background: #252930; } }
+
+/* ---------- блок ---------- */
+
+// Заголовок только для чтения с экрана. Когда персонажей нет или не загрузились, он виден
+.block-head:has(+ :is(.chars, .few)) {
+    position: relative;
+    min-height: 0;
+
+    &:not(:has(.block-who)) { margin-bottom: 0; }
+
+    h2 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.chars { --gap: 10px; }
+
+.chars-star {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: 600 14px/1.35 Manrope, sans-serif;
+    text-align: center;
+    cursor: pointer;
+
+    .-wait & { cursor: default; }
+
+    > span { display: block; }
+
+    .rom { filter: drop-shadow(0 12px 28px color-mix(in srgb, var(--a) 34%, transparent)); transition: transform .3s cubic-bezier(.3, .7, .2, 1); }
+
+    b { display: block; font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    small { display: block; margin-top: 4px; color: #9aa1ab; font-size: 14px; }
+    small:empty { display: none; }
+    q { display: block; margin-top: 9px; color: #d5dae2; quotes: none; overflow-wrap: anywhere; text-wrap: pretty; }
+
+    b.blank { width: 100px; height: 20px; }
+    small.blank { display: block; width: 70px; height: 13px; margin-top: 9px; }
+
+    &:focus-visible { border-radius: 22px; }
+    @media (hover: hover) { &:enabled:hover .rom { transform: scale(1.02); } }
+}
+
+.chars-rest {
+    min-width: 0;
+
+    > div { display: flex; gap: var(--gap); }
+
+    // Ряды входят друг в друга
+    > div + div { margin-top: calc((var(--size) + var(--gap)) * .866 - var(--size) * 1.1344); }
+    > div:nth-child(even) { padding-left: calc((var(--size) + var(--gap)) / 2); }
+
+    // Прозрачные углы не закрывают соседний ряд
+    > div { pointer-events: none; }
+    .face { pointer-events: auto; }
+    button.face { clip-path: polygon(50% -6%, 106% 22%, 106% 78%, 50% 106%, -6% 78%, -6% 22%); }
+    button.face:focus-visible { clip-path: none; }
+}
+
+.chars-foot { margin-top: 8px; &:empty { display: none; } }
+
+// Широко: герой слева, соты справа
+@container (min-width: 680px) {
+    .chars {
+        display: grid;
+        grid-template-columns: 230px minmax(0, 1fr);
+        align-items: center;
+        gap: 0 36px;
+    }
+
+    .chars-star .rom { margin-bottom: 14px; }
+
+    // Под сотами, а не под героем
+    .chars-foot { grid-column: 2; justify-self: center; }
+
+    .chars.-wait .chars-rest { --size: 100px; }
+}
+
+@container (min-width: 1100px) {
+    .chars { grid-template-columns: 290px minmax(0, 1fr); gap: 0 48px; }
+    .chars-star b { font-size: 24px; }
+    .chars-star q { font-size: 15px; }
+    .chars.-wait .chars-rest { --size: 150px; }
+}
+
+@container (min-width: 1900px) {
+    .chars { --gap: 14px; grid-template-columns: 400px minmax(0, 1fr); gap: 0 72px; }
+    .chars-star b { font-size: 32px; }
+    .chars-star small { font-size: 17px; }
+    .chars-star q { font-size: 18px; }
+    .chars.-wait .chars-rest { --size: 180px; }
+}
+
+// Узко: карточка, герой выступает над ней
+@container (max-width: 679.9px) {
+    .chars { margin-top: 26px; padding-bottom: 16px; @include card; }
+
+    .chars-star {
+        display: grid;
+        grid-template-columns: minmax(0, 152px) minmax(0, 1fr);
+        align-items: center;
+        gap: 16px;
+        padding: 0 14px 0 12px;
+        text-align: left;
+
+        .rom { margin-top: -24px; }
+        > span:last-child { padding-block: 12px 4px; }
+
+        small {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            color: #c9ced6;
+        }
+    }
+
+    .chars-rest { margin-top: 16px; padding-inline: 12px; }
+
+    .-lane .chars-rest {
+        --size: 68px;
+        --gap: 6px;
+        padding-block: 3px;
+        overflow: auto hidden;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar { display: none; }
+
+        > div { width: max-content; }
+        > div:last-child { padding-right: 12px; }
+    }
+
+    .-wait .chars-rest { overflow: hidden; }
+    .chars-foot { padding-inline: 14px; .button { width: 100%; } }
+}
+
+// Телефон: без карточки, соты листаются до края экрана
+@container (max-width: 679.9px) {
+    .block:not(.-slim) {
+        .chars { margin-top: 0; padding-bottom: 0; border: 0; border-radius: 0; background: none; }
+        .chars-star { padding: 0; .rom { margin-top: 0; } }
+        .chars-rest { padding-inline: 0; }
+
+        .-lane .chars-rest {
+            margin-inline: calc(var(--gutter) * -1);
+            padding-inline: var(--gutter);
+
+            > div:last-child { padding-right: var(--gutter); }
+        }
+
+        .chars-foot { padding-inline: 0; }
+    }
+}
+
+/* ---------- окна ---------- */
+
+.ch-sheet {
+    button { font-family: inherit; }
+    .ts-x svg { fill: currentColor; }
+    .ts-body { padding-inline: 18px; }
+    .ts-title a { color: #7cc0ff; }
+    .ts-pri:disabled { background: #252930; box-shadow: none; color: rgba(255, 255, 255, .62); }
+
+    textarea {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid rgba(255, 255, 255, .09);
+        border-radius: 14px;
+        background: #191c21;
+        color: #fff;
+        font: 600 16px/1.4 Manrope, sans-serif;
+        resize: none;
+    }
+
+    .lk-field > span > span { color: rgba(255, 255, 255, .62); font-size: 13px; }
+}
+
+
+.ch-actions {
+    display: grid;
+    gap: 8px;
+    padding-block: 14px max(24px, env(safe-area-inset-bottom));
+
+    .button { min-height: 50px; font-size: 15.5px; }
+    .button.-main { background: #2393f1; color: #fff; }
+}
+
+.rp-tab { padding-bottom: 0; .ch-why { margin: 0; } }

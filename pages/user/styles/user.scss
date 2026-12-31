@@ -1,0 +1,96 @@
+// Страница пользователя (user.html).
+
+@import "fonts";
+@import "header";
+@import "numbers";
+@import "look";
+@import "window";
+@import "blocks";
+@import "now";
+@import "chars";
+@import "few";
+@import "picker";
+@import "ach";
+@import "friends";
+@import "../../../style/lane";
+@import "posters";
+@import "cols";
+@import "history";
+@import "../../../style/win/text";
+@import "recs";
+@import "arrange";
+@import "columns";
+
+// Безопасные отступы экрана; --sab, --sal и --sar нужны и нижнему меню
+:root {
+    --sat: env(safe-area-inset-top);
+    --sar: env(safe-area-inset-right);
+    --sab: env(safe-area-inset-bottom);
+    --sal: env(safe-area-inset-left);
+}
+
+body {
+    min-height: 100dvh;
+    background: #101318;
+    color: #fff;
+    font-family: Manrope, sans-serif;
+    -webkit-text-size-adjust: none;
+}
+
+// Отступы у main, а не у body: шапка до краёв экрана ставится рядом с ним
+main {
+    // То, что выезжает сбоку при появлении, страницу не расширяет
+    overflow-x: clip;
+    padding:
+        30px
+        max(var(--gutter), var(--sar), (100% - var(--content)) / 2)
+        max(20px, var(--menu-height-safe, 0px), var(--sab))
+        max(var(--gutter), var(--sal), (100% - var(--content)) / 2);
+}
+
+.plain {
+    &:empty { display: none; }
+
+    margin-bottom: 20px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+    img { border-radius: 12px; }
+    h1 { font-size: 24px; }
+    h2 { font-size: 18px; }
+    b { font-weight: 600; }
+    a { color: #7cc0ff; }
+
+    button {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 480px;
+        min-height: 44px;
+        margin-bottom: 10px;
+        padding: 10px 14px;
+        border: 0;
+        border-radius: 12px;
+        background: #1c212a;
+        color: inherit;
+        font-family: inherit;
+        font-size: 16px;
+    }
+
+    button { background: #2393f1; font-weight: 600; }
+    button:disabled { opacity: .5; }
+}
+
+// Телефон боком: меню стоит сбоку
+body[angle="90"],
+body[angle="270"] {
+    @media screen and (max-width: 940px) {
+        &[angle="90"] main {
+            padding-left: max(var(--gutter), var(--menu-width-safe, 0px), var(--sal));
+        }
+
+        &[angle="270"] main {
+            padding-right: max(var(--gutter), var(--menu-width-safe, 0px), var(--sar));
+        }
+    }
+}

@@ -1,0 +1,255 @@
+// «О себе» и «Рекомендую посмотреть».
+
+.ab {
+    padding: 16px 18px;
+
+    p {
+        max-width: 68ch;
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.55;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+    }
+
+    .blank { display: block; width: min(420px, 90%); height: 14px; margin: 6px 0; + .blank { width: min(260px, 60%); } }
+
+    @container (min-width: 680px) { padding: 20px 24px; }
+    @container (min-width: 1900px) { padding: 26px 30px; p { font-size: 19px; } }
+}
+
+// Последний совет: на кадре оценка, под ним название, слова и обложки прежних
+.rv-card { @include card; }
+
+.rv {
+    display: grid;
+    grid-template: "frame" auto "name" auto "words" auto "before" auto / minmax(0, 1fr);
+    padding: 12px;
+
+    p { grid-area: words; margin-top: 5px; color: #dfe3e8; font-size: 14.5px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+    > .rv-score { z-index: 1; grid-area: frame; place-self: end start; box-sizing: border-box; max-width: calc(100% - 16px); margin: 8px; padding: 4px 11px 4px 4px; border-radius: 11px; background: rgba(16, 19, 24, .78); color: #fff; pointer-events: none; }
+}
+
+.rv-frame {
+    grid-area: frame;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #252930;
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+}
+
+.rv-name {
+    grid-area: name;
+    justify-self: start;
+    margin-top: 12px;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-decoration: none;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+
+    &.blank { width: 60%; height: 20px; }
+}
+
+.rv-before {
+    grid-area: before;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, .09);
+
+    a { display: block; border-radius: 11px; }
+    .pt-pic { margin: 0; border-radius: 11px; }
+    img { transition: transform .35s; }
+}
+
+.rv-score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #9aa1ab;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+
+    i { display: flex; flex: none; align-items: center; gap: 4px; min-height: 26px; padding: 0 9px; border-radius: 8px; background: linear-gradient(98deg, #51b2ff, #2672da); color: #fff; font-size: 14px; font-style: normal; font-weight: 800; }
+    svg { width: 12px; height: 12px; fill: currentColor; }
+    > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.rv a:focus-visible { outline: 2px solid #4aa8f5; outline-offset: 2px; }
+
+@media (hover: hover) {
+    :is(.rv-frame, .rv-before a):hover img { transform: scale(1.05); }
+    .rv-name:hover { color: #7cc0ff; }
+}
+
+// Вход в окно, слева обложки тех, кто не поместился
+.rv-all {
+    width: 100%;
+
+    @include card-foot;
+
+    > span:not(.rv-peek) { flex: 1; min-width: 0; }
+
+    @container (min-width: 1300px) { min-height: 74px; padding-inline: 18px; }
+}
+
+.rv-peek {
+    display: flex;
+    flex: none;
+
+    .pt-pic { width: 30px; margin: 0; border-radius: 7px; box-shadow: 0 0 0 3px #1e2126; }
+    .pt-pic + .pt-pic { margin-left: -12px; }
+}
+
+// Без кадра — строка: обложка, название, слова, оценка
+.rv.-row {
+    grid-template: "frame name" 1fr "frame words" auto "frame score" 1fr "before before" auto / 84px minmax(0, 1fr);
+    column-gap: 14px;
+
+    .rv-frame { align-self: center; aspect-ratio: 5 / 7; border-radius: 12px; }
+    .rv-name { align-self: end; margin-top: 0; }
+    > .rv-score { grid-area: score; place-self: start; max-width: 100%; margin: 9px 0 0; padding: 0; background: none; color: #9aa1ab; }
+}
+
+// Широкий блок: кадр слева, остальное справа
+@container (min-width: 600px) {
+    .rv {
+        grid-template: "frame name" auto "frame words" auto "frame before" 1fr / minmax(0, 1.15fr) minmax(0, 1fr);
+        column-gap: 20px;
+        padding: 14px;
+
+        p { font-size: 15.5px; }
+    }
+
+    .rv-name { font-size: 20px; }
+    .rv-before { align-self: end; gap: 10px; margin-top: 16px; padding: 0; border: 0; }
+
+    .rv.-row {
+        grid-template: "frame name before" 1fr "frame words before" auto "frame score before" 1fr / 116px minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 20px;
+
+        .rv-before { grid-template-columns: repeat(4, minmax(0, 104px)); align-self: center; justify-content: end; margin-top: 0; }
+    }
+}
+
+@container (min-width: 1300px) {
+    .rv { grid-template-columns: 720px minmax(0, 1fr); column-gap: 28px; padding: 18px; p { font-size: 18px; } }
+    .rv-name { font-size: 26px; }
+    .rv-before { grid-template-columns: repeat(4, minmax(0, 180px)); gap: 14px; }
+    .rv.-row { grid-template-columns: 132px minmax(0, 1fr) minmax(0, 1fr); .rv-before { grid-template-columns: repeat(4, minmax(0, 118px)); } }
+}
+
+// Список советов: строки через линию
+.rc {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .09);
+    color: #fff;
+    font-family: inherit;
+    text-align: left;
+    text-decoration: none;
+
+    &:last-child { border-bottom: 0; }
+    &:focus-visible, button:focus-visible { outline: 2px solid #7bc0f7; outline-offset: -2px; border-radius: 12px; }
+
+    .pt-pic { flex: none; width: 60px; margin: 0; border-radius: 11px; }
+
+    @media (hover: hover) { &:hover b { color: #7cc0ff; } }
+}
+
+// Свой совет: слева ручка, остальное открывает его
+.rc.-own {
+    gap: 0;
+    padding: 0;
+
+    .bw-grab { align-self: stretch; height: auto; }
+}
+
+.rc-go {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 12px 0 12px 2px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.rc-list.-moving {
+    user-select: none;
+    -webkit-user-select: none;
+
+    .rc { transition: transform .18s; }
+    .rc.-held { position: relative; z-index: 1; width: calc(100% + 20px); margin-inline: -10px; padding-inline: 10px; border-color: transparent; border-radius: 14px; background: #252930; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); transition: none; }
+}
+
+.rc-text {
+    display: grid;
+    flex: 1;
+    gap: 5px;
+    min-width: 0;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+
+    b {
+        display: -webkit-box;
+        overflow: hidden;
+        font-size: 16px;
+        font-weight: 800;
+        line-height: 1.25;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    > span:not(.rv-score) { color: #dfe3e8; font-size: 14.5px; font-weight: 500; }
+
+    .blank { display: block; width: 75%; height: 15px; }
+}
+
+.rc-edit {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .07);
+    color: #c9ced6;
+    transition: background .15s, color .15s;
+
+    svg { width: 17px; height: 17px; fill: currentColor; }
+
+    @media (hover: hover) { .rc-go:hover & { background: #2196f3; color: #fff; } }
+}
+
+/* ---------- окна ---------- */
+
+.ab-sheet {
+    .ts-title > .-over { color: #ff8a8d; }
+    :is(.ts-x, .ts-cap) svg { fill: currentColor; }
+
+    textarea { min-height: 100px; margin: 4px 0 0; padding: 14px 16px; border-radius: 18px; font-weight: 500; line-height: 1.5; }
+}
+
+.rc-list { display: grid; grid-template-columns: minmax(0, 1fr); padding-bottom: 18px; }
+
+.lk-field > span > .-over { color: #ff8a8d !important; }

@@ -1,0 +1,37 @@
+// Колонки блоков и вид блоков в узкой колонке.
+
+.colm {
+    min-width: 0;
+
+    // Планшет: узкие блоки парами, широкие во всю ширину
+    &.-pairs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: dense;
+        column-gap: 20px;
+    }
+
+    > .block:not(.-slim) { grid-column: 1 / -1; }
+}
+
+.colms {
+    &.-sides-1, &.-sides-2 { display: grid; gap: 28px; align-items: start; }
+
+    &.-sides-1 { grid-template-columns: minmax(0, 1fr) clamp(290px, 28%, 380px); gap: 24px; }
+    &.-sides-2 { --col: clamp(290px, 21%, 420px); grid-template-columns: var(--col) minmax(0, 1fr) var(--col); }
+
+    @media (min-width: 1800px) { &.-sides-1, &.-sides-2 { gap: 36px; } }
+}
+
+.block.-slim {
+    // Ленты не выходят за край колонки
+    --gutter: 0px;
+
+    @container (max-width: 679.9px) {
+        .block-head h2 { font-size: 18px; }
+    }
+
+    @media (hover: hover) {
+        .fr-lives, .chars-rest { padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: #3a3f48 transparent; }
+    }
+}
