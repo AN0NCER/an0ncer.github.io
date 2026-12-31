@@ -9,8 +9,9 @@ export const Tunime = new class {
         users: (event = () => { }) => {
             const basePath = '/api/users/info';
             return {
-                GET: async (ids = []) => {
-                    const query = `ids=${ids.map(id => encodeURIComponent(id)).join(',')}`;
+                /** @param {{ now?: boolean }} [options] - now: добавить, что смотрят те, кто открыл это всем */
+                GET: async (ids = [], { now = false } = {}) => {
+                    const query = `ids=${ids.map(id => encodeURIComponent(id)).join(',')}${now ? '&now=1' : ''}`;
                     const fullPath = query ? `${basePath}?${query}` : basePath;
                     return this.fetch(fullPath, { method: 'GET' }, event);
                 }
@@ -36,6 +37,32 @@ export const Tunime = new class {
                 DELETE: async (body = {}) => {
                     return fetch('DELETE', body);
                 }
+            }
+        },
+        /** Настройки и оформление профиля */
+        profile: (id, event = () => { }) => {
+            const url = `/api/user/${id}/profile`;
+
+            return {
+                /** @param {string} [rev] - метка из прошлого ответа: не изменилось — придёт `modified: false` без данных */
+                GET: async (rev) => {
+                    return this.fetch(rev ? `${url}?rev=${encodeURIComponent(rev)}` : url, { method: 'GET' }, event);
+                },
+                /** @param {Record<string, any>} parts - только изменённые части */
+                PATCH: async (parts) => {
+                    return this.fetch(url, { method: 'PATCH', body: { data: JSON.stringify(parts) } }, event);
+                },
+                /**
+                 * Пожаловаться. Нужен вход через Shikimori
+                 * @param {{ part: string, reason: string, text: string }} body
+                 */
+                report: (body) => this.fetch(`/api/user/${id}/report`, { method: 'POST', body }, event),
+                /** @param {'header' | 'avatar'} kind - своя картинка в шапке или вместо аватара */
+                image: (kind) => ({
+                    /** @param {Blob} image - JPEG, PNG или WebP до 1 МБ */
+                    POST: (image) => this.fetch(`${url}/image`, { method: 'POST', body: { kind, image } }, event),
+                    DELETE: () => this.fetch(`${url}/image`, { method: 'DELETE', body: { kind } }, event)
+                })
             }
         },
         device: {
@@ -408,6 +435,38 @@ export const Collections = new class {
      */
     recommend(event = () => { }) {
         return this.entity(this.SPECIAL.RECOMMEND, event);
+    }
+
+    /**
+     * Совет посмотреть аниме, виден в профиле
+     * @param {number} aid
+     * @param {Function} [event]
+     */
+    advice(aid, event = () => { }) {
+        const url = `/api/recommends/${encodeURIComponent(aid)}`;
+
+        return {
+            /**
+             * Посоветовать, посоветовать снова или поменять комментарий и кадр: аниме становится последним советом
+             * @param {{ comment?: string, shot?: number }} [advice] - shot: id кадра, 0 — обложка; нет — не менять
+             */
+            PUT: ({ comment = '', shot } = {}) => this.fetch(url, { method: 'PUT', body: { comment, ...(shot !== undefined && { shot }) } }, event),
+
+            DELETE: () => this.fetch(url, { method: 'DELETE' }, event)
+        };
+    }
+
+    /**
+     * Переставить свои советы. Слова и кадр есть только у первого
+     * @param {number[]} ids - все советуемые аниме в новом порядке
+     * @param {{ comment: string, shot: number | null }} top - слова и кадр первого
+     * @param {Function} [event]
+     */
+    adviceOrder(ids, top, event = () => { }) {
+        return this.fetch('/api/recommends', {
+            method: 'PUT',
+            body: { order: ids.join(), comment: top.comment, shot: top.shot ?? '' }
+        }, event);
     }
 
     /**

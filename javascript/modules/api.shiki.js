@@ -115,6 +115,15 @@ export const Friends = {
     }
 }
 
+export const Characters = {
+    base_url: () => { return `${sUrl}/api/characters` },
+
+    show: function (id, event = () => { }) {
+        const url = this.base_url() + "/" + id;
+        return StandartIDGET(url, event);
+    }
+}
+
 export const Favorites = {
     base_url: () => { return `${sUrl}/api/favorites` },
     /**
