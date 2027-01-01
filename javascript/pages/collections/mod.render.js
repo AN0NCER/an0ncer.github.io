@@ -1,5 +1,6 @@
 import { GraphQl } from "../../modules/api.shiki.js";
 import { Sleep } from "../../modules/functions.js";
+import { withHidden } from "../../modules/tun.hidden.js";
 import { coverIds, drawPreview } from "./mod.preview.js";
 
 /**
@@ -17,6 +18,8 @@ const TEMPLATE = {
 
 /** Shikimori не отдаёт больше 50 записей за раз */
 const CHUNK = 50;
+
+const POSTER = ['id', { poster: ['previewUrl'] }];
 
 /** Иконка у названия — только у особых коллекций */
 const ICONS = {
@@ -60,7 +63,7 @@ const posters = new class {
     async #ask(ids, retry = true) {
         const response = await GraphQl
             .animes({ ids: `"${ids.join(',')}"`, limit: ids.length })
-            .POST(['id', { poster: ['previewUrl'] }]);
+            .POST(POSTER);
 
         // Shikimori режет частые обращения: одна попытка после паузы
         if (response.failed && response.status === 429 && retry) {
@@ -68,7 +71,7 @@ const posters = new class {
             return this.#ask(ids, false);
         }
 
-        return response;
+        return withHidden(response, ids, POSTER);
     }
 }();
 

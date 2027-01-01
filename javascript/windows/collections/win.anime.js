@@ -194,7 +194,7 @@ function bind(wrapper, selection) {
         list.loading(true);
         refresh();
 
-        const { ok, missing } = await source.preload(next);
+        const { ok, missing, gone } = await source.preload(next);
 
         view.loading = false;
         view.failed = !ok;
@@ -202,16 +202,16 @@ function bind(wrapper, selection) {
 
         if (!ok) return refresh();
 
-        // Чего нет на Shikimori — нет и в окне: показать такую карточку
+        // Чего точно нет, убираем из выбора: показать такую карточку
         // нечем, а держать её в выборе значит вернуть коллекции мусор
-        for (const id of missing) selection.set(id, false);
+        for (const id of gone) selection.set(id, false);
 
         const first = picked.shown === 0;
         picked.shown += next.length;
 
         // Режим мог смениться, пока ждали ответ
         if (list.mode === 'selected') {
-            list.add(next);
+            list.add(next.filter(id => !missing.includes(id)));
 
             // Прокрутку возвращаем, когда есть куда: на пустом списке
             // она сбросилась бы в ноль
