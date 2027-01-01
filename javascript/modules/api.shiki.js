@@ -1,5 +1,6 @@
 import { Fetch, Headers, OAuth, sUrl } from "../core/main.core.js";
 import { ObjectToQuery } from "./functions.js";
+import { BodyGraphQl } from "./shiki.query.js";
 
 export const Achievements = {
     base_url: () => { return `${sUrl}/api/achievements` },
@@ -503,37 +504,6 @@ function BodyGraphQlMulti(root = {}) {
     return {
         query: `{${buildQuery(root)}}`
     };
-}
-
-function BodyGraphQl(prof, arg = {}, body = []) {
-    const query = Object.entries(arg).map(([key, value]) =>
-        `${key}: ${Array.isArray(value) ? `"${value}"` : value}`
-    );
-
-    //Updated parser for graphql: Recursive function
-    //["id", "status", { anime: ["id", "russian", "score", { airedOn: ["year"]}] }]
-
-    function processBodyRecursively(element) {
-        if (typeof element === "object" && !Array.isArray(element)) {
-            return Object.entries(element).reduce((acc, [key, value]) => {
-                if (Array.isArray(value)) {
-                    acc += `${key} { ${processBodyRecursively(value)} }`;
-                } else if (typeof value === "object") {
-                    acc += `${key} { ${processBodyRecursively(value)} }`;
-                } else {
-                    acc += `${key} `;
-                }
-                return acc;
-            }, "");
-        } else if (Array.isArray(element)) {
-            return element.map(processBodyRecursively).join(' ');
-        }
-        return element;
-    }
-
-    const processedBody = body.map(processBodyRecursively);
-
-    return { query: `{${prof}(${query.join(', ')}){${processedBody.join(' ')}}}` };
 }
 
 function StandartIDGET(url, event) {
