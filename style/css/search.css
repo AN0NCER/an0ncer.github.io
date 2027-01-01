@@ -19,14 +19,14 @@ body {
 .body-wrapper {
   display: flex;
   flex-direction: column;
-  margin: 20px auto 0 auto;
+  margin: max(20px, var(--sat) + 10px) auto 0 auto;
   max-width: 900px;
   gap: 10px;
   padding-bottom: max(20px, var(--menu-height-safe));
 }
 @media screen and (max-width: 940px) {
   .body-wrapper {
-    margin: 20px max(10px, var(--sar)) 0 max(10px, var(--sal));
+    margin: max(20px, var(--sat) + 10px) max(10px, var(--sar)) 0 max(10px, var(--sal));
   }
 }
 .body-wrapper.search .main,
@@ -1319,7 +1319,7 @@ body.-noscrol {
 }
 .windowed-right .window-content .content-wraper,
 .windowed-right .window-content .content-wrapper {
-  padding-top: 20px;
+  padding-top: max(20px, var(--sat) + 10px);
   padding-left: calc(env(safe-area-inset-left) + 20px);
   padding-right: calc(env(safe-area-inset-right) + 20px);
   padding-bottom: max(20px, env(safe-area-inset-bottom));
@@ -1382,7 +1382,7 @@ body.-noscrol {
 
 .content-filter .content-wrapper {
   font-family: "Manrope", serif;
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
 }
 .content-filter .content-wrapper .wrapper {
   padding-left: var(--sal);
@@ -1669,7 +1669,7 @@ body.-noscrol {
 
 .content-genres .content-wrapper {
   font-family: "Manrope", serif;
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
   overflow-y: hidden;
 }
 .content-genres .content-wrapper .wrapper {
@@ -1827,7 +1827,7 @@ body.-noscrol {
 
 .content-season .content-wrapper {
   font-family: "Manrope", serif;
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
   overflow-y: hidden;
 }
 .content-season .content-wrapper .wrapper {

@@ -265,7 +265,7 @@ header {
     --padding: 20px;
 
     display: grid;
-    padding: 10px var(--padding) 0px var(--padding);
+    padding: calc(10px + var(--sat)) var(--padding) 0px var(--padding);
     z-index: var(--z-index);
 
     will-change: padding;

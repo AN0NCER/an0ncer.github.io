@@ -3,6 +3,7 @@
   --sar: env(safe-area-inset-right);
   --sab: env(safe-area-inset-bottom);
   --sal: env(safe-area-inset-left);
+  --search-top: max(20px, calc(var(--sat) + 10px));
 }
 
 html,
@@ -213,7 +214,7 @@ body.-noscrol {
 }
 .windowed-right .window-content .content-wraper,
 .windowed-right .window-content .content-wrapper {
-  padding-top: 20px;
+  padding-top: max(20px, var(--sat) + 10px);
   padding-left: calc(env(safe-area-inset-left) + 20px);
   padding-right: calc(env(safe-area-inset-right) + 20px);
   padding-bottom: max(20px, env(safe-area-inset-bottom));
@@ -531,6 +532,11 @@ body[angle="90"] .span-row {
   background: #101318;
   scrollbar-width: none;
 }
+@media (display-mode: standalone) {
+  .app {
+    height: 100vh;
+  }
+}
 .app > .wrapper {
   width: 100%;
   display: flex;
@@ -569,7 +575,7 @@ body[angle="90"] .span-row {
   position: sticky;
   z-index: 5;
   background: #101318;
-  padding: 20px 20px 10px 20px;
+  padding: var(--search-top) 20px 10px 20px;
   margin-bottom: -10px;
   display: flex;
 }
@@ -743,7 +749,7 @@ body[angle="90"] .span-row {
   min-height: 100dvh;
 }
 .app > .wrapper .anime-content .fixed-wrapper {
-  top: 60px;
+  top: calc(40px + var(--search-top));
   position: sticky;
   z-index: 5;
   background: #101318;
@@ -1134,7 +1140,7 @@ body[angle="0"] .app-menu.hide {
 }
 
 .content-filter {
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
 }
 .content-filter .content-wraper {
   padding-top: 0px !important;

@@ -4,6 +4,7 @@ import { GraphQl } from "../../modules/api.shiki.js"
 import { AList, ANIME, RATE, Rates, remember } from "./mod_alist.js";
 import { Carousel } from "./mod_carousel.js";
 import { AFilter } from "./mod_filter.js";
+import { headHeight } from "./mod_ui.js";
 
 class CustomList extends AList {
     constructor({ core, status, dom } = {}) {
@@ -148,9 +149,9 @@ class Core {
         this.ORDER = this.filter.data.order;
         let top = 0;
         if ((top = $('.app').scrollTop()) >= 308) {
-            $('.app').scrollTop(top + $(`.anime-content`).position().top - 60);
+            $('.app').scrollTop(top + $(`.anime-content`).position().top - headHeight());
         } else {
-            $(`.app`)[0].scrollTo({ top: top + $(`.anime-content`).position().top - 60, behavior: 'smooth' });
+            $(`.app`)[0].scrollTo({ top: top + $(`.anime-content`).position().top - headHeight(), behavior: 'smooth' });
         }
 
         this.Update().then(() => {
@@ -220,9 +221,9 @@ const ICarousel = () => {
         let top = 0;
 
         if ((top = $('.app').scrollTop()) >= 308) {
-            $('.app').scrollTop(top + $(`.anime-content`).position().top - 60);
+            $('.app').scrollTop(top + $(`.anime-content`).position().top - headHeight());
         } else {
-            $(`.app`)[0].scrollTo({ top: top + $(`.anime-content`).position().top - 60, behavior: 'smooth' });
+            $(`.app`)[0].scrollTo({ top: top + $(`.anime-content`).position().top - headHeight(), behavior: 'smooth' });
         }
 
         CORE.Hide();

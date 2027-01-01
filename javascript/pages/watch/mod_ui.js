@@ -172,7 +172,7 @@ function PageReload(dom) {
         $(dom).on('scroll.reload', (e) => {
             scroll = window.scrollY;
             if (scroll <= -30 && !reload) {
-                $reload.css({ top: '20px' });
+                $reload.css({ top: 'calc(20px + var(--sat))' });
                 $reload.find('.wrapper').css({ padding: '' });
                 $reload.find('.wrapper > svg').css({ width: '' });
             } else if (!reload) {
@@ -182,7 +182,7 @@ function PageReload(dom) {
 
             }
             if (scroll <= -100) {
-                $reload.css({ top: '60px' });
+                $reload.css({ top: 'calc(60px + var(--sat))' });
                 $reload.find('.wrapper').css({ padding: '17px' });
                 $reload.find('.wrapper > svg').css({ width: '17px' });
             }

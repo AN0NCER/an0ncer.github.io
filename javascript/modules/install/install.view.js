@@ -16,7 +16,7 @@ export const NAMES = ['Tunime', 'Аниме', 'TUN'];
 export const BARS = {
     ios: [
         { id: 'solid', title: 'С полосой' },
-        { id: 'clear', title: 'Без полосы', soon: true }
+        { id: 'clear', title: 'Без полосы' }
     ],
     android: [
         { id: 'solid', title: 'Обычная' },

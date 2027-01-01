@@ -37,6 +37,12 @@ body {
   max-width: 100dvw;
   overflow-y: scroll;
 }
+@media (display-mode: standalone) {
+  .app-scrollable {
+    height: 100vh;
+    max-height: 100vh;
+  }
+}
 .app-scrollable .app-wrapper {
   max-width: 900px;
   margin: 0 auto;
@@ -51,7 +57,7 @@ header {
   --z-index: 10;
   --padding: 20px;
   display: grid;
-  padding: 10px var(--padding) 0px var(--padding);
+  padding: calc(10px + var(--sat)) var(--padding) 0px var(--padding);
   z-index: var(--z-index);
 }
 header .head-wrapper {
@@ -922,7 +928,7 @@ body.-noscrol {
 }
 .windowed-right .window-content .content-wraper,
 .windowed-right .window-content .content-wrapper {
-  padding-top: 20px;
+  padding-top: max(20px, var(--sat) + 10px);
   padding-left: calc(env(safe-area-inset-left) + 20px);
   padding-right: calc(env(safe-area-inset-right) + 20px);
   padding-bottom: max(20px, env(safe-area-inset-bottom));
@@ -985,7 +991,7 @@ body.-noscrol {
 
 .content-storage .content-wrapper {
   font-family: "Manrope", serif;
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
 }
 .content-storage .content-wrapper .wrapper {
   padding-left: var(--sal);
@@ -1214,7 +1220,7 @@ body.-noscrol {
 }
 
 .window-selector .window-content {
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
 }
 .window-selector .window-content .content-wrapper .wrapper {
   padding-left: var(--sal);

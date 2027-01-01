@@ -33,6 +33,15 @@ body .app-wrapper {
   margin: 0 auto;
   padding-bottom: var(--menu-height-safe);
 }
+body .app-wrapper::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  height: var(--sat);
+  background: #101318;
+  pointer-events: none;
+}
 
 body.-noscrol {
   overflow: hidden !important;
@@ -105,7 +114,7 @@ body.-noscrol {
 }
 .windowed-right .window-content .content-wraper,
 .windowed-right .window-content .content-wrapper {
-  padding-top: 20px;
+  padding-top: max(20px, var(--sat) + 10px);
   padding-left: calc(env(safe-area-inset-left) + 20px);
   padding-right: calc(env(safe-area-inset-right) + 20px);
   padding-bottom: max(20px, env(safe-area-inset-bottom));
@@ -165,7 +174,7 @@ header {
   --z-index: 10;
   --padding: 20px;
   display: grid;
-  padding: 10px var(--padding) 0px var(--padding);
+  padding: calc(10px + var(--sat)) var(--padding) 0px var(--padding);
   z-index: var(--z-index);
   will-change: padding;
 }
@@ -620,7 +629,7 @@ header.-sticky {
   align-items: center;
   gap: 10px;
   position: sticky;
-  top: 0;
+  top: var(--sat);
   padding: 10px;
   background: #101318;
 }

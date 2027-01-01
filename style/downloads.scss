@@ -24,7 +24,7 @@ body {
     header {
         display: flex;
         flex: 1 0 0;
-        margin: 10px 20px 0;
+        margin: calc(10px + var(--sat)) 20px 0;
 
         .header-title {
             display: flex;

@@ -38,6 +38,11 @@ body {
     max-width: 100dvw;
     overflow-y: scroll;
 
+    @media (display-mode: standalone) {
+        height: 100vh;
+        max-height: 100vh;
+    }
+
     .app-wrapper {
         max-width: 900px;
         margin: 0 auto;

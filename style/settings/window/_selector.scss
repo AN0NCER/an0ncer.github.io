@@ -8,7 +8,7 @@
 
 .window-selector {
     .window-content {
-        max-height: 100dvh;
+        max-height: calc(100dvh - var(--sat));
 
         .content-wrapper {
             .wrapper {

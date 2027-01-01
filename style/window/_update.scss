@@ -26,7 +26,7 @@
 
 .content-update {
     font-family: 'Manrope';
-    max-height: 100dvh;
+    max-height: calc(100dvh - var(--sat));
 
     .filter-hide {
         display: grid;

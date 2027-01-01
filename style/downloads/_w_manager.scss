@@ -9,7 +9,7 @@
 .content-manager {
     .content-wrapper {
         font-family: 'Manrope', serif;
-        max-height: 100dvh;
+        max-height: calc(100dvh - var(--sat));
         
         .wrapper {
             padding-left: env(safe-area-inset-left);

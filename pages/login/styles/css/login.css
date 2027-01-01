@@ -19,6 +19,11 @@ html, body {
   overscroll-behavior: none;
 }
 
+@media (display-mode: standalone) {
+  html, body {
+    height: 100vh;
+  }
+}
 body {
   margin: 0;
   background: #101318;

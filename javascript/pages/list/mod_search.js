@@ -4,6 +4,7 @@ import { Carousel } from "./mod_carousel.js";
 import { CSearch } from "./mod.collections.js";
 import { ASearch } from "./mod_core.js";
 import { ISearch } from "./mod_html.js";
+import { headHeight } from "./mod_ui.js";
 /*
  * Поиск по списку аниме и в коллекциях
  */
@@ -57,7 +58,7 @@ export const InitSearch = () => {
                 }
 
                 if ($('.app').scrollTop() >= 308) {
-                    $('.app').scrollTop($('.app').scrollTop() + $(`.anime-content`).position().top - 60);
+                    $('.app').scrollTop($('.app').scrollTop() + $(`.anime-content`).position().top - headHeight());
                 }
 
                 $(`.anime-search-result > .card-loader`).remove();
@@ -210,9 +211,9 @@ export const InitSearch = () => {
         let top = 0;
 
         if ((top = $('.app').scrollTop()) >= 308) {
-            $('.app').scrollTop(top + $(`.anime-content`).position().top - 60);
+            $('.app').scrollTop(top + $(`.anime-content`).position().top - headHeight());
         } else {
-            $(`.app`)[0].scrollTo({ top: top + $(`.anime-content`).position().top - 60, behavior: 'smooth' });
+            $(`.app`)[0].scrollTo({ top: top + $(`.anime-content`).position().top - headHeight(), behavior: 'smooth' });
         }
     }
 }
