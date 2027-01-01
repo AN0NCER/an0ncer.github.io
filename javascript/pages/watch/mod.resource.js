@@ -4,9 +4,11 @@ import { OAuth } from "../../core/main.core.js";
 import { ACard } from "../../modules/AnimeCard.js";
 import { Sleep } from "../../modules/functions.js";
 import { Animes, GraphQl, UserRates } from "../../modules/api.shiki.js";
+import { Rip } from "../../modules/api.rip.js";
 import { TCache } from "../../modules/tun.cache.js";
 import { $ID } from "../watch.js";
 import { franchiseDub, tChronology, tReload } from "./mod.chronology.js";
+import { hiddenAnime } from "./mod.hidden.js";
 import { LTransition } from "./mod_transition.js";
 import { URate } from "./mod.urate.js";
 import { SetMetrics } from "./mod.ui/mod.metrics.js";
@@ -144,13 +146,15 @@ export function tLoad(e = () => { }, { logged = false } = {}) {
 
                 const { data: { animes } } = response;
 
-                if (animes.length <= 0) {
+                const anime = animes[0] ?? await hiddenAnime(id, body, logged);
+
+                if (!anime) {
                     return reason(new Error(`mod.resource.e.${404}`));
                 }
 
                 if (_onCache)
-                    cache.put("metadata", `anime-${id}`, animes[0], _live);
-                resolve(animes[0]);
+                    cache.put("metadata", `anime-${id}`, anime, _live);
+                resolve(anime);
             }).POST(body, logged)
         });
     }
@@ -171,13 +175,15 @@ export function tLoad(e = () => { }, { logged = false } = {}) {
 
                 const { data: { animes } } = response;
 
-                if (animes.length <= 0) {
+                const anime = animes[0] ?? await hiddenAnime($ID, body, logged);
+
+                if (!anime) {
                     return;
                 }
 
-                // cache.put("metadata", `chronology-${$ID}`, animes[0], 1 * 24 * 60 * 60 * 1000);
+                // cache.put("metadata", `chronology-${$ID}`, anime, 1 * 24 * 60 * 60 * 1000);
 
-                resolve(animes[0]);
+                resolve(anime);
             }).POST(body, logged)
         });
     }
@@ -224,10 +230,11 @@ async function Similiar(id) {
                 await Sleep(1000);
                 return loadLits();
             }
-            return null;
+            if (response.status != 404) return null;
         }
 
-        const ids = response.map(x => x.id);
+        const ids = response.failed ? await Rip.similar(id) : response.map(x => x.id);
+        if (!ids) return null;
 
         if (_onCache)
             cache.put("metadata", `similiar-${id}`, ids, _live);

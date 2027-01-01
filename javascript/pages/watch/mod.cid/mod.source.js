@@ -1,5 +1,6 @@
 import { GraphQl } from "../../../modules/api.shiki.js";
 import { Sleep } from "../../../modules/functions.js";
+import { withHidden } from "../../../modules/tun.hidden.js";
 
 /** Поля карточки в ленте: постер, название, год и число эпизодов */
 const FIELDS = [
@@ -98,7 +99,7 @@ export function createSource(cid, rev) {
             return ask(ids, false);
         }
 
-        return response;
+        return withHidden(response, ids, FIELDS);
     };
 
     return {
