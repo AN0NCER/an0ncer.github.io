@@ -1,5 +1,6 @@
 import { GraphQl } from "../../modules/api.shiki.js";
 import { Sleep } from "../../modules/functions.js";
+import { withHidden } from "../../modules/tun.hidden.js";
 import { ShowInfo } from "../../modules/Popup.js";
 import Collections from "../../modules/tun.collections.js";
 import WCollectionViewer from "../../windows/collections/win.viewer.js";
@@ -17,6 +18,8 @@ const COVERS = 4;
 
 /** Shikimori не отдаёт больше 50 записей за раз */
 const CHUNK = 50;
+
+const POSTER = ['id', { poster: ['previewUrl'] }];
 
 /**
  * Превью постеров для обложек.
@@ -56,7 +59,7 @@ const posters = new class {
     async #ask(ids, retry = true) {
         const response = await GraphQl
             .animes({ ids: `"${ids.join(',')}"`, limit: ids.length })
-            .POST(['id', { poster: ['previewUrl'] }]);
+            .POST(POSTER);
 
         // Shikimori режет частые обращения: одна попытка после паузы
         if (response.failed && response.status === 429 && retry) {
@@ -64,7 +67,7 @@ const posters = new class {
             return this.#ask(ids, false);
         }
 
-        return response;
+        return withHidden(response, ids, POSTER);
     }
 }();
 
@@ -239,6 +242,7 @@ class Search {
             ids = [...new Set([...ids, ...Collections.find(anime.id)])];
         }
 
+        if (ids.length === this.#shown.length) return;
         this.Load(ids);
     }
 

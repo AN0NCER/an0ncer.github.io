@@ -1,7 +1,7 @@
-import { ACard } from "../../modules/AnimeCard.js";
 import { Sleep } from "../../modules/functions.js";
 import { GraphQl } from "../../modules/api.shiki.js"
-import { AList, ANIME, RATE, Rates, remember } from "./mod_alist.js";
+import { AList, ANIME, hiddenList, RATE, Rates, remember, Removed } from "./mod_alist.js";
+import { matches } from "./mod.hidden.js";
 import { Carousel } from "./mod_carousel.js";
 import { AFilter } from "./mod_filter.js";
 import { headHeight } from "./mod_ui.js";
@@ -11,7 +11,6 @@ class CustomList extends AList {
         super({ core, status, dom });
 
         this.L = `"planned,watching,rewatching,completed,on_hold,dropped"`;
-        this.D = [...ANIME, { userRate: RATE }];
     }
 
     /** Здесь аниме с любым статусом, разделены они по типу */
@@ -64,51 +63,7 @@ class CustomList extends AList {
             // param.order = sort.order;
         }
 
-        const load = () => {
-            return new Promise((resolve, reject) => {
-                GraphQl.animes(param, async (response) => {
-                    if (response.failed) {
-                        if (response.status == 429) {
-                            await Sleep(1000);
-                            return resolve(load());
-                        }
-                        resolve();
-                        return console.log('Не удалось загрузить список аниме');
-                    }
-
-                    if (response.errors) {
-                        resolve();
-                        return console.log('Не удалось загрузить список аниме');
-                    }
-
-                    if (this.page === 1 && !this.shifted) {
-                        this.Empty();
-                    }
-
-                    this.page++;
-
-                    if (response.data.animes.length < this.limit) {
-                        this.loaded = true;
-                    }
-
-                    response.data.animes = this.Fresh(response.data.animes);
-
-                    for (let i = 0; i < response.data.animes.length; i++) {
-                        const userRate = response.data.animes[i].userRate;
-                        delete response.data.animes[i].userRate;
-                        const anime = response.data.animes[i];
-                        userRate.anime = anime;
-
-                        this.list.push(remember(userRate));
-                        this.$element.append(ACard.GenV2({ anime, data: { score: userRate.score, kind: anime.kind }, exclude: ["score"] }));
-                    }
-
-                    resolve();
-                }).POST(this.D, true);
-            });
-        }
-
-        return load();
+        return this.LoadAnimes(param, sort?.order);
     }
 
     GetByUserRate() {
@@ -319,6 +274,9 @@ export const MoveRate = (id, removed = false) => {
     id = String(id);
     const rate = Rates.get(id);
 
+    if (removed) Removed.add(id);
+    else Removed.delete(id);
+
     for (const list of CORE.list) {
         const here = list.Has(id), fits = !removed && list.Fits(rate);
         if (here === fits) continue;
@@ -447,6 +405,16 @@ class Search {
                 resolve(this.list);
             }).POST([...ANIME, { userRate: RATE }], true);
         })
+    }
+
+    /**
+     * Аниме из списка, которых нет на Shikimori: его поиск их не находит
+     * @param {string} value
+     * @returns {Promise<object[]>} в том же виде, что и остальные результаты
+     */
+    async Hidden(value) {
+        const rates = await hiddenList();
+        return rates.filter(rate => matches(rate.anime, value)).map(rate => ({ ...rate.anime, userRate: rate }));
     }
 
     Complete() {

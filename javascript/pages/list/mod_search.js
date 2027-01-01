@@ -1,4 +1,5 @@
 import { ACard } from "../../modules/AnimeCard.js";
+import { Sleep } from "../../modules/functions.js";
 import { ShowInfo } from "../../modules/Popup.js";
 import { Carousel } from "./mod_carousel.js";
 import { CSearch } from "./mod.collections.js";
@@ -30,6 +31,11 @@ const eCarousel = Carousel.Init();
 // Управление иконкой поиска
 const iSearch = new ISearch();
 
+/** Сколько ждать скрытые аниме, если больше ничего не нашлось, мс */
+const HIDDEN_WAIT = 5000;
+
+const Card = (anime) => ACard.GenV2({ type: 'a', anime, data: { status: anime.userRate.status, score: anime.userRate.score, kind: anime.kind } });
+
 export const InitSearch = () => {
     let last = ""; // Последний поисковый запрос
     let clast = ""; // Последний поисковый запрос
@@ -51,7 +57,17 @@ export const InitSearch = () => {
 
             Show();
             hci = eCarousel.id;
-            aSearch.Search({ value }).then((animes) => {
+            const hidden = aSearch.Hidden(value);
+            const actual = () => isSearch && last === value;
+
+            aSearch.Search({ value }).then(async (animes) => {
+                if (animes.length === 0) {
+                    animes = await Promise.race([hidden, Sleep(HIDDEN_WAIT).then(() => [])]);
+                    if (!actual()) return;
+                } else {
+                    hidden.then((found) => { if (actual()) Add(found); });
+                }
+
                 if (animes.length === 0) {
                     Hide();
                     return ShowInfo("Ничего не найдено", "info");
@@ -66,8 +82,7 @@ export const InitSearch = () => {
                 iSearch.Result(count);
 
                 for (let i = 0; i < animes.length; i++) {
-                    const anime = animes[i];
-                    $('.anime-search-result').append(ACard.GenV2({ type: 'a', anime, data: { status: anime.userRate.status, score: anime.userRate.score, kind: anime.kind } }));
+                    $('.anime-search-result').append(Card(animes[i]));
                 }
 
                 cSearch.Search({ title: value, animes });
@@ -106,10 +121,10 @@ export const InitSearch = () => {
                 cSearch.Next(animes);
                 iSearch.Result(count);
                 for (let i = 0; i < animes.length; i++) {
-                    const anime = animes[i];
-                    $('.anime-search-result').append(ACard.GenV2({ type: 'a', anime, data: { status: anime.userRate.status, score: anime.userRate.score, kind: anime.kind } }));
+                    $('.anime-search-result').append(Card(animes[i]));
                 }
                 eCarousel.enabled = true;
+                load = false;
             });
         }
     });
@@ -136,13 +151,7 @@ export const InitSearch = () => {
         cci = c.id;
         eCarousel.$Selector.show();
 
-        $(`.anime-search-result > .card-anime`).addClass("hide");
-
-        if (["4", "5"].includes(c.id)) {
-            $(`.anime-search-result > .card-anime[data-kind="${TLIST[c.id]}"]`).removeClass("hide");
-        } else {
-            $(`.anime-search-result > .card-anime[data-status="${TLIST[c.id]}"]`).removeClass("hide");
-        }
+        Filter();
 
         iSearch.Result(count);
     });
@@ -160,13 +169,7 @@ export const InitSearch = () => {
         cci = c.id;
         eCarousel.$Selector.show();
 
-        $(`.anime-search-result > .card-anime`).addClass("hide");
-
-        if (["4", "5"].includes(c.id)) {
-            $(`.anime-search-result > .card-anime[data-kind="${TLIST[c.id]}"]`).removeClass("hide");
-        } else {
-            $(`.anime-search-result > .card-anime[data-status="${TLIST[c.id]}"]`).removeClass("hide");
-        }
+        Filter();
     });
 
     cSearch.on('found', (c) => {
@@ -176,6 +179,28 @@ export const InitSearch = () => {
             cSearch.Load(c);
         }
     });
+
+    /** Показать результаты только выбранной вкладки */
+    const Filter = () => {
+        const key = ["4", "5"].includes(cci) ? "kind" : "status";
+        const fits = [TLIST[cci]].flat().map(x => `[data-${key}="${x}"]`).join();
+
+        $(`.anime-search-result > .card-anime`).addClass("hide").filter(fits).removeClass("hide");
+    }
+
+    /** Скрытые аниме нашлись позже остальных: ставим их первыми */
+    const Add = (found) => {
+        const $result = $('.anime-search-result');
+        found = found.filter(x => !$result.children(`[data-id="${x.id}"]`).length);
+        if (!found.length) return;
+
+        $result.prepend(found.map(Card).join(''));
+        if (cci !== '-1') Filter();
+
+        count += found.length;
+        if (iSearch.status === 'result') iSearch.Result(count);
+        cSearch.Next(found);
+    }
 
     const Hide = () => {
         cSearch.Clear();
@@ -201,6 +226,7 @@ export const InitSearch = () => {
         $(`.anime-search-result`).empty();
         $(`.anime-search-result`).removeClass("hide");
         iSearch.Search();
+        cci = '-1';
         count = 0;
         lst = 0;
         load = true;

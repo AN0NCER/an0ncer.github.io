@@ -1,6 +1,7 @@
 import { GraphQl } from "../../modules/api.shiki.js"
 import { ACard } from "../../modules/AnimeCard.js";
 import { Sleep } from "../../modules/functions.js";
+import { fillHidden, hiddenRates } from "./mod.hidden.js";
 
 /** Поля записи списка: их хватает, чтобы открыть окно «Аниме» без запросов */
 export const RATE = ["id", "status", "score", "episodes", "rewatches", "text", "updatedAt"];
@@ -18,6 +19,23 @@ export const remember = (rate) => {
     return rate;
 }
 
+/** Аниме, которые пользователь удалил из списка на этой странице @type {Set<string>} */
+export const Removed = new Set();
+
+/** Записи, аниме которых нет на Shikimori @returns {Promise<object[]>} */
+export const hiddenList = async () => (await hiddenRates(ANIME))
+    .map(rate => Rates.get(String(rate.anime.id)) ?? remember(rate))
+    .filter(rate => !Removed.has(String(rate.anime.id)));
+
+/** По чему упорядочен список, от большего к меньшему */
+const PLACE = {
+    year: (anime) => anime.airedOn?.year ?? Infinity,
+    score: (anime) => Number(anime.score) || 0
+};
+
+/** Страница списка не загрузилась */
+export const loadFailed = (err = '') => console.log('Не удалось загрузить список аниме', err);
+
 export class AList {
     constructor({ core, status, limit = 10, dom } = {}) {
         this.page = 1;
@@ -30,6 +48,10 @@ export class AList {
         this.shifted = false;
         /** Где стояли карточки убранных аниме @type {Map<string, {index: number, next: string | undefined}>} */
         this.places = new Map();
+        /** Аниме, которых нет в ответах сервера: при подсчёте страниц не учитываются @type {Set<string>} */
+        this.extra = new Set();
+        /** Сортировка, при которой их добавляет Mix; null — они приходят вместе с остальными */
+        this.mixed = null;
 
         this.core = core;
         this.status = status;
@@ -82,73 +104,51 @@ export class AList {
 
         this.history.sort = this.core.SORT;
         this.history.order = order;
+        this.mixed = null;
 
-        const load = () => {
-            return new Promise((resolve) => {
-                GraphQl.user_rate(param, async (response) => {
-                    if (response.failed) {
-                        if (response.status == 429) {
-                            await Sleep(1000);
-                            return resolve(load());
-                        }
-                        resolve();
-                        return console.log('Не удалось загрузить список аниме');
-                    }
+        const load = async () => {
+            const response = await GraphQl.user_rate(param).POST([...RATE, { anime: ANIME }]);
 
-                    if (response.errors) {
-                        resolve();
-                        return console.log('Не удалось загрузить список аниме');
-                    }
+            if (response.failed && response.status == 429) {
+                await Sleep(1000);
+                return load();
+            }
+            if (response.failed || response.errors) return loadFailed();
 
-                    if (this.page === 1 && !this.shifted) {
-                        this.Empty();
-                    }
+            const { userRates } = response.data;
+            const filled = await fillHidden(userRates, ANIME);
 
-                    this.page++;
+            if (this.page === 1 && !this.shifted) {
+                this.Empty();
+            }
 
-                    if (response.data.userRates.length < this.limit) {
-                        this.loaded = true;
-                    }
+            this.page++;
 
-                    response.data.userRates = this.Fresh(response.data.userRates);
+            if (userRates.length < this.limit) {
+                this.loaded = true;
+            }
 
-                    if (order == "asc" && ins == "prepend") {
-                        if (ins == "prepend") {
-                            response.data.userRates.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-                        } else {
-                            response.data.userRates.sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt));
-                        }
-                    } else if (order == "desc") {
-                        if (ins == "append") {
-                            response.data.userRates.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
-                        } else {
-                            response.data.userRates.sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt));
-                        }
-                    }
+            const rates = this.Fresh(filled);
 
-                    if (ins == "prepend") {
-                        for (let i = 0; i < response.data.userRates.length; i++) {
-                            const anime = response.data.userRates[i].anime;
-                            const userRate = response.data.userRates[i];
+            if (order == "asc" && ins == "prepend") {
+                rates.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+            } else if (order == "desc") {
+                if (ins == "append") {
+                    rates.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+                } else {
+                    rates.sort((a, b) => new Date(a.updatedAt) - new Date(b.updatedAt));
+                }
+            }
 
-                            this.$element.prepend(ACard.GenV2({ anime, data: { score: userRate.score, kind: anime.kind }, exclude: ["score"] }));
-                            this.list.unshift(remember(userRate));
-                        }
-                    } else if (ins == "append") {
-                        for (let i = 0; i < response.data.userRates.length; i++) {
-                            const anime = response.data.userRates[i].anime;
-                            const userRate = response.data.userRates[i];
+            for (const rate of rates) {
+                if (ins == "prepend") this.list.unshift(remember(rate));
+                else this.list.push(remember(rate));
 
-                            this.$element.append(ACard.GenV2({ anime, data: { score: userRate.score, kind: anime.kind }, exclude: ["score"] }));
-                            this.list.push(remember(userRate));
-                        }
-                    }
-                    resolve();
-                }).POST([...RATE, { anime: ANIME }]);
-            });
+                this.Draw(rate, ins);
+            }
         }
 
-        return load();
+        return load().catch(loadFailed);
     }
 
     GetByAnime(order) {
@@ -168,52 +168,89 @@ export class AList {
             param.order = "popularity";
         }
 
-        const load = () => {
-            return new Promise((resolve) => {
-                GraphQl.animes(param, async (response) => {
-                    if (response.failed) {
-                        if (response.status == 429) {
-                            await Sleep(1000);
-                            return resolve(load());
-                        }
-                        resolve();
-                        return console.log('Не удалось загрузить список аниме');
-                    }
+        return this.LoadAnimes(param, order);
+    }
 
-                    if (response.errors) {
-                        resolve();
-                        return console.log('Не удалось загрузить список аниме');
-                    }
+    /**
+     * Страница списка из поиска по аниме
+     * @param {object} param - аргументы запроса
+     * @param {"year" | "score" | "popul"} [order] - сортировка
+     */
+    LoadAnimes(param, order = "score") {
+        this.mixed = order;
 
-                    if (this.page === 1 && !this.shifted) {
-                        this.Empty();
-                    }
+        const load = async () => {
+            const response = await GraphQl.animes(param).POST([...ANIME, { userRate: RATE }], true);
 
-                    this.page++;
+            if (response.failed && response.status == 429) {
+                await Sleep(1000);
+                return load();
+            }
+            if (response.failed || response.errors) return loadFailed();
 
-                    if (response.data.animes.length < this.limit) {
-                        this.loaded = true;
-                    }
+            const { animes } = response.data;
 
-                    response.data.animes = this.Fresh(response.data.animes);
+            if (this.page === 1 && !this.shifted) {
+                this.Empty();
+            }
 
-                    for (let i = 0; i < response.data.animes.length; i++) {
-                        const userRate = response.data.animes[i].userRate;
-                        delete response.data.animes[i].userRate;
-                        const anime = response.data.animes[i];
-                        userRate.anime = anime;
+            this.page++;
 
-                        this.list.push(remember(userRate));
-                        this.$element.append(ACard.GenV2({ anime, data: { score: userRate.score, kind: anime.kind }, exclude: ["score"] }));
+            if (animes.length < this.limit) {
+                this.loaded = true;
+            }
 
-                    }
+            for (const { userRate, ...anime } of this.Fresh(animes)) {
+                const rate = remember({ ...userRate, anime });
+                this.list.push(rate);
+                this.Draw(rate, "append");
+            }
 
-                    resolve();
-                }).POST([...ANIME, { userRate: RATE }], true);
-            });
+            hiddenList().then(rates => this.Mix(rates, order)).catch(loadFailed);
         }
 
-        return load();
+        return load().catch(loadFailed);
+    }
+
+    /**
+     * Добавить аниме, которых нет на Shikimori: каждое на своё место, остальные — когда список загружен до конца
+     * @param {object[]} rates
+     * @param {"year" | "score" | "popul"} order
+     */
+    Mix(rates, order) {
+        // Пока искали, список отсортировали иначе
+        if (this.mixed !== order) return;
+
+        const place = PLACE[order];
+
+        for (const rate of rates) {
+            const id = String(rate.anime.id);
+            if (this.Has(id) || !this.Fits(rate)) continue;
+
+            const index = place ? this.list.findIndex(x => place(x.anime) < place(rate.anime)) : -1;
+            if (index === -1 && !this.loaded) continue;
+
+            this.extra.add(id);
+            if (index === -1) {
+                this.list.push(rate);
+                this.Draw(rate, "append");
+            } else {
+                const next = this.list[index].anime.id;
+                this.list.splice(index, 0, rate);
+                this.Draw(rate, "before", this.$element.children(`.card-anime[data-id="${next}"]`));
+            }
+        }
+    }
+
+    /**
+     * Карточка записи. Пока страница загружалась, могли открыть другую вкладку: тогда её нарисует Show
+     * @param {object} rate
+     * @param {"prepend" | "append" | "before"} ins
+     * @param {JQuery} [$at] - куда; по умолчанию весь список
+     */
+    Draw(rate, ins, $at = this.$element) {
+        if (this.core.alist !== this) return;
+        $at[ins](ACard.GenV2({ anime: rate.anime, data: { score: rate.score, kind: rate.anime.kind }, exclude: ["score"] }));
     }
 
     Empty() {
@@ -230,6 +267,7 @@ export class AList {
         this.shifted = false;
         this.list = [];
         this.places.clear();
+        this.extra.clear();
     }
 
     /**
@@ -258,7 +296,7 @@ export class AList {
         card.remove();
 
         if (this.loaded) return;
-        this.page = Math.floor(this.list.length / this.limit) + 1;
+        this.page = Math.floor(this.list.filter(x => !this.extra.has(String(x.anime.id))).length / this.limit) + 1;
         this.shifted = true;
     }
 
