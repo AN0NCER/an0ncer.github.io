@@ -328,7 +328,7 @@ header .preview .btn-back {
   background: rgba(133, 133, 133, 0.8);
   position: absolute;
   z-index: 15;
-  top: 20px;
+  top: max(20px, var(--sat) + 10px);
   left: 20px;
   backdrop-filter: blur(2px);
   border-radius: 5px;
@@ -383,7 +383,7 @@ header .preview .anime-status {
   font-family: "Manrope";
   position: absolute;
   z-index: 15;
-  top: 20px;
+  top: max(20px, var(--sat) + 10px);
   right: 20px;
   display: flex;
   flex-direction: column;
@@ -2178,7 +2178,7 @@ body.-noscrol {
 }
 .windowed-right .window-content .content-wraper,
 .windowed-right .window-content .content-wrapper {
-  padding-top: 20px;
+  padding-top: max(20px, var(--sat) + 10px);
   padding-left: calc(env(safe-area-inset-left) + 20px);
   padding-right: calc(env(safe-area-inset-right) + 20px);
   padding-bottom: max(20px, env(safe-area-inset-bottom));
@@ -2232,7 +2232,7 @@ body.-noscrol {
   }
 }
 .windowed .content-download {
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
 }
 .windowed .content-download .content-wraper {
   padding-top: 0px;

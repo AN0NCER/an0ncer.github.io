@@ -23,7 +23,7 @@ body.loading {
 .wrapper-900 header {
   display: flex;
   flex: 1 0 0;
-  margin: 10px 20px 0;
+  margin: calc(10px + var(--sat)) 20px 0;
 }
 .wrapper-900 header .header-title {
   display: flex;
@@ -300,7 +300,7 @@ body.-noscrol {
 }
 .windowed-right .window-content .content-wraper,
 .windowed-right .window-content .content-wrapper {
-  padding-top: 20px;
+  padding-top: max(20px, var(--sat) + 10px);
   padding-left: calc(env(safe-area-inset-left) + 20px);
   padding-right: calc(env(safe-area-inset-right) + 20px);
   padding-bottom: max(20px, env(safe-area-inset-bottom));
@@ -842,7 +842,7 @@ body.-noscrol {
   padding-bottom: max(var(--sab), 10px) !important;
 }
 .content-voices .content-wrapper .wrapper {
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
 }
 .content-voices .content-wrapper .wrapper .window-bar {
   margin-top: 10px;
@@ -940,7 +940,7 @@ body.-noscrol {
 
 .content-manager .content-wrapper {
   font-family: "Manrope", serif;
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
 }
 .content-manager .content-wrapper .wrapper {
   padding-left: env(safe-area-inset-left);

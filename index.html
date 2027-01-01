@@ -48,7 +48,6 @@
                 }));
             }
             document.head.appendChild(link);
-            if (!ok) return;
 
             var meta = function (n, c) {
                 var m = document.createElement('meta');
@@ -56,9 +55,12 @@
                 m.content = c;
                 document.head.appendChild(m);
             };
+            // Без выбора приложение ставится «Без полосы»
+            meta('apple-mobile-web-app-status-bar-style', ok && p[1] !== 'clear' ? 'black' : 'black-translucent');
+            if (!ok) return;
+
             meta('apple-mobile-web-app-capable', 'yes');
             meta('apple-mobile-web-app-title', name);
-            meta('apple-mobile-web-app-status-bar-style', p[1] === 'clear' ? 'black-translucent' : 'black');
             document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(function (l) { l.href = icon; });
         })();
     </script>

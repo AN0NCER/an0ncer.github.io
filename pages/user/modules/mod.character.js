@@ -1,5 +1,6 @@
 import { Characters, GraphQl } from "/javascript/modules/api.shiki.js";
 import { shiki } from "/javascript/modules/shiki.queue.js";
+import { withHidden } from "/javascript/modules/tun.hidden.js";
 import { resource } from "/javascript/modules/tun.resource.js";
 import { FRAME, isWide } from "/javascript/windows/character/char.hex.js";
 import { el } from "./mod.dom.js";
@@ -103,7 +104,8 @@ export async function findCharacters(text) {
  * @returns {Promise<{ id: number, title: string, list: ReturnType<typeof toPerson>[] }[]>}
  */
 export async function charactersFrom(ids, shown) {
-    const { data } = await shiki(() => GraphQl.animes({ ids: `"${ids.join(',')}"`, limit: ids.length }).POST(ROLES), { priority: 8 });
+    const response = await shiki(() => GraphQl.animes({ ids: `"${ids.join(',')}"`, limit: ids.length }).POST(ROLES), { priority: 8 });
+    const { data } = await withHidden(response, ids, ROLES);
     const found = new Map(data.animes.map((x) => [Number(x.id), x]));
     const groups = [];
 
@@ -121,11 +123,12 @@ export async function charactersFrom(ids, shown) {
     return groups;
 }
 
-const NOTED = [{ characterRoles: ['rolesEn', { character: [...FIELDS, 'description'] }] }];
+const NOTED = ['id', { characterRoles: ['rolesEn', { character: [...FIELDS, 'description'] }] }];
 
 /** Второстепенных Shikimori отдаёт как попало: заметные — те, о ком больше написано */
 async function loadCast(id) {
-    const { data } = await shiki(() => GraphQl.animes({ ids: `"${id}"`, limit: 1 }).POST(NOTED), { priority: 3 });
+    const response = await shiki(() => GraphQl.animes({ ids: `"${id}"`, limit: 1 }).POST(NOTED), { priority: 3 });
+    const { data } = await withHidden(response, [id], NOTED);
     const noted = (x) => x.character.description?.length ?? 0;
 
     return (data.animes[0] ? castOf(data.animes[0]) : [])

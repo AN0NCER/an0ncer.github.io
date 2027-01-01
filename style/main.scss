@@ -14,6 +14,18 @@
     src: url('/style/fonts/NovaSquare.ttf') format('truetype');
 }
 
+// Высота зоны часов: больше нуля, только если страница открыта приложением «Без полосы»
+:root {
+    --sat: env(safe-area-inset-top, 0px);
+}
+
+// iPhone считает короткую страницу ниже экрана на высоту зоны часов: снизу остаётся пустая полоса
+@media (display-mode: standalone) {
+    html {
+        min-height: 100vh;
+    }
+}
+
 * {
     margin: 0;
     padding: 0;

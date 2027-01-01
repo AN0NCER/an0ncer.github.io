@@ -2,8 +2,23 @@ import { GraphQl } from "../../modules/api.shiki.js";
 import { Sleep } from "../../modules/functions.js";
 import { ACardH } from "./mod_card.js";
 import { Jikan } from "../../modules/api.jikan.js";
+import { Rip } from "../../modules/api.rip.js";
+import { onlyHidden, withHidden } from "../../modules/tun.hidden.js";
 import { IsLogged } from "../search.js";
 import { GetFilter } from "./mod_w_filter.js";
+
+const FIELDS = ["id", { "poster": ["main2xUrl"] }, "name", "russian", "kind", "season", "episodesAired", "episodes", "status", { "statusesStats": ["status", "count"] }, "score", { "userRate": ["status", "id"] }, { "airedOn": ["year"] }];
+
+/** Постер и число зрителей приходят из MAL */
+const MAL_FIELDS = ["id", "name", "russian", "kind", "season", "episodesAired", "episodes", "status", "score", { "userRate": ["status", "id"] }, { "airedOn": ["year"] }];
+
+const cardOf = (id) => document.querySelector(`.results > .card-anime-h[data-id="${id}"]`);
+
+/** Карточка аниме с Shikimori */
+function genCard(anime) {
+    anime.personen = anime.statusesStats.reduce((sum, item) => sum + item.count, 0);
+    return new ACardH({ isLogged: IsLogged }).gen({ anime, redirects: { image: "poster.main2xUrl" } }, 'div');
+}
 
 export class TInfo {
     static genre({ g, info } = {}) {
@@ -54,34 +69,58 @@ class IOEngine {
         this.controller.abort({ name: "tabort" });
     }
 
-    fetchAnimes(params, e = () => { }) {
+    /**
+     * @param {Object} params
+     * @param {(animes: Object[]) => void} e
+     * @param {Promise<string[]> | null} hidden - поиск того, чего нет на Shikimori: один раз, вместе с первой страницей
+     */
+    fetchAnimes(params, e = () => { }, hidden = params.search && !params.page ? Rip.find(params) : null) {
         const { signal } = this.controller;
         GraphQl.animes(params, async (response) => {
             if (response.failed) {
                 if (response.status == 429) {
                     await Sleep(1200);
-                    return this.fetchAnimes(queryParams);
+                    if (signal.aborted) return;
+                    return this.fetchAnimes(params, e, hidden);
                 }
                 return;
             }
 
             const { animes } = response.data;
 
-            const card = new ACardH({ isLogged: IsLogged });
-            $('.results-wrapper').removeClass('load');
             $(`.results > .load-wrapper`).remove();
+            animes.forEach(anime => $(`.results-wrapper > .results`).append(genCard(anime)));
 
-            animes.forEach(anime => {
-                anime.personen = anime.statusesStats.reduce((sum, item) => sum + item.count, 0);
-                $(`.results-wrapper > .results`).append(card.gen({ anime, redirects: { image: "poster.main2xUrl" } }, 'div'));
-            });
+            const adding = hidden ? this.#addHidden(hidden, signal) : null;
 
-            if (animes.length == 0) {
+            // Пока ничего нет, ждём: могут найтись скрытые
+            if (animes.length == 0) await adding;
+            if (signal.aborted) return;
+
+            $('.results-wrapper').removeClass('load');
+
+            if ($(`.results > .card-anime-h`).length == 0) {
                 TTSearch.instance.empty();
             }
 
             e(animes);
-        }, signal).POST(["id", { "poster": ["main2xUrl"] }, "name", "russian", "kind", "season", "episodesAired", "episodes", "status", { "statusesStats": ["status", "count"] }, "score", { "userRate": ["status", "id"] }, { "airedOn": ["year"] }], IsLogged);
+        }, signal).POST(FIELDS, IsLogged);
+    }
+
+    /** Ставит скрытые аниме на их места в выдаче */
+    async #addHidden(search, signal) {
+        const ids = await search;
+        const animes = await onlyHidden(ids.filter(id => !cardOf(id)), FIELDS, IsLogged).catch(() => []);
+        if (signal.aborted) return;
+
+        for (const anime of animes) {
+            const id = String(anime.id);
+            if (cardOf(id)) continue;
+
+            const before = ids.slice(0, ids.indexOf(id)).reverse().map(cardOf).find(Boolean);
+            if (before) $(before).after(genCard(anime));
+            else $(`.results`).prepend(genCard(anime));
+        }
     }
 }
 
@@ -153,17 +192,18 @@ class DefaultSearch extends IOEngine {
         super.search(value);
         this.params.search = `"${value}"`;
         this.page = 1;
+        this.query = { ...this.params, ...GetFilter() };
         this.#search();
     }
 
     next() {
-        const { params } = this;
+        const { query } = this;
         this.page++;
 
         $(`.results`).append(`<div class="load-wrapper"><span class="loader"></span></div>`);
 
-        this.fetchAnimes({ ...params, page: this.page }, (animes) => {
-            if (animes.length >= params.limit) {
+        this.fetchAnimes({ ...query, page: this.page }, (animes) => {
+            if (animes.length >= query.limit) {
                 return this.observer.observe($('.results-wrapper > .sentinel')[0]);
             }
             TTSearch.instance.end();
@@ -171,8 +211,7 @@ class DefaultSearch extends IOEngine {
     }
 
     #search() {
-        const { params } = this;
-        this.fetchAnimes({ ...params, ...GetFilter() }, (animes) => {
+        this.fetchAnimes(this.query, (animes) => {
             if (animes.length >= this.params.limit) {
                 return this.observer.observe($('.results-wrapper > .sentinel')[0]);
             }
@@ -275,10 +314,14 @@ class StudioSearch extends IOEngine {
             if (response.failed) {
                 if (response.status == 429) {
                     await Sleep(1200);
+                    if (signal.aborted) return;
                     return this.#anime({ ids, mal });
                 }
-                return resolve();
+                return;
             }
+
+            await withHidden(response, ids, MAL_FIELDS, IsLogged);
+            if (signal.aborted) return;
 
             const { animes } = response.data;
             const card = new ACardH({ isLogged: IsLogged });
@@ -286,13 +329,11 @@ class StudioSearch extends IOEngine {
             $('.results-wrapper').removeClass('load');
             $(`.results > .load-wrapper`).remove();
 
-            for (let i = 0; i < mal.length; i++) {
-                const el = mal[i];
-                const index = animes.findIndex(x => x.id == el.id);
-                mal[i] = { ...el, ...animes[index] };
-            }
+            mal.forEach(el => {
+                const found = animes.find(x => x.id == el.id);
+                if (!found) return;
 
-            mal.forEach(anime => {
+                const anime = { ...el, ...found };
                 if ($(`.results > .card-anime-h[data-id="${anime.id}"]`).length !== 0) return;
                 $(`.results`).append(card.gen({ anime, mal: { score: anime.mscore } }, 'div'));
             });
@@ -301,7 +342,7 @@ class StudioSearch extends IOEngine {
                 return this.observer.observe($('.results-wrapper > .sentinel')[0]);
             }
             TTSearch.instance.end();
-        }, signal).POST(["id", "name", "russian", "kind", "season", "episodesAired", "episodes", "status", "score", { "userRate": ["status", "id"] }, { "airedOn": ["year"] }], IsLogged);
+        }, signal).POST(MAL_FIELDS, IsLogged);
     }
 }
 
@@ -395,10 +436,14 @@ class SeasonSearch extends IOEngine {
             if (response.failed) {
                 if (response.status == 429) {
                     await Sleep(1200);
+                    if (signal.aborted) return;
                     return this.#anime({ ids, mal });
                 }
-                return resolve();
+                return;
             }
+
+            await withHidden(response, ids, MAL_FIELDS, IsLogged);
+            if (signal.aborted) return;
 
             const { animes } = response.data;
             const card = new ACardH({ isLogged: IsLogged });
@@ -406,13 +451,11 @@ class SeasonSearch extends IOEngine {
             $(`.results > .load-wrapper`).remove();
             $('.results-wrapper').removeClass('load');
 
-            for (let i = 0; i < mal.length; i++) {
-                const el = mal[i];
-                const index = animes.findIndex(x => x.id == el.id);
-                mal[i] = { ...el, ...animes[index] };
-            }
+            mal.forEach(el => {
+                const found = animes.find(x => x.id == el.id);
+                if (!found) return;
 
-            mal.forEach(anime => {
+                const anime = { ...el, ...found };
                 if ($(`.results > .card-anime-h[data-id="${anime.id}"]`).length !== 0) return;
                 $(`.results`).append(card.gen({ anime, mal: { score: anime.mscore } }, 'div'));
             });
@@ -421,7 +464,7 @@ class SeasonSearch extends IOEngine {
                 return this.observer.observe($('.results-wrapper > .sentinel')[0]);
             }
             TTSearch.instance.end();
-        }, signal).POST(["id", "name", "russian", "kind", "season", "episodesAired", "episodes", "status", "score", { "userRate": ["status", "id"] }, { "airedOn": ["year"] }], IsLogged);
+        }, signal).POST(MAL_FIELDS, IsLogged);
     }
 }
 

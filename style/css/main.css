@@ -11,6 +11,15 @@
   font-family: "Nova Square";
   src: url("/style/fonts/NovaSquare.ttf") format("truetype");
 }
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+}
+
+@media (display-mode: standalone) {
+  html {
+    min-height: 100vh;
+  }
+}
 * {
   margin: 0;
   padding: 0;

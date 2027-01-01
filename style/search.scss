@@ -20,14 +20,14 @@ body {
 .body-wrapper {
     display: flex;
     flex-direction: column;
-    margin: 20px auto 0 auto;
+    margin: max(20px, calc(var(--sat) + 10px)) auto 0 auto;
     max-width: 900px;
     gap: 10px;
 
     padding-bottom: max(20px, var(--menu-height-safe));
 
     @media screen and (max-width: 940px) {
-        margin: 20px max(10px, var(--sar)) 0 max(10px, var(--sal));
+        margin: max(20px, calc(var(--sat) + 10px)) max(10px, var(--sar)) 0 max(10px, var(--sal));
     }
 
     &.search {

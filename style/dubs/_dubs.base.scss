@@ -54,7 +54,7 @@ a {
 // ---------- шапка ----------
 
 header {
-    padding: max(20px, var(--sat)) var(--gutter) 0px;
+    padding: max(20px, calc(var(--sat) + 10px)) var(--gutter) 0px;
     display: flex;
     flex-direction: column;
     gap: 10px;

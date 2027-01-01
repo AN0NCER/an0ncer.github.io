@@ -12,7 +12,7 @@
         padding-bottom: max(var(--sab), 10px) !important;
 
         .wrapper {
-            max-height: 100dvh;
+            max-height: calc(100dvh - var(--sat));
 
             .window-bar {
                 margin-top: 10px;

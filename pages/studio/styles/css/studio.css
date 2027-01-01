@@ -47,7 +47,7 @@ a {
 }
 
 header {
-  padding: max(20px, var(--sat)) var(--gutter) 0px;
+  padding: max(20px, var(--sat) + 10px) var(--gutter) 0px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -455,7 +455,7 @@ body.-noscrol {
 }
 .windowed-right .window-content .content-wraper,
 .windowed-right .window-content .content-wrapper {
-  padding-top: 20px;
+  padding-top: max(20px, var(--sat) + 10px);
   padding-left: calc(env(safe-area-inset-left) + 20px);
   padding-right: calc(env(safe-area-inset-right) + 20px);
   padding-bottom: max(20px, env(safe-area-inset-bottom));
@@ -1480,7 +1480,7 @@ header .page-controll-wrapper .share-btn.-done {
   }
   .titles-controls {
     position: sticky;
-    top: 0;
+    top: var(--sat);
     z-index: 5;
     margin: 0 -6px;
     padding: 10px 6px;

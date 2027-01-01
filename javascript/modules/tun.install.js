@@ -21,7 +21,7 @@ const CAM = [
     { s: 2.2, x: 152.75, y: 336 }
 ];
 
-const DEFAULT = { icon: 'classic', bar: 'solid', name: NAMES[0] };
+const DEFAULT = { icon: 'classic', bar: 'clear', name: NAMES[0] };
 
 /** Строка, которую можно выбрать (у варианта нет пометки `soon`) */
 const usable = (bar) => BARS.ios.some((b) => b.id === bar && !b.soon);

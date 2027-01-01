@@ -3,6 +3,7 @@
     --sar: env(safe-area-inset-right);
     --sab: env(safe-area-inset-bottom);
     --sal: env(safe-area-inset-left);
+    --search-top: max(20px, calc(var(--sat) + 10px));
 }
 
 html,
@@ -26,6 +27,10 @@ body {
     height: 100dvh;
     background: #101318;
     scrollbar-width: none;
+
+    @media (display-mode: standalone) {
+        height: 100vh;
+    }
 
     &>.wrapper {
         width: 100%;

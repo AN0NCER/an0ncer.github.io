@@ -108,6 +108,9 @@ function AddNotifycation() {
             }
             for (let i = 0; i < response.length; i++) {
                 const element = response[i];
+                // Данных об аниме может не быть
+                if (!element.linked) continue;
+
                 if (element.kind == "episode" && $(`.notifycation[data-id="${element.id}"]`).length == 0) {
                     $('.content-notifycation').append(GENERATE().episode(element));
                 } else if (element.kind == "released" && $(`.notifycation[data-id="${element.id}"]`).length == 0) {

@@ -1,7 +1,10 @@
 import { Sleep } from "../../modules/functions.js";
 import { GraphQl } from "../../modules/api.shiki.js";
+import { withHidden } from "../../modules/tun.hidden.js";
 import { IsLogged } from "../search.js";
 import { ACardH } from "./mod_card.js";
+
+const FIELDS = ["id", { "poster": ["main2xUrl"] }, "name", "russian", "kind", "season", "episodesAired", "episodes", "status", { "statusesStats": ["status", "count"] }, "score", { "userRate": ["status", "id"] }, { "airedOn": ["year"] }];
 
 export let HistoryLoaded = false;
 
@@ -95,12 +98,12 @@ function fetchHistory() {
                 if (response.failed) {
                     if (response.status === 429) {
                         await Sleep(2000);
-                        return _fetch(data);
+                        return resolve(_fetch(data));
                     }
                     return resolve(null);
                 }
-                return resolve(response);
-            }).POST(["id", { "poster": ["main2xUrl"] }, "name", "russian", "kind", "season", "episodesAired", "episodes", "status", { "statusesStats": ["status", "count"] }, "score", { "userRate": ["status", "id"] }, { "airedOn": ["year"] }], IsLogged)
+                return resolve(withHidden(response, data, FIELDS, IsLogged));
+            }).POST(FIELDS, IsLogged)
         });
     }
 
@@ -121,6 +124,7 @@ function fetchHistory() {
 
         data.forEach(id => {
             const anime = animes.find(x => x.id == id);
+            if (!anime) return;
 
             anime.personen = anime.statusesStats.reduce((sum, item) => sum + item.count, 0);
             $(`.history-list`).append(card.gen({ anime, redirects: { image: "poster.main2xUrl" } }, "a"));

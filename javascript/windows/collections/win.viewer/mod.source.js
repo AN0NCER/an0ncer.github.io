@@ -1,5 +1,6 @@
 import { GraphQl } from "../../../modules/api.shiki.js";
 import { Sleep } from "../../../modules/functions.js";
+import { withHidden } from "../../../modules/tun.hidden.js";
 
 /**
  * Ровно то, что просит `ACard.GenV2`: постер, название, год и оценка.
@@ -40,7 +41,7 @@ export function createSource({ fields = FIELDS, logged = false, onload = () => {
          * Догрузить очередную порцию
          * @param {number[]} ids
          * @returns {Promise<{ok: boolean, missing: number[]}>} missing —
-         *  чего не оказалось на Shikimori (аниме удалили)
+         *  о чём ничего не нашлось
          */
         async load(ids) {
             const need = ids.map(Number).filter(id => id > 0 && !cache.has(id));
@@ -64,7 +65,7 @@ export function createSource({ fields = FIELDS, logged = false, onload = () => {
                     return ask(chunk, false);
                 }
 
-                return response;
+                return withHidden(response, chunk, fields, logged);
             };
 
             try {

@@ -33,6 +33,17 @@ body {
         max-width: 1100px;
         margin: 0 auto;
         padding-bottom: var(--menu-height-safe);
+
+        // Под часами карточки не видны над прилипшим заголовком группы
+        &::before {
+            content: '';
+            position: fixed;
+            inset: 0 0 auto;
+            z-index: 5;
+            height: var(--sat);
+            background: $main_bg;
+            pointer-events: none;
+        }
     }
 }
 

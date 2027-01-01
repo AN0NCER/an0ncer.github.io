@@ -76,7 +76,7 @@ body.-noscrol {
 
         .content-wraper,
         .content-wrapper {
-            padding-top: 20px;
+            padding-top: max(20px, calc(var(--sat) + 10px));
             padding-left: calc(env(safe-area-inset-left) + 20px);
             padding-right: calc(env(safe-area-inset-right) + 20px);
             padding-bottom: max(20px, env(safe-area-inset-bottom));

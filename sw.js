@@ -1,5 +1,5 @@
-const version = /*@asm:version*/'3.5.0'/*@asm*/;
-const hash = /*@asm:hash*/"f8127"/*@asm*/;
+const version = /*@asm:version*/'3.5.1'/*@asm*/;
+const hash = /*@asm:hash*/"62ee5"/*@asm*/;
 
 const cacheName = `pwa-tunime-${hash}-v${version}`;
 const cachePrefix = 'pwa-tunime-';
@@ -20,20 +20,20 @@ const appShellFilesToCache = [
     // @asm:files:begin
     // Директория: /
     { path: "/404.html", hash: "44925597", size: 2428 },
-    { path: "/404a.html", hash: "4e447510", size: 17799 },
-    { path: "/collections.html", hash: "5c4974ac", size: 28172 },
-    { path: "/downloads.html", hash: "c6265b5a", size: 19976 },
-    { path: "/dubs.html", hash: "1b095399", size: 14513 },
-    { path: "/index.html", hash: "5e3a2522", size: 31981 },
-    { path: "/list.html", hash: "5e6d1d08", size: 63761 },
-    { path: "/login.html", hash: "00286620", size: 20878 },
+    { path: "/404a.html", hash: "17a54130", size: 17883 },
+    { path: "/collections.html", hash: "6a013621", size: 28257 },
+    { path: "/downloads.html", hash: "ae8dfe0b", size: 20061 },
+    { path: "/dubs.html", hash: "4a490669", size: 14597 },
+    { path: "/index.html", hash: "3c94ca80", size: 32085 },
+    { path: "/list.html", hash: "881294bd", size: 63846 },
+    { path: "/login.html", hash: "da59c072", size: 20890 },
     { path: "/manifest.json", hash: "85d58cdf", size: 874 },
-    { path: "/search.html", hash: "3acd0d00", size: 23505 },
-    { path: "/settings.html", hash: "2bc78650", size: 13326 },
-    { path: "/studio.html", hash: "cb9fecfd", size: 19466 },
+    { path: "/search.html", hash: "43782d3c", size: 23590 },
+    { path: "/settings.html", hash: "d2abafea", size: 13411 },
+    { path: "/studio.html", hash: "8d88cc39", size: 19550 },
     { path: "/tplayer.html", hash: "aedc4dfc", size: 21598 },
-    { path: "/user.html", hash: "9e8460bc", size: 6941 },
-    { path: "/watch.html", hash: "93e1b3c2", size: 111145 },
+    { path: "/user.html", hash: "ec3d9927", size: 7025 },
+    { path: "/watch.html", hash: "80d9c22e", size: 111229 },
     // Директория: /images
     { path: "/images/ava.webp", hash: "741c9c83", size: 74142 },
     { path: "/images/collections.png", hash: "abeaf397", size: 75664 },
@@ -123,9 +123,11 @@ const appShellFilesToCache = [
     { path: "/javascript/modules/Windows.js", hash: "c98d1c47", size: 3866 },
     { path: "/javascript/modules/api.jikan.js", hash: "f92e0d04", size: 7177 },
     { path: "/javascript/modules/api.kodik.js", hash: "0e0a4ee0", size: 1681 },
-    { path: "/javascript/modules/api.shiki.js", hash: "ec200092", size: 17364 },
+    { path: "/javascript/modules/api.rip.js", hash: "0fb97bee", size: 3720 },
+    { path: "/javascript/modules/api.shiki.js", hash: "ed2783f7", size: 16222 },
     { path: "/javascript/modules/api.tunime.js", hash: "eccc76df", size: 20279 },
     { path: "/javascript/modules/functions.js", hash: "190f522f", size: 18262 },
+    { path: "/javascript/modules/shiki.query.js", hash: "ca311fc6", size: 1443 },
     { path: "/javascript/modules/shiki.queue.js", hash: "917e3815", size: 4831 },
     { path: "/javascript/modules/tun.advice.js", hash: "7e23b33b", size: 5457 },
     { path: "/javascript/modules/tun.animate.js", hash: "969c5a0a", size: 3711 },
@@ -135,8 +137,9 @@ const appShellFilesToCache = [
     { path: "/javascript/modules/tun.dom.js", hash: "a7703f22", size: 347 },
     { path: "/javascript/modules/tun.events.js", hash: "0e45b5a0", size: 3944 },
     { path: "/javascript/modules/tun.favorites.js", hash: "369ed08a", size: 2018 },
-    { path: "/javascript/modules/tun.frames.js", hash: "e3ee42a5", size: 2244 },
+    { path: "/javascript/modules/tun.frames.js", hash: "d7d8d513", size: 2342 },
     { path: "/javascript/modules/tun.friends.js", hash: "f2553489", size: 4262 },
+    { path: "/javascript/modules/tun.hidden.js", hash: "a2b3abaa", size: 3072 },
     { path: "/javascript/modules/tun.island.js", hash: "52040a6f", size: 17009 },
     { path: "/javascript/modules/tun.lane.js", hash: "8329cb74", size: 1411 },
     { path: "/javascript/modules/tun.notification.js", hash: "aa1a277e", size: 9993 },
@@ -171,7 +174,7 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/collections/mod.header.js", hash: "c4419af8", size: 15141 },
     { path: "/javascript/pages/collections/mod.page.header.js", hash: "682f7dae", size: 5067 },
     { path: "/javascript/pages/collections/mod.preview.js", hash: "a6901729", size: 3380 },
-    { path: "/javascript/pages/collections/mod.render.js", hash: "9b138de4", size: 12614 },
+    { path: "/javascript/pages/collections/mod.render.js", hash: "db779cc0", size: 12724 },
     { path: "/javascript/pages/collections/mod.search.js", hash: "40a2901e", size: 6820 },
     // Директория: /javascript/pages/downloads
     { path: "/javascript/pages/downloads/mod_manager.js", hash: "a57ec467", size: 19071 },
@@ -180,23 +183,24 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/downloads/mod_voice.js", hash: "47c79758", size: 7387 },
     // Директория: /javascript/pages/index
     { path: "/javascript/pages/index/mod_account.js", hash: "4513ca1d", size: 3811 },
-    { path: "/javascript/pages/index/mod_animes.js", hash: "a150c6fd", size: 4428 },
+    { path: "/javascript/pages/index/mod_animes.js", hash: "830c1152", size: 4975 },
     { path: "/javascript/pages/index/mod_github.js", hash: "14845ba3", size: 3769 },
     { path: "/javascript/pages/index/mod_history_watch.js", hash: "49d95404", size: 5552 },
-    { path: "/javascript/pages/index/mod_notify.js", hash: "6d5cab57", size: 19096 },
+    { path: "/javascript/pages/index/mod_notify.js", hash: "7500fb78", size: 19220 },
     { path: "/javascript/pages/index/mod_trailers.js", hash: "8b8a3efd", size: 12522 },
     { path: "/javascript/pages/index/mod_trailers_animation.js", hash: "4fb6ce54", size: 2092 },
     { path: "/javascript/pages/index/mod_update.js", hash: "6c233411", size: 34683 },
     { path: "/javascript/pages/index/mod_window.js", hash: "fc9bd881", size: 1521 },
     // Директория: /javascript/pages/list
-    { path: "/javascript/pages/list/mod.collections.js", hash: "5a65a175", size: 12406 },
-    { path: "/javascript/pages/list/mod_alist.js", hash: "f66d3191", size: 13680 },
+    { path: "/javascript/pages/list/mod.collections.js", hash: "c53ed4fd", size: 12572 },
+    { path: "/javascript/pages/list/mod.hidden.js", hash: "d9e155b8", size: 7043 },
+    { path: "/javascript/pages/list/mod_alist.js", hash: "7f708503", size: 14785 },
     { path: "/javascript/pages/list/mod_carousel.js", hash: "270cc341", size: 2460 },
-    { path: "/javascript/pages/list/mod_core.js", hash: "ccf528e5", size: 14908 },
+    { path: "/javascript/pages/list/mod_core.js", hash: "f4873295", size: 13717 },
     { path: "/javascript/pages/list/mod_filter.js", hash: "f6243f8d", size: 3320 },
     { path: "/javascript/pages/list/mod_html.js", hash: "7cb6a276", size: 6431 },
-    { path: "/javascript/pages/list/mod_search.js", hash: "66ba3f49", size: 7647 },
-    { path: "/javascript/pages/list/mod_ui.js", hash: "3556ba05", size: 3928 },
+    { path: "/javascript/pages/list/mod_search.js", hash: "8476890a", size: 8530 },
+    { path: "/javascript/pages/list/mod_ui.js", hash: "45aff9ad", size: 4180 },
     // Директория: /javascript/pages/list/mod.rate
     { path: "/javascript/pages/list/mod.rate/mod.extra.js", hash: "e159e5dd", size: 3224 },
     { path: "/javascript/pages/list/mod.rate/mod.hold.js", hash: "ab7ed76d", size: 3874 },
@@ -207,9 +211,9 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/search/mod_card.js", hash: "2fe98da6", size: 7570 },
     { path: "/javascript/pages/search/mod_dubs.js", hash: "2935b938", size: 7157 },
     { path: "/javascript/pages/search/mod_genres.js", hash: "e8d693fd", size: 65240 },
-    { path: "/javascript/pages/search/mod_history.js", hash: "036032cf", size: 5071 },
+    { path: "/javascript/pages/search/mod_history.js", hash: "689f36a2", size: 5234 },
     { path: "/javascript/pages/search/mod_popular.js", hash: "fd1c0bd4", size: 2396 },
-    { path: "/javascript/pages/search/mod_search.js", hash: "56466380", size: 18614 },
+    { path: "/javascript/pages/search/mod_search.js", hash: "fad50f20", size: 20344 },
     { path: "/javascript/pages/search/mod_seasons.js", hash: "4d18a1a6", size: 1833 },
     { path: "/javascript/pages/search/mod_studios.js", hash: "f209ecee", size: 3750 },
     { path: "/javascript/pages/search/mod_w_filter.js", hash: "23ace84f", size: 8305 },
@@ -247,11 +251,12 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/watch/mod.db.js", hash: "ea9dc167", size: 3827 },
     { path: "/javascript/pages/watch/mod.detour.js", hash: "eaeec230", size: 13371 },
     { path: "/javascript/pages/watch/mod.episode.win.js", hash: "d85e18bf", size: 5087 },
+    { path: "/javascript/pages/watch/mod.hidden.js", hash: "88b8ba5c", size: 990 },
     { path: "/javascript/pages/watch/mod.note.editor.js", hash: "77aaa68e", size: 50525 },
     { path: "/javascript/pages/watch/mod.note.js", hash: "994e546a", size: 10675 },
     { path: "/javascript/pages/watch/mod.notice.js", hash: "b886bdb5", size: 12984 },
     { path: "/javascript/pages/watch/mod.notifi.js", hash: "9de8db6a", size: 4691 },
-    { path: "/javascript/pages/watch/mod.resource.js", hash: "7cf9fd95", size: 26457 },
+    { path: "/javascript/pages/watch/mod.resource.js", hash: "1c98bf03", size: 26783 },
     { path: "/javascript/pages/watch/mod.score.js", hash: "a315fa96", size: 7790 },
     { path: "/javascript/pages/watch/mod.synch.js", hash: "74b8beda", size: 8073 },
     { path: "/javascript/pages/watch/mod.track.js", hash: "b70ccbd0", size: 7745 },
@@ -264,14 +269,14 @@ const appShellFilesToCache = [
     { path: "/javascript/pages/watch/mod_player.js", hash: "097ea619", size: 27100 },
     { path: "/javascript/pages/watch/mod_private.js", hash: "58bbf302", size: 313 },
     { path: "/javascript/pages/watch/mod_transition.js", hash: "e81bb648", size: 6228 },
-    { path: "/javascript/pages/watch/mod_ui.js", hash: "44bd28cd", size: 13928 },
+    { path: "/javascript/pages/watch/mod_ui.js", hash: "d4c1d2f7", size: 13966 },
     { path: "/javascript/pages/watch/mod_wscore.js", hash: "9a57c260", size: 35113 },
     { path: "/javascript/pages/watch/room.guest.client.js", hash: "89ff47ec", size: 13010 },
     { path: "/javascript/pages/watch/room.owner.client.js", hash: "990978de", size: 8842 },
     // Директория: /javascript/pages/watch/mod.cid
     { path: "/javascript/pages/watch/mod.cid/mod.controls.js", hash: "24908fb2", size: 2435 },
     { path: "/javascript/pages/watch/mod.cid/mod.owner.js", hash: "a507ad9f", size: 3513 },
-    { path: "/javascript/pages/watch/mod.cid/mod.source.js", hash: "b7d61af1", size: 5439 },
+    { path: "/javascript/pages/watch/mod.cid/mod.source.js", hash: "f91db201", size: 5526 },
     { path: "/javascript/pages/watch/mod.cid/mod.strip.js", hash: "5543acff", size: 6094 },
     // Директория: /javascript/pages/watch/mod.dub
     { path: "/javascript/pages/watch/mod.dub/mod.franchise.js", hash: "e80a8c95", size: 5781 },
@@ -320,7 +325,7 @@ const appShellFilesToCache = [
     { path: "/javascript/windows/character/win.frame.js", hash: "9d431f48", size: 10887 },
     // Директория: /javascript/windows/collections
     { path: "/javascript/windows/collections/mod.confirm.js", hash: "c9c3c8b5", size: 1055 },
-    { path: "/javascript/windows/collections/win.anime.js", hash: "3d05edb2", size: 18145 },
+    { path: "/javascript/windows/collections/win.anime.js", hash: "d66a896d", size: 18188 },
     { path: "/javascript/windows/collections/win.editor.js", hash: "8918891e", size: 16930 },
     { path: "/javascript/windows/collections/win.selector.js", hash: "9591b316", size: 15803 },
     { path: "/javascript/windows/collections/win.sorting.js", hash: "695962d7", size: 8889 },
@@ -331,7 +336,7 @@ const appShellFilesToCache = [
     { path: "/javascript/windows/collections/win.anime/mod.list.js", hash: "447c2566", size: 6235 },
     { path: "/javascript/windows/collections/win.anime/mod.search.js", hash: "62ff4548", size: 5025 },
     { path: "/javascript/windows/collections/win.anime/mod.selection.js", hash: "8ea32cae", size: 3062 },
-    { path: "/javascript/windows/collections/win.anime/mod.source.js", hash: "f68f90af", size: 6111 },
+    { path: "/javascript/windows/collections/win.anime/mod.source.js", hash: "e7b4e4fa", size: 6399 },
     // Директория: /javascript/windows/collections/win.editor
     { path: "/javascript/windows/collections/win.editor/mod.draft.js", hash: "fa978ce0", size: 2913 },
     { path: "/javascript/windows/collections/win.editor/mod.type.js", hash: "747019c2", size: 4920 },
@@ -347,7 +352,7 @@ const appShellFilesToCache = [
     // Директория: /javascript/windows/collections/win.viewer
     { path: "/javascript/windows/collections/win.viewer/mod.grid.js", hash: "8227a179", size: 4107 },
     { path: "/javascript/windows/collections/win.viewer/mod.owner.js", hash: "36833f16", size: 2814 },
-    { path: "/javascript/windows/collections/win.viewer/mod.source.js", hash: "dbbda425", size: 3723 },
+    { path: "/javascript/windows/collections/win.viewer/mod.source.js", hash: "f395f29c", size: 3787 },
     // Директория: /javascript/windows/settings
     { path: "/javascript/windows/settings/win.notification.setup.js", hash: "60e97f29", size: 9351 },
     // Директория: /pages/404
@@ -363,14 +368,14 @@ const appShellFilesToCache = [
     // Директория: /pages/404a
     { path: "/pages/404a/404a.js", hash: "ca564bcd", size: 7383 },
     // Директория: /pages/404a/styles/css
-    { path: "/pages/404a/styles/css/404a.css", hash: "8d9730c8", size: 19296 },
+    { path: "/pages/404a/styles/css/404a.css", hash: "2e0256c9", size: 19303 },
     // Директория: /pages/dubs
     { path: "/pages/dubs/dubs.js", hash: "0abaf6f9", size: 8102 },
     // Директория: /pages/dubs/modules
     { path: "/pages/dubs/modules/mod.render.js", hash: "6f588270", size: 10539 },
     { path: "/pages/dubs/modules/mod.state.js", hash: "2db4f9ec", size: 4735 },
     // Директория: /pages/dubs/styles/css
-    { path: "/pages/dubs/styles/css/dubs.css", hash: "7e83cf6b", size: 20444 },
+    { path: "/pages/dubs/styles/css/dubs.css", hash: "e65288e8", size: 20475 },
     // Директория: /pages/dubs/windows
     { path: "/pages/dubs/windows/win.sort.js", hash: "9d44e25e", size: 3329 },
     // Директория: /pages/login
@@ -382,7 +387,7 @@ const appShellFilesToCache = [
     { path: "/pages/login/modules/mod.scene.js", hash: "82c9c0ad", size: 14494 },
     { path: "/pages/login/modules/mod.view.js", hash: "f56fc35a", size: 3161 },
     // Директория: /pages/login/styles/css
-    { path: "/pages/login/styles/css/login.css", hash: "f236d1b6", size: 13837 },
+    { path: "/pages/login/styles/css/login.css", hash: "8ab95f60", size: 13913 },
     // Директория: /pages/studio
     { path: "/pages/studio/studio.js", hash: "87da6465", size: 5980 },
     // Директория: /pages/studio/modules
@@ -393,7 +398,7 @@ const appShellFilesToCache = [
     { path: "/pages/studio/modules/mod.titles.js", hash: "2da9072e", size: 22564 },
     { path: "/pages/studio/modules/mod.ui.js", hash: "8ac6fb2b", size: 4232 },
     // Директория: /pages/studio/styles/css
-    { path: "/pages/studio/styles/css/studio.css", hash: "eb04aa53", size: 55909 },
+    { path: "/pages/studio/styles/css/studio.css", hash: "a34e4d2e", size: 55949 },
     // Директория: /pages/studio/windows
     { path: "/pages/studio/windows/win.genres.js", hash: "35333df2", size: 31929 },
     // Директория: /pages/user
@@ -438,7 +443,7 @@ const appShellFilesToCache = [
     { path: "/pages/user/modules/data.sets.js", hash: "9d6295d3", size: 79625 },
     { path: "/pages/user/modules/mod.advice.js", hash: "5db6c744", size: 2418 },
     { path: "/pages/user/modules/mod.blocks.js", hash: "ba65512a", size: 9223 },
-    { path: "/pages/user/modules/mod.character.js", hash: "c4b64648", size: 7661 },
+    { path: "/pages/user/modules/mod.character.js", hash: "351dfec4", size: 7854 },
     { path: "/pages/user/modules/mod.collection.js", hash: "4626d1b4", size: 2403 },
     { path: "/pages/user/modules/mod.columns.js", hash: "8bb7a486", size: 2993 },
     { path: "/pages/user/modules/mod.dock.js", hash: "1a4a5cbd", size: 6540 },
@@ -459,7 +464,7 @@ const appShellFilesToCache = [
     { path: "/pages/user/modules/mod.sort.js", hash: "176ea947", size: 3775 },
     { path: "/pages/user/modules/mod.source.js", hash: "b12dedf9", size: 15092 },
     { path: "/pages/user/modules/mod.taste.js", hash: "34eb93d5", size: 11406 },
-    { path: "/pages/user/modules/mod.titles.js", hash: "99b3e51e", size: 5561 },
+    { path: "/pages/user/modules/mod.titles.js", hash: "e5baba08", size: 6439 },
     { path: "/pages/user/modules/mod.view.js", hash: "afbcb299", size: 2343 },
     { path: "/pages/user/modules/mod.who.js", hash: "cfebf6ac", size: 588 },
     // Директория: /pages/user/styles/css
@@ -491,19 +496,19 @@ const appShellFilesToCache = [
     { path: "/pages/user/windows/win.report.js", hash: "92d6aea4", size: 7256 },
     { path: "/pages/user/windows/win.set.js", hash: "03b5daee", size: 7035 },
     // Директория: /style/css
-    { path: "/style/css/collections.css", hash: "3a00ceaf", size: 20698 },
-    { path: "/style/css/downloads.css", hash: "2e417433", size: 38689 },
-    { path: "/style/css/index.css", hash: "0dc0075f", size: 72455 },
-    { path: "/style/css/list.css", hash: "b1f9d32f", size: 35170 },
-    { path: "/style/css/main.css", hash: "a295f8c1", size: 852 },
+    { path: "/style/css/collections.css", hash: "ed8f81e1", size: 20916 },
+    { path: "/style/css/downloads.css", hash: "b40d169f", size: 38770 },
+    { path: "/style/css/index.css", hash: "717038c7", size: 72517 },
+    { path: "/style/css/list.css", hash: "c19ff6ea", size: 35374 },
+    { path: "/style/css/main.css", hash: "c2a9b672", size: 977 },
     { path: "/style/css/pop.island.css", hash: "37494687", size: 6755 },
     { path: "/style/css/pop.update.css", hash: "b096770e", size: 6138 },
-    { path: "/style/css/search.css", hash: "1f5eff0f", size: 97204 },
-    { path: "/style/css/settings.css", hash: "7ca252ae", size: 44497 },
+    { path: "/style/css/search.css", hash: "fdfe03bb", size: 97333 },
+    { path: "/style/css/settings.css", hash: "aaacc310", size: 44682 },
     { path: "/style/css/ticons.css", hash: "f21da079", size: 72707 },
     { path: "/style/css/tplayer.css", hash: "3c2ae5d7", size: 23830 },
     { path: "/style/css/verify.css", hash: "fdfe046c", size: 7716 },
-    { path: "/style/css/watch.css", hash: "e28fab0f", size: 73718 },
+    { path: "/style/css/watch.css", hash: "37890552", size: 73809 },
     // Директория: /style/css/min
     { path: "/style/css/min/swiper-bundle.min.css", hash: "ee1a5395", size: 16482 },
     // Директория: /style/fonts
@@ -520,20 +525,20 @@ const appShellFilesToCache = [
     { path: "/style/win/css/win.anime.css", hash: "4fb42650", size: 39671 },
     { path: "/style/win/css/win.character.css", hash: "33bd2fdd", size: 17612 },
     { path: "/style/win/css/win.dub.css", hash: "92a62291", size: 32273 },
-    { path: "/style/win/css/win.episode.css", hash: "33031f3f", size: 7902 },
-    { path: "/style/win/css/win.notification.css", hash: "c96581e8", size: 5208 },
+    { path: "/style/win/css/win.episode.css", hash: "2246f89b", size: 7921 },
+    { path: "/style/win/css/win.notification.css", hash: "7bd61c3e", size: 5227 },
     { path: "/style/win/css/win.rate.css", hash: "56ae876f", size: 8542 },
     { path: "/style/win/css/win.report.css", hash: "3ce14977", size: 8559 },
-    { path: "/style/win/css/win.rooms.create.css", hash: "364b211f", size: 27355 },
-    { path: "/style/win/css/win.rooms.css", hash: "9f3bbe37", size: 11922 },
+    { path: "/style/win/css/win.rooms.create.css", hash: "34c4f3c8", size: 27374 },
+    { path: "/style/win/css/win.rooms.css", hash: "91f49d02", size: 11941 },
     // Директория: /style/win/css/collections
-    { path: "/style/win/css/collections/win.anime.css", hash: "9cd88d0e", size: 20519 },
-    { path: "/style/win/css/collections/win.editor.css", hash: "33beb9d5", size: 11651 },
-    { path: "/style/win/css/collections/win.selector.css", hash: "b746d8cb", size: 17929 },
-    { path: "/style/win/css/collections/win.sorting.css", hash: "211cd617", size: 7823 },
-    { path: "/style/win/css/collections/win.viewer.css", hash: "ccaa6512", size: 14668 },
+    { path: "/style/win/css/collections/win.anime.css", hash: "e6588f90", size: 20538 },
+    { path: "/style/win/css/collections/win.editor.css", hash: "30579b81", size: 11670 },
+    { path: "/style/win/css/collections/win.selector.css", hash: "f1f899e0", size: 17948 },
+    { path: "/style/win/css/collections/win.sorting.css", hash: "fb5fcef4", size: 7842 },
+    { path: "/style/win/css/collections/win.viewer.css", hash: "61e9bd80", size: 14687 },
     // Директория: /style/win/css/setup
-    { path: "/style/win/css/setup/win.notification.setup.css", hash: "4d4fc23e", size: 16256 },
+    { path: "/style/win/css/setup/win.notification.setup.css", hash: "6ccbe32d", size: 16275 },
     // Директория: /style/window/win/css
     { path: "/style/window/win/css/win.character.css", hash: "91a1b97f", size: 20104 },
     { path: "/style/window/win/css/win.editor.character.css", hash: "c240565a", size: 7585 },

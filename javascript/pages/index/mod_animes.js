@@ -2,8 +2,14 @@ import { ACard } from "../../modules/AnimeCard.js";
 import { Kodik } from "../../modules/api.kodik.js";
 import { GraphQl } from "../../modules/api.shiki.js";
 import { Sleep } from "../../modules/functions.js";
+import { withHidden } from "../../modules/tun.hidden.js";
 
 const _limitAnime = 8;
+// Одно аниме приходит из Kodik по разу на озвучку
+const _limitUpdates = 40;
+// Запас: данных может не найтись
+const _spareUpdates = 2;
+const _updateFields = ["id", { poster: ["mainUrl"] }, "russian", { airedOn: ["year"] }, "score"];
 const _exclude_ids = {
     '': [60108], // Все
     4: [], // Комедия
@@ -76,7 +82,7 @@ export function LoadAnimeShikimori({ status = 'ongoing', limit = _limitAnime, ge
 export async function LoadUpdatetAnime() {
     const response = await Kodik.List({
         sort: 'updated_at',
-        limit: _limitAnime,
+        limit: _limitUpdates,
         types: 'anime-serial'
     });
 
@@ -85,17 +91,14 @@ export async function LoadUpdatetAnime() {
         return LoadUpdatetAnime();
     }
 
-    let ids = [];
-
-    for (let index = 0; index < response.results.length; index++) {
-        ids.push(response.results[index].shikimori_id);
-    }
+    const ids = [...new Set(response.results.map(x => x.shikimori_id).filter(Boolean).map(String))]
+        .slice(0, _limitAnime + _spareUpdates);
 
     _loadAnimes(ids)
 
     //Достает данные с shikimori cо взятых id из kodik сервера
     function _loadAnimes(ids) {
-        for (let i = 0; i < ids.length; i++) {
+        for (let i = 0; i < _limitAnime; i++) {
             $(`.section-update`).append(ACard.LoadV2({id: i}));
         }
         GraphQl.animes({ ids: `"${ids.toString()}"`, limit: ids.length }, async (response) => {
@@ -104,8 +107,13 @@ export async function LoadUpdatetAnime() {
                 return _loadAnimes(ids);
             }
 
+            await withHidden(response, ids, _updateFields);
+
             const element = $('.section-update');
-            const animes = response.data.animes;
+            // Свежие первыми, как в Kodik
+            const animes = response.data.animes
+                .sort((a, b) => ids.indexOf(String(a.id)) - ids.indexOf(String(b.id)))
+                .slice(0, _limitAnime);
 
             $(`.section-update`).empty();
 
@@ -115,7 +123,7 @@ export async function LoadUpdatetAnime() {
 
             _loadedUpdates = true;
             AnimeLoaded();
-        }).POST(["id", { poster: ["mainUrl"] }, "russian", { airedOn: ["year"] }, "score"]);
+        }).POST(_updateFields);
     }
 }
 

@@ -1,6 +1,8 @@
 import { OAuth } from "../../../core/main.core.js";
+import { Rip } from "../../../modules/api.rip.js";
 import { GraphQl } from "../../../modules/api.shiki.js";
 import { Sleep } from "../../../modules/functions.js";
+import { withHidden } from "../../../modules/tun.hidden.js";
 
 /** Поля карточки. userRate приезжает только с bearer-заголовком */
 const FIELDS = [
@@ -81,12 +83,12 @@ export function createSource() {
          * @param {number[]} ids
          * @param {(loaded: Object[]) => void} [onChunk] - пачка приехала;
          *  список можно дорисовывать, не дожидаясь остальных
-         * @returns {Promise<{ok: boolean, missing: number[]}>} missing —
-         *  чего не оказалось на Shikimori (аниме удалили)
+         * @returns {Promise<{ok: boolean, missing: number[], gone: number[]}>}
+         *  missing — о чём ничего не нашлось, gone — чего точно нет
          */
         async preload(ids, onChunk = () => { }) {
             const need = ids.map(Number).filter(id => id > 0 && !cache.has(id));
-            if (need.length === 0) return { ok: true, missing: [] };
+            if (need.length === 0) return { ok: true, missing: [], gone: [] };
 
             for (const chunk of chunks(need, CHUNK)) {
                 const response = await ask({
@@ -94,12 +96,14 @@ export function createSource() {
                     limit: chunk.length
                 });
 
-                if (response.failed) return { ok: false, missing: [] };
+                if (response.failed) return { ok: false, missing: [], gone: [] };
 
+                await withHidden(response, chunk, fields(), OAuth.auth);
                 onChunk(remember(response.data?.animes ?? []));
             }
 
-            return { ok: true, missing: need.filter(id => !cache.has(id)) };
+            const missing = need.filter(id => !cache.has(id));
+            return { ok: true, missing, gone: Rip.down ? [] : missing };
         },
 
         /**

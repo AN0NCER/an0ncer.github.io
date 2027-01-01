@@ -3,7 +3,7 @@
     min-height: 100dvh;
 
     .fixed-wrapper {
-        top: 60px;
+        top: calc(40px + var(--search-top));
         position: sticky;
         z-index: 5;
         background: #101318;

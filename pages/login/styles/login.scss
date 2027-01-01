@@ -28,6 +28,9 @@ $font: Manrope, system-ui, 'Segoe UI', sans-serif;
 
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 
+// Приложение «Без полосы»: при 100% страница на iPhone короче экрана на высоту зоны часов
+@media (display-mode: standalone) { html, body { height: 100vh; } }
+
 body {
     margin: 0;
     background: $screen;

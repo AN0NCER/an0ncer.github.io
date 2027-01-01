@@ -1,3 +1,4 @@
+import { Rip } from "./api.rip.js";
 import { GraphQl } from "./api.shiki.js";
 import { shiki } from "./shiki.queue.js";
 import { resource } from "./tun.resource.js";
@@ -7,6 +8,7 @@ import { resource } from "./tun.resource.js";
  */
 
 const DAY = 24 * 60 * 60 * 1000;
+const FIELDS = ['id', { poster: ['mainUrl'] }, { screenshots: ['id', 'originalUrl', 'x332Url'] }];
 
 /** @typedef {{ id: number, src: string, thumb: string }} TShot */
 /** @typedef {{ poster: string | null, shots: TShot[] }} TFrames */
@@ -16,8 +18,8 @@ export const framesOf = (id) => resource(`anime:${id}:frames`, {
     keep: 7 * DAY,
     load: async () => {
         const { data } = await shiki(() => GraphQl.animes({ ids: `"${id}"`, limit: 1 })
-            .POST(['id', { poster: ['mainUrl'] }, { screenshots: ['id', 'originalUrl', 'x332Url'] }]), { priority: 8 });
-        const anime = data.animes[0];
+            .POST(FIELDS), { priority: 8 });
+        const anime = data.animes[0] ?? (await Rip.animes([id], FIELDS))[0];
 
         return {
             data: {

@@ -309,7 +309,7 @@
     // Фильтры прилипают к верху, пока листаешь тайтлы
     .titles-controls {
         position: sticky;
-        top: 0;
+        top: var(--sat);
         z-index: 5;
         margin: 0 -6px;
         padding: 10px 6px;

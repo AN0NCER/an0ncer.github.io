@@ -1,6 +1,6 @@
 .windowed {
     .content-download {
-        max-height: 100dvh;
+        max-height: calc(100dvh - var(--sat));
 
         .content-wraper {
             padding-top: 0px;

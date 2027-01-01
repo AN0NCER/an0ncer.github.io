@@ -18,7 +18,7 @@
   --space: calc(62px + var(--bot));
 }
 .window-notification-setup .window-content .content-wrapper {
-  max-height: 100dvh;
+  max-height: calc(100dvh - var(--sat));
   overflow: auto;
   scrollbar-width: none;
 }
