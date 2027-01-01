@@ -1,3 +1,4 @@
+import { Rip } from "/javascript/modules/api.rip.js";
 import { GraphQl } from "/javascript/modules/api.shiki.js";
 import { shiki } from "/javascript/modules/shiki.queue.js";
 import { TCache } from "/javascript/modules/tun.cache.js";
@@ -18,10 +19,10 @@ const cache = new TCache();
 
 /**
  * @template T
- * @param {{ key: string, ask: (ids: number[]) => Promise<any[]>, pick: (item: any) => T, blank: object, name?: string, stale?: (entry: T) => boolean }} options
- *  ask — запрос, до 50 id; pick — что запомнить, blank — чем заменить, пока неизвестно, stale — запись пора спросить заново (показывается прежняя)
+ * @param {{ key: string, ask: (ids: number[]) => Promise<any[]>, rest?: (ids: number[]) => Promise<any[]>, pick: (item: any) => T, blank: object, name?: string, stale?: (entry: T) => boolean }} options
+ *  ask — запрос, до 50 id; rest — где искать то, чего в ответе нет; pick — что запомнить, blank — чем заменить, пока неизвестно, stale — запись пора спросить заново (показывается прежняя)
  */
-export function lookup({ key, ask, pick, blank, name = 'Аниме', stale = () => false }) {
+export function lookup({ key, ask, rest, pick, blank, name = 'Аниме', stale = () => false }) {
     /** @type {Map<number, T>} */
     const known = new Map();
     const asked = new Set();
@@ -39,6 +40,13 @@ export function lookup({ key, ask, pick, blank, name = 'Аниме', stale = () 
 
     const need = (id) => !known.has(id) || stale(known.get(id));
 
+    /** @returns {number[]} чего в списке не было */
+    const keep = (list, ids) => {
+        const found = new Set(list.map((x) => Number(x.id)));
+        for (const x of list) known.set(Number(x.id), { id: Number(x.id), ...pick(x) });
+        return ids.filter((id) => !found.has(id));
+    };
+
     async function load() {
         await open();
 
@@ -52,7 +60,14 @@ export function lookup({ key, ask, pick, blank, name = 'Аниме', stale = () 
             const part = ids.slice(i, i + LIMIT);
 
             try {
-                for (const x of await ask(part)) known.set(Number(x.id), { id: Number(x.id), ...pick(x) });
+                const missing = keep(await ask(part), part);
+
+                if (rest && missing.length > 0) {
+                    // Найденное показываем, не дожидаясь остального
+                    emit();
+                    keep(await rest(missing), missing);
+                }
+
                 for (const id of part) if (!known.has(id)) failed.add(id);
 
                 cache.put('requests', key, { list: [...known.values()].slice(-MAX) }, 30 * DAY);
@@ -101,10 +116,13 @@ const animes = (fields) => async (ids) => {
     return data.animes;
 };
 
+/** Чего нет на Shikimori, ищем в запасном источнике */
+const source = (fields) => ({ ask: animes(fields), rest: (ids) => Rip.animes(ids, fields) });
+
 /** Названия: для списков */
 export const titles = lookup({
     key: 'anime:titles',
-    ask: animes(['id', 'russian', 'name', 'kind', 'score', 'episodes', 'episodesAired', { airedOn: ['year'] }, { poster: ['mainUrl'] }]),
+    ...source(['id', 'russian', 'name', 'kind', 'score', 'episodes', 'episodesAired', { airedOn: ['year'] }, { poster: ['mainUrl'] }]),
     blank: { kind: null, episodes: 0, year: null, score: null, poster: null },
     // Запомненные раньше — без оценки или вида
     stale: (x) => x.score === undefined || x.kind === undefined,
@@ -117,7 +135,7 @@ export const titles = lookup({
 /** Подробнее: кадр и вышедшие серии. episodes 0 — сколько будет серий, неизвестно */
 export const details = lookup({
     key: 'anime:details',
-    ask: animes(['id', 'russian', 'name', 'kind', 'status', 'episodes', 'episodesAired', { poster: ['mainUrl'] }, { screenshots: ['originalUrl', 'x332Url'] }]),
+    ...source(['id', 'russian', 'name', 'kind', 'status', 'episodes', 'episodesAired', { poster: ['mainUrl'] }, { screenshots: ['originalUrl', 'x332Url'] }]),
     blank: { episodes: 0, aired: 0, kind: null, poster: null, shot: null, thumb: null },
     pick: (x) => ({
         title: titleOf(x), kind: x.kind ?? null, episodes: x.episodes || 0, aired: x.status === 'released' ? x.episodes : x.episodesAired,
